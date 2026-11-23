@@ -7,6 +7,8 @@
 #include "MouseRatCardActor.generated.h"
 
 class URatDefinition;
+class AMouseRatCharacter;
+class AMouseMouseGameMode;
 
 /**
  * World pickup created when a rat is captured.
@@ -61,4 +63,14 @@ protected:
 		Category = "Rat Card|Codex"
 	)
 	bool bHasRegisteredCapture = false;
+
+private:
+	friend class AMouseRatCharacter;
+	friend class AMouseMouseGameMode;
+
+	/** Only the normal server rat conversion can stamp a newly deferred card. */
+	void InitializeCaptureSource(int32 InRoundId);
+
+	/** Runtime server provenance, never serialized, replicated, or Blueprint writable. */
+	int32 CaptureRoundId = INDEX_NONE;
 };

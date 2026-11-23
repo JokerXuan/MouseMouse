@@ -313,6 +313,10 @@ pythonenv*
 # GH CLI
 /debug.log
 
+# Local MCP client credentials
+/.mcp.json
+/.codex/config.toml
+
 # git-chglog
 RELEASE_MSG
 

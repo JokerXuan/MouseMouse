@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
 #include "MouseMouseCharacter.h"
+#include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
 #include "Rat/RatDefinition.h"
 
@@ -38,6 +39,7 @@ void AMouseRatCardActor::SetRatDefinition(
 )
 {
 	if (!HasAuthority() ||
+		bHasRegisteredCapture || CaptureRoundId != INDEX_NONE ||
 		RatDefinition == NewRatDefinition)
 	{
 		return;
@@ -45,6 +47,15 @@ void AMouseRatCardActor::SetRatDefinition(
 
 	RatDefinition = NewRatDefinition;
 	ForceNetUpdate();
+}
+
+void AMouseRatCardActor::InitializeCaptureSource(int32 InRoundId)
+{
+	if (HasAuthority() && !HasActorBegunPlay() && !bHasRegisteredCapture &&
+		CaptureRoundId == INDEX_NONE && InRoundId > 0 && IsValid(RatDefinition))
+	{
+		CaptureRoundId = InRoundId;
+	}
 }
 
 void AMouseRatCardActor::OnHolderChanged(
@@ -100,6 +111,13 @@ void AMouseRatCardActor::OnHolderChanged(
 	// and handoffs cannot register this capture again.
 	bHasRegisteredCapture = true;
 	ForceNetUpdate();
+
+	// Codex discovery and objective eligibility are deliberately independent:
+	// preplaced cards still discover a rat type but carry no valid round stamp.
+	if (AMouseMouseGameMode* MouseGameMode = World->GetAuthGameMode<AMouseMouseGameMode>())
+	{
+		MouseGameMode->TryRegisterCollectedRatCard(this);
+	}
 
 	MouseGameState->MulticastRatCaptureRegistered(
 		RatDefinition,

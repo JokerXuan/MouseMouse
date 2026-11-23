@@ -25,9 +25,10 @@ void AMouseMouseGameState::GetLifetimeReplicatedProps(
 		TeamRatCodex
 	);
 	DOREPLIFETIME(AMouseMouseGameState, RoundState);
+	DOREPLIFETIME(AMouseMouseGameState, CollectionProgress);
 }
 
-bool AMouseMouseGameState::TryTransitionRoundPhase(ERoundPhase NewPhase)
+bool AMouseMouseGameState::TryTransitionRoundPhase(ERoundPhase NewPhase, int32 RequiredRatCards)
 {
 	if (!HasAuthority())
 	{
@@ -42,18 +43,55 @@ bool AMouseMouseGameState::TryTransitionRoundPhase(ERoundPhase NewPhase)
 	{
 		return false;
 	}
+	if (bStarting && RequiredRatCards <= 0)
+	{
+		return false;
+	}
 
 	const FMouseRoundState PreviousState = RoundState;
 	RoundState.Phase = NewPhase;
 	if (bStarting)
 	{
 		++RoundState.RoundId;
+		// Commit both snapshots before any local listener can run gameplay.
+		CollectionProgress.RoundId = RoundState.RoundId;
+		CollectionProgress.RequiredCount = RequiredRatCards;
+		CollectionProgress.CollectedCount = 0;
 	}
 
 	ForceNetUpdate();
 	// RepNotify is not invoked automatically for authoritative C++ assignments.
 	OnRep_RoundState(PreviousState);
+	if (bStarting)
+	{
+		OnRep_CollectionProgress();
+	}
 	return true;
+}
+
+bool AMouseMouseGameState::IncrementCollectedRatCount()
+{
+	if (!HasAuthority() || RoundState.Phase != ERoundPhase::InProgress ||
+		CollectionProgress.RoundId != RoundState.RoundId ||
+		CollectionProgress.RequiredCount <= 0 ||
+		CollectionProgress.CollectedCount >= CollectionProgress.RequiredCount)
+	{
+		return false;
+	}
+
+	++CollectionProgress.CollectedCount;
+	ForceNetUpdate();
+	return true;
+}
+
+void AMouseMouseGameState::OnRep_CollectionProgress()
+{
+	// A value snapshot also protects callback arguments from reentrant listeners.
+	const FMouseRatCollectionProgress NewProgress = CollectionProgress;
+	UE_LOG(LogMouseMouse, Log, TEXT("Round %d collection: %d/%d (%s)."),
+		NewProgress.RoundId, NewProgress.CollectedCount, NewProgress.RequiredCount,
+		HasAuthority() ? TEXT("Server") : TEXT("Client"));
+	OnCollectionProgressChanged.Broadcast(NewProgress);
 }
 
 void AMouseMouseGameState::OnRep_RoundState(FMouseRoundState PreviousState)

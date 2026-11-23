@@ -5,10 +5,12 @@
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
+#include "Core/MouseMouseGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Items/Food/MouseFoodActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "MouseMouse.h"
+#include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/RatDefinition.h"
@@ -461,8 +463,15 @@ bool AMouseRatCharacter::TryCapture()
 {
 	if (!HasAuthority() ||
 		bCaptureInProgress ||
-		!RatCardClass)
+		IsActorBeingDestroyed())
 	{
+		return false;
+	}
+	if (!IsValid(RatCardClass.Get()) || RatCardClass->HasAnyClassFlags(CLASS_Abstract) ||
+		!IsValid(RatDefinition))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Capture rejected for '%s': invalid RatCardClass or RatDefinition."),
+			*GetNameSafe(this));
 		return false;
 	}
 
@@ -473,19 +482,27 @@ bool AMouseRatCharacter::TryCapture()
 		return false;
 	}
 
+	AMouseMouseGameState* MouseGameState = World->GetGameState<AMouseMouseGameState>();
+	if (!IsValid(World->GetAuthGameMode<AMouseMouseGameMode>()) || !IsValid(MouseGameState) ||
+		MouseGameState->GetRoundState().Phase != ERoundPhase::InProgress)
+	{
+		return false;
+	}
+	const int32 CaptureRoundId = MouseGameState->GetRoundState().RoundId;
+
 	bCaptureInProgress = true;
 
-	FActorSpawnParameters SpawnParameters;
-	SpawnParameters.SpawnCollisionHandlingOverride =
-		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-	// Spawn without a source scale so RatCardClass keeps its configured size.
+	// Stamp the server identity before construction/BeginPlay can expose the card.
+	// Multiply preserves the card class's configured mesh scale, as SpawnActor did.
+	const FTransform CardTransform(GetActorRotation(), GetActorLocation());
 	AMouseRatCardActor* RatCard =
-		World->SpawnActor<AMouseRatCardActor>(
+		World->SpawnActorDeferred<AMouseRatCardActor>(
 			RatCardClass,
-			GetActorLocation(),
-			GetActorRotation(),
-			SpawnParameters
+			CardTransform,
+			nullptr,
+			nullptr,
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn,
+			ESpawnActorScaleMethod::MultiplyWithRoot
 		);
 
 	if (!IsValid(RatCard))
@@ -496,6 +513,21 @@ bool AMouseRatCharacter::TryCapture()
 	}
 
 	RatCard->SetRatDefinition(RatDefinition);
+	RatCard->InitializeCaptureSource(CaptureRoundId);
+	RatCard->FinishSpawning(CardTransform, false, nullptr, ESpawnActorScaleMethod::MultiplyWithRoot);
+
+	// A Blueprint construction/BeginPlay may reject or destroy the card. Keep
+	// the original rat and its food/AI intact unless conversion really succeeded.
+	if (!IsValid(RatCard) || MouseGameState->GetRoundState().Phase != ERoundPhase::InProgress ||
+		MouseGameState->GetRoundState().RoundId != CaptureRoundId)
+	{
+		if (IsValid(RatCard))
+		{
+			RatCard->Destroy();
+		}
+		bCaptureInProgress = false;
+		return false;
+	}
 
 	// A newly spawned pickup must enter the same unheld, dropped state used by
 	// the existing food and generic pickup actors.

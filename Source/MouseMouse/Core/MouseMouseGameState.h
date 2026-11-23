@@ -39,6 +39,27 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
 	const FMouseRoundState&, NewState
 );
 
+/** Persistent objective snapshot; RoundId zero means no round has started. */
+USTRUCT(BlueprintType)
+struct MOUSEMOUSE_API FMouseRatCollectionProgress
+{
+	GENERATED_BODY()
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Round|Collection")
+	int32 RoundId = 0;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Round|Collection")
+	int32 RequiredCount = 0;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Round|Collection")
+	int32 CollectedCount = 0;
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
+	FOnMouseCollectionProgressChanged,
+	const FMouseRatCollectionProgress&, NewProgress
+);
+
 /** One team-wide capture record for a rat definition. */
 USTRUCT(BlueprintType)
 struct MOUSEMOUSE_API FRatCodexEntry
@@ -79,6 +100,25 @@ public:
 	 */
 	UPROPERTY(BlueprintAssignable, Category = "Round")
 	FOnMouseRoundStateChanged OnRoundStateChanged;
+
+	/** Bind this AND read the snapshot immediately, including for late joiners. */
+	UPROPERTY(BlueprintAssignable, Category = "Round|Collection")
+	FOnMouseCollectionProgressChanged OnCollectionProgressChanged;
+
+	UFUNCTION(BlueprintPure, Category = "Round|Collection")
+	FMouseRatCollectionProgress GetCollectionProgress() const
+	{
+		return CollectionProgress;
+	}
+
+	UFUNCTION(BlueprintPure, Category = "Round|Collection")
+	int32 GetRequiredRatCardCount() const { return CollectionProgress.RequiredCount; }
+
+	UFUNCTION(BlueprintPure, Category = "Round|Collection")
+	int32 GetCollectedRatCardCount() const { return CollectionProgress.CollectedCount; }
+
+	UFUNCTION(BlueprintPure, Category = "Round")
+	bool IsRoundSucceeded() const { return RoundState.Phase == ERoundPhase::Succeeded; }
 
 	/** Persistent, team-shared codex. Late joiners receive this through replication. */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
@@ -124,7 +164,16 @@ private:
 	friend class AMouseMouseGameMode;
 
 	/** Only GameMode can request a transition; no client setter or RPC is exposed. */
-	bool TryTransitionRoundPhase(ERoundPhase NewPhase);
+	bool TryTransitionRoundPhase(ERoundPhase NewPhase, int32 RequiredRatCards = 0);
+
+	/** GameMode commits, resolves victory, then explicitly notifies local listeners. */
+	bool IncrementCollectedRatCount();
+
+	UFUNCTION()
+	void OnRep_CollectionProgress();
+
+	UPROPERTY(ReplicatedUsing = OnRep_CollectionProgress)
+	FMouseRatCollectionProgress CollectionProgress;
 
 	UFUNCTION()
 	void OnRep_RoundState(FMouseRoundState PreviousState);
