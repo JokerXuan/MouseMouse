@@ -7,6 +7,7 @@
 #include "MouseMousePlayerController.generated.h"
 
 class UInputMappingContext;
+class UMouseRoundHUD;
 class UUserWidget;
 
 /**
@@ -47,4 +48,10 @@ protected:
 	/** Input mapping context setup */
 	virtual void SetupInputComponent() override;
 
+private:
+	UPROPERTY(EditDefaultsOnly, Category = "Round|UI")
+	TSubclassOf<UMouseRoundHUD> RoundHUDClass;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMouseRoundHUD> RoundHUD;
 };

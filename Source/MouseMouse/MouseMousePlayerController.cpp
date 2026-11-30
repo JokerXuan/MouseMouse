@@ -8,6 +8,7 @@
 #include "MouseMouseCameraManager.h"
 #include "Blueprint/UserWidget.h"
 #include "MouseMouse.h"
+#include "UI/MouseRoundHUD.h"
 #include "Widgets/Input/SVirtualJoystick.h"
 
 AMouseMousePlayerController::AMouseMousePlayerController()
@@ -38,6 +39,15 @@ void AMouseMousePlayerController::BeginPlay()
 
 		}
 
+	}
+
+	if (IsLocalPlayerController() && GetLocalPlayer() && RoundHUDClass && !RoundHUD)
+	{
+		RoundHUD = CreateWidget<UMouseRoundHUD>(this, RoundHUDClass);
+		if (RoundHUD && !RoundHUD->AddToPlayerScreen())
+		{
+			RoundHUD = nullptr;
+		}
 	}
 }
 
