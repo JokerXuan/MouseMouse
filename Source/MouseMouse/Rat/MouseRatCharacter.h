@@ -3,12 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Capture/RatCaptureTypes.h"
 #include "GameFramework/Character.h"
 #include "MouseRatCharacter.generated.h"
 
 class USceneComponent;
 class AMouseFoodActor;
 class AMouseRatCardActor;
+class AMouseCapturedRatActor;
 class AMouseRatNest;
 class URatDefinition;
 
@@ -110,10 +112,11 @@ public:
 	bool TryDepositCarriedFood();
 
 	/**
-	 * Converts this rat into its configured world pickup card.
+	 * Converts this rat into a body and a card on the authoritative server.
 	 * This is a server-only, one-way gameplay operation.
 	 */
 	bool TryCapture();
+	bool TryCapture(const FRatCaptureContext& Context);
 
 	/** Registers replicated properties */
 	virtual void GetLifetimeReplicatedProps(
@@ -158,6 +161,16 @@ protected:
 		Category = "Rat|Capture"
 	)
 	TSubclassOf<AMouseRatCardActor> RatCardClass;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rat|Capture")
+	TSubclassOf<AMouseCapturedRatActor> CapturedRatClass;
+
+	/** Spawn offsets in the rat's local space. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rat|Capture")
+	FVector CapturedBodyOffset = FVector(0, -42, 12);
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Rat|Capture")
+	FVector CapturedCardOffset = FVector(0, 42, 20);
 
 	/** Identity data copied to the RatCard when this rat is captured. */
 	UPROPERTY(

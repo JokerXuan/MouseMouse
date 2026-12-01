@@ -6,9 +6,13 @@
 #include "Tests/AutomationCommon.h"
 #include "Core/MouseMouseGameState.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "MouseMouseCharacter.h"
 #include "MouseMouseGameMode.h"
+#include "Processing/MouseRatPressActor.h"
+#include "Processing/RatProcessingRules.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Rat/RatDefinition.h"
 #include "UObject/UnrealType.h"
@@ -85,29 +89,45 @@ struct FFixture
 				->SetObjectPropertyValue_InContainer(Rat, bValidDefinition ? Definition : nullptr);
 			FindFProperty<FClassProperty>(Rat->GetClass(), TEXT("RatCardClass"))
 				->SetObjectPropertyValue_InContainer(Rat, CardClass);
+			FindFProperty<FClassProperty>(Rat->GetClass(), TEXT("CapturedRatClass"))
+				->SetObjectPropertyValue_InContainer(Rat, AMouseCapturedRatActor::StaticClass());
 			Rat->FinishSpawning(Transform);
 		}
 		return Rat;
 	}
 
-	AMouseRatCardActor* Capture(FAutomationTestBase& Test)
+	AMouseRatCardActor* Capture(FAutomationTestBase& Test, const FRatCaptureContext& Context = FRatCaptureContext(),
+		AMouseCapturedRatActor** OutBody = nullptr)
 	{
 		AMouseRatCharacter* Rat = SpawnRat();
 		if (!Test.TestNotNull(TEXT("Spawned rat"), Rat)) { return nullptr; }
 		AMouseRatCardActor* Card = nullptr;
 		const FDelegateHandle Handle = World->AddOnActorSpawnedHandler(
-			FOnActorSpawned::FDelegate::CreateLambda([&Card](AActor* Actor)
+			FOnActorSpawned::FDelegate::CreateLambda([&Card, OutBody](AActor* Actor)
 			{
 				if (AMouseRatCardActor* SpawnedCard = Cast<AMouseRatCardActor>(Actor))
 				{
 					Card = SpawnedCard;
 				}
+				else if (OutBody)
+				{
+					*OutBody = Cast<AMouseCapturedRatActor>(Actor);
+				}
 			}));
-		Test.TestTrue(TEXT("Normal rat conversion succeeds"), Rat->TryCapture());
+		Test.TestTrue(TEXT("Normal rat conversion succeeds"), Rat->TryCapture(Context));
 		World->RemoveOnActorSpawnedHandler(Handle);
 		Test.TestFalse(TEXT("Same rat cannot convert twice"), Rat->TryCapture());
 		Test.TestNotNull(TEXT("Conversion spawned card"), Card);
 		return Card;
+	}
+
+	bool TickUntil(TFunctionRef<bool()> Condition)
+	{
+		for (int32 Frame = 0; Frame < 100 && !Condition(); ++Frame)
+		{
+			TestWorld.TickTestWorld(0.02f);
+		}
+		return Condition();
 	}
 };
 }
@@ -337,6 +357,213 @@ bool FMouseTeamInventoryDedupTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(TEXT("Distinct pickups still count in codex"), F.GameState->TeamRatCodex[0].CapturedCount, 3);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseCapturePairTest,
+	"MouseMouse.P2C.CapturePairAndRollback",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseCapturePairTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AMouseMouseCharacter* Player = F.SpawnPlayer();
+	AMouseRatCharacter* Rat = F.SpawnRat();
+	if (!Player || !Rat) { return false; }
+
+	AMouseRatCardActor* PendingCard = nullptr;
+	AMouseCapturedRatActor* PendingBody = nullptr;
+	int32 PendingProducts = 0;
+	bool bDestroyBodyDuringFinish = false;
+	const FDelegateHandle Handle = F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda(
+		[&](AActor* Actor)
+		{
+			if (auto* Card = Cast<AMouseRatCardActor>(Actor)) { PendingCard = Card; }
+			else if (auto* Body = Cast<AMouseCapturedRatActor>(Actor)) { PendingBody = Body; }
+			else { return; }
+			++PendingProducts;
+			TestFalse(TEXT("Product rejects early pickup during FinishSpawning"), Player->TryPickupActor(Actor));
+			if (bDestroyBodyDuringFinish && Actor == PendingBody)
+			{
+				Actor->Destroy();
+			}
+		}));
+	F.Definition->DefaultBodyMassKg = 0.0f;
+	TestFalse(TEXT("Invalid body preparation aborts the pair"), Rat->TryCapture());
+	TestEqual(TEXT("Rejected pair never finishes spawning"), PendingProducts, 0);
+	TestFalse(TEXT("Abort leaves no card in the world"), static_cast<bool>(TActorIterator<AMouseRatCardActor>(F.World)));
+	TestFalse(TEXT("Abort leaves no body in the world"), static_cast<bool>(TActorIterator<AMouseCapturedRatActor>(F.World)));
+	TestTrue(TEXT("Abort preserves original rat"), IsValid(Rat));
+	TestEqual(TEXT("Abort keeps inventory empty"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+
+	F.Definition->DefaultBodyMassKg = 0.75f;
+	FRatCaptureContext Trap;
+	Trap.LifeState = ERatCapturedLifeState::Dead;
+	Trap.CaptureMethod = FGameplayTag::RequestGameplayTag(TEXT("Capture.Method.Trap"));
+	bDestroyBodyDuringFinish = true;
+	TestFalse(TEXT("A body destroyed in a spawn callback aborts the pair"), Rat->TryCapture(Trap));
+	TestEqual(TEXT("Both products reached the finish callback"), PendingProducts, 2);
+	TestFalse(TEXT("Failed finish removes the card"), IsValid(PendingCard));
+	TestFalse(TEXT("Failed finish removes the body"), IsValid(PendingBody));
+	TestTrue(TEXT("Failed finish preserves the original rat"), IsValid(Rat));
+
+	bDestroyBodyDuringFinish = false;
+	PendingProducts = 0;
+	TestTrue(TEXT("Same rat can retry with valid data"), Rat->TryCapture(Trap));
+	F.World->RemoveOnActorSpawnedHandler(Handle);
+	TestEqual(TEXT("Both products finished spawning"), PendingProducts, 2);
+	if (!TestNotNull(TEXT("Committed card"), PendingCard) || !TestNotNull(TEXT("Committed body"), PendingBody))
+	{
+		return false;
+	}
+	const FRatCardInstance CardData = PendingCard->GetCardInstance();
+	const FCapturedRatBodyData BodyData = PendingBody->GetBodyData();
+	TestTrue(TEXT("Original rat removed after pair commits"), !IsValid(Rat));
+	TestTrue(TEXT("Both captures create valid data"), CardData.HasValidIdentity() && BodyData.IsValid());
+	TestEqual(TEXT("Body shares card GUID"), BodyData.SourceCardInstanceId, CardData.InstanceId);
+	TestEqual(TEXT("Body shares species"), BodyData.RatId, CardData.RatId);
+	TestEqual(TEXT("Body shares seed"), BodyData.VariationSeed, CardData.VariationSeed);
+	TestEqual(TEXT("Trap method preserved"), BodyData.CaptureMethod, Trap.CaptureMethod);
+	TestEqual(TEXT("Default gameplay mass copied"), BodyData.BodyMassKg, 0.75f);
+	TestEqual(TEXT("Dead life state preserved"), PendingBody->GetLifeState(), ERatCapturedLifeState::Dead);
+	TestTrue(TEXT("Committed body can be held"), Player->TryPickupActor(PendingBody));
+	TestEqual(TEXT("Body pickup does not add an inventory record"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+	TestEqual(TEXT("Body pickup does not add a codex entry"), F.GameState->TeamRatCodex.Num(), 0);
+	TestEqual(TEXT("Body pickup keeps objective zero"), F.GameState->GetCollectedRatCardCount(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseRatPressOrderTest,
+	"MouseMouse.P2C.ProcessingOrdersAndSettlement",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseRatPressOrderTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this, true, 1)) { return false; }
+	AMouseMouseCharacter* Player = F.SpawnPlayer();
+	AMouseCapturedRatActor* BodyA = nullptr;
+	AMouseCapturedRatActor* BodyB = nullptr;
+	AMouseRatCardActor* CardA = F.Capture(*this, FRatCaptureContext(), &BodyA);
+	AMouseRatCardActor* CardB = F.Capture(*this, FRatCaptureContext(), &BodyB);
+	if (!Player || !CardA || !CardB || !BodyA || !BodyB) { return false; }
+	const FGuid CardBId = CardB->GetCardInstance().InstanceId;
+	TestEqual(TEXT("Default conversion creates live body"), BodyA->GetLifeState(), ERatCapturedLifeState::Alive);
+
+	const FVector Station = F.NextLocation();
+	AMouseRatPressActor* Press = F.World->SpawnActor<AMouseRatPressActor>(Station, FRotator::ZeroRotator);
+	if (!TestNotNull(TEXT("Press"), Press)) { return false; }
+	FindFProperty<FFloatProperty>(Press->GetClass(), TEXT("ProcessingDuration"))->SetPropertyValue_InContainer(Press, 0.28f);
+	BodyA->SetActorLocation(Station + FVector(0, -31, 48), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!TestTrue(TEXT("Press accepts an uncollected body's input"), F.TickUntil([&] { return Press->GetPressState().bProcessing; })))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Balance remains zero while working"), F.GameState->GetTeamRatChips(), 0);
+	TestFalse(TEXT("Processing body cannot be picked up"), Player->TryPickupActor(BodyA));
+	TestEqual(TEXT("Press did not collect Card A"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+
+	TestTrue(TEXT("Card B can be collected before processing"), Player->TryPickupActor(CardB));
+	TestTrue(TEXT("Card B can be put down"), Player->ReleaseHeldPickup(CardB));
+	TestTrue(TEXT("Card B wins the round"), F.GameState->IsRoundSucceeded());
+	BodyB->SetActorLocation(Station + FVector(0, 39, 48), false, nullptr, ETeleportType::TeleportPhysics);
+	TestEqual(TEXT("Second body waits while first is active"), BodyB->GetProcessingState(), ERatBodyProcessingState::Available);
+
+	if (!TestTrue(TEXT("First body pays once"), F.TickUntil([&] { return F.GameState->GetTeamRatChips() == 1; })))
+	{
+		return false;
+	}
+	TestTrue(TEXT("Card A still collectible after its body was consumed"), Player->TryPickupActor(CardA));
+	TestTrue(TEXT("Waiting body is processed next"), F.TickUntil([&] { return Press->GetPressState().CompletedBatches == 2; }));
+	TestEqual(TEXT("Two bodies paid one chip each"), F.GameState->GetTeamRatChips(), 2);
+	TestFalse(TEXT("Body A consumed"), IsValid(BodyA));
+	TestFalse(TEXT("Body B consumed"), IsValid(BodyB));
+	TestTrue(TEXT("Both card actors remain"), IsValid(CardA) && IsValid(CardB));
+	TestTrue(TEXT("Inventory retains Card B by ID"), F.GameState->GetTeamRatCardInventory().ContainsByPredicate(
+		[CardBId](const FRatCardInstance& Card) { return Card.InstanceId == CardBId; }));
+	TestEqual(TEXT("Both cards remain in inventory"), F.GameState->GetTeamRatCardInventory().Num(), 2);
+	TestEqual(TEXT("Terminal objective remains frozen"), F.GameState->GetCollectedRatCardCount(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseRatProcessingRulesTest,
+	"MouseMouse.P2C.UniformYield",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseRatProcessingRulesTest::RunTest(const FString& Parameters)
+{
+	URatProcessingRules* Rules = NewObject<URatProcessingRules>();
+	Rules->FixedChipYield = 3;
+	FCapturedRatBodyData Body;
+	TestEqual(TEXT("Uninitialized body has no yield"), Rules->CalculateRatChipYield(Body, ERatCapturedLifeState::Alive), 0);
+	Body.SourceCardInstanceId = FGuid::NewGuid();
+	Body.RatId = TEXT("Rat.One");
+	Body.BodyMassKg = 0.35f;
+	Body.CaptureMethod = FGameplayTag::RequestGameplayTag(TEXT("Capture.Method.Cage"));
+	TestEqual(TEXT("Live cage catch receives fixed yield"), Rules->CalculateRatChipYield(Body, ERatCapturedLifeState::Alive), 3);
+	Body.RatId = TEXT("Rat.Two");
+	Body.BodyMassKg = 3.5f;
+	Body.CaptureMethod = FGameplayTag::RequestGameplayTag(TEXT("Capture.Method.Trap"));
+	Body.TraitTags.AddTag(FGameplayTag::RequestGameplayTag(TEXT("Rat.Trait.Heavy")));
+	TestEqual(TEXT("Dead trap catch with other species, mass and traits receives same yield"),
+		Rules->CalculateRatChipYield(Body, ERatCapturedLifeState::Dead), 3);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseRatPressCancellationTest,
+	"MouseMouse.P2C.PressCancellationAndDuplicateCredit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseRatPressCancellationTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AMouseCapturedRatActor* Body = nullptr;
+	AMouseCapturedRatActor* Duplicate = nullptr;
+	if (!F.Capture(*this, FRatCaptureContext(), &Body) ||
+		!F.Capture(*this, FRatCaptureContext(), &Duplicate) || !Body || !Duplicate)
+	{
+		return false;
+	}
+	FStructProperty* DataProperty = FindFProperty<FStructProperty>(AMouseCapturedRatActor::StaticClass(), TEXT("BodyData"));
+	if (!TestNotNull(TEXT("Reflected body data"), DataProperty)) { return false; }
+	DataProperty->ContainerPtrToValuePtr<FCapturedRatBodyData>(Duplicate)->SourceCardInstanceId = Body->GetBodyData().SourceCardInstanceId;
+
+	const FVector Station = F.NextLocation();
+	AMouseRatPressActor* First = F.World->SpawnActor<AMouseRatPressActor>(Station, FRotator::ZeroRotator);
+	AMouseRatPressActor* Second = F.World->SpawnActor<AMouseRatPressActor>(Station, FRotator::ZeroRotator);
+	if (!First || !Second) { return false; }
+	for (AMouseRatPressActor* Press : {First, Second})
+	{
+		FindFProperty<FFloatProperty>(Press->GetClass(), TEXT("ProcessingDuration"))
+			->SetPropertyValue_InContainer(Press, 0.22f);
+	}
+	Body->SetActorLocation(Station + FVector(0, 0, 48), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!TestTrue(TEXT("At most one overlapping press claims the body"), F.TickUntil([&]
+		{ return First->GetPressState().bProcessing != Second->GetPressState().bProcessing; })))
+	{
+		return false;
+	}
+	AMouseRatPressActor* Active = First->GetPressState().bProcessing ? First : Second;
+	AMouseRatPressActor* Remaining = Active == First ? Second : First;
+	TestTrue(TEXT("Remove active press"), Active->Destroy());
+	TestEqual(TEXT("Removal releases an unconsumed body"), Body->GetProcessingState(), ERatBodyProcessingState::Available);
+	TestEqual(TEXT("Canceled batch pays nothing"), F.GameState->GetTeamRatChips(), 0);
+	Body->SetActorLocation(Station + FVector(0, 25, 48), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!TestTrue(TEXT("Remaining press settles the released body"), F.TickUntil([&] { return Remaining->GetPressState().CompletedBatches == 1; })))
+	{
+		return false;
+	}
+
+	Duplicate->SetActorLocation(Station + FVector(0, 0, 48), false, nullptr, ETeleportType::TeleportPhysics);
+	for (int32 Frame = 0; Frame < 35; ++Frame)
+	{
+		F.TestWorld.TickTestWorld(0.02f);
+	}
+	TestTrue(TEXT("Duplicate source remains unprocessed"), IsValid(Duplicate) && Duplicate->CanBePickedUp());
+	TestEqual(TEXT("Duplicate source cannot credit again"), F.GameState->GetTeamRatChips(), 1);
+	TestEqual(TEXT("Only one batch completed"), Remaining->GetPressState().CompletedBatches, 1);
 	return true;
 }
 

@@ -84,7 +84,7 @@ void AMouseRatCardActor::OnHolderChanged(
 	AMouseMouseCharacter* CapturingCharacter =
 		Cast<AMouseMouseCharacter>(NewHolder);
 
-	if (bHasRegisteredCapture ||
+	if (!CanBePickedUp() || bHasRegisteredCapture ||
 		!IsValid(CapturingCharacter) ||
 		!IsValid(RatDefinition))
 	{

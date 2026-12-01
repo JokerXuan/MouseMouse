@@ -4,9 +4,11 @@
 #include "Core/MouseMouseGameState.h"
 
 #include "Items/RatCard/MouseRatCardActor.h"
+#include "Items/RatBody/MouseCapturedRatActor.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
+#include "Processing/MouseRatPressActor.h"
 #include "Rat/RatDefinition.h"
 
 AMouseMouseGameState::AMouseMouseGameState()
@@ -29,6 +31,33 @@ void AMouseMouseGameState::GetLifetimeReplicatedProps(
 	DOREPLIFETIME(AMouseMouseGameState, RoundState);
 	DOREPLIFETIME(AMouseMouseGameState, CollectionProgress);
 	DOREPLIFETIME(AMouseMouseGameState, TeamRatCardInventory);
+	DOREPLIFETIME(AMouseMouseGameState, TeamRatChips);
+}
+
+bool AMouseMouseGameState::CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const
+{
+	return HasAuthority() && SourceCardId.IsValid() && Yield > 0 &&
+		Yield <= MAX_int32 - TeamRatChips && !ProcessedRatBodyIds.Contains(SourceCardId);
+}
+
+bool AMouseMouseGameState::TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body,
+	const FGuid& SourceCardId, int32 Yield)
+{
+	if (!CanCreditRatChips(SourceCardId, Yield) || Press.GetWorld() != GetWorld() || Body.GetWorld() != GetWorld() ||
+		Body.BodyData.SourceCardInstanceId != SourceCardId || !Body.MarkConsumed(Press))
+	{
+		return false;
+	}
+
+	ProcessedRatBodyIds.Add(SourceCardId);
+	TeamRatChips += Yield;
+	ForceNetUpdate();
+	return true;
+}
+
+void AMouseMouseGameState::OnRep_TeamRatChips()
+{
+	OnTeamRatChipsChanged.Broadcast(TeamRatChips);
 }
 
 bool AMouseMouseGameState::TryAddCollectedRatCard(const AMouseRatCardActor& RatCard)
@@ -36,7 +65,7 @@ bool AMouseMouseGameState::TryAddCollectedRatCard(const AMouseRatCardActor& RatC
 	const FRatCardInstance& Instance = RatCard.CardInstance;
 	const URatDefinition* Definition = RatCard.GetRatDefinition();
 	const AMouseMouseCharacter* Holder = Cast<AMouseMouseCharacter>(RatCard.GetHolder());
-	if (!HasAuthority() || !RatCard.HasAuthority() || RatCard.GetWorld() != GetWorld() ||
+	if (!HasAuthority() || !RatCard.HasAuthority() || RatCard.GetWorld() != GetWorld() || !RatCard.CanBePickedUp() ||
 		RoundState.RoundId <= 0 || RatCard.CaptureRoundId != RoundState.RoundId ||
 		!IsValid(Holder) || Holder->GetHeldActor() != &RatCard || !IsValid(Definition) ||
 		!Instance.HasValidIdentity() || Instance.RatId != Definition->RatId ||

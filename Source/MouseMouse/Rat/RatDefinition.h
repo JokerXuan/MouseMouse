@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
 #include "RatDefinition.generated.h"
 
 class UTexture2D;
@@ -38,6 +39,13 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition")
 	int32 BaseCaptureValue = 0;
+
+	/** Gameplay weight for captured-body processing. Physics mass is independent. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Processing", meta = (ClampMin = "0.01"))
+	float DefaultBodyMassKg = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Processing", meta = (Categories = "Rat.Trait"))
+	FGameplayTagContainer DefaultBodyTraitTags;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition")
 	TObjectPtr<UTexture2D> Icon;

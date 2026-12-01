@@ -32,13 +32,14 @@ void AMousePickupActor::GetLifetimeReplicatedProps(
 		AMousePickupActor,
 		HolderCharacter
 	);
+	DOREPLIFETIME(AMousePickupActor, bCapturePending);
 }
 
 void AMousePickupActor::SetHolder(
 	ACharacter* NewHolder
 )
 {
-	if (!HasAuthority())
+	if (!HasAuthority() || (NewHolder && !CanBePickedUp()))
 	{
 		return;
 	}
@@ -75,6 +76,16 @@ void AMousePickupActor::OnRep_HolderCharacter()
 	ApplyHolderState();
 }
 
+bool AMousePickupActor::CanBePickedUp() const
+{
+	return !bCapturePending;
+}
+
+void AMousePickupActor::OnRep_CapturePending()
+{
+	ApplyHolderState();
+}
+
 void AMousePickupActor::ApplyHolderState()
 {
 	if (!Mesh)
@@ -82,7 +93,13 @@ void AMousePickupActor::ApplyHolderState()
 		return;
 	}
 
-	if (IsValid(HolderCharacter))
+	if (!CanBePickedUp())
+	{
+		Mesh->SetSimulatePhysics(false);
+		SetActorEnableCollision(false);
+		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	}
+	else if (IsValid(HolderCharacter))
 	{
 		// ----- HELD STATE -----
 

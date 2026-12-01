@@ -9,11 +9,14 @@
 - **P1 界面**使用 `WBP_RoundHUD` 和 `WBP_RoundResult`。本地控制器创建 HUD，HUD 通过 GameState 快照和委托更新。单人、双人及后加入验证见 [P1 HUD 报告](P1_HUD_ImplementationReport.md)。
 - **P2-A 鼠卡个体结构**已新增 `FRatCardInstance`。共享的 `URatDefinition` 描述鼠种，个体结构通过相同的 `FName RatId` 标记种类，并以 `FGuid InstanceId` 区分每张卡。来源、种子、双亲 ID 和代数已具备字段。2026-11-30 完成 UE5.6.1 编译，新增 3 项与 P1 回归 3 项均通过。见 [P2-A 实施报告](P2A_RatCardInstance_ImplementationReport.md)。
 - **P2-B 团队共享库存**由服务端在正常捕获时创建个体，首次有效拾取按 GUID 入库。GameState 复制快照供 Host、Client 和晚加入读取。普通鼠种资产 `DA_Rat_Normal` 的种类键为 `Rat.Normal`。2026-11-30 通过 UE5.6.1 编译、9 项自动化以及双人和晚加入 PIE。见 [P2-B 实施报告](P2B_TeamRatCardInventory_ImplementationReport.md)。
+- **P2-C 捕获双产物与鼠片**已接入。服务器生成同源 GUID 的可搬运本体和独立鼠卡，压片机按来源 GUID 单次入账。本体记录活／死、捕获方式、游戏体重、种子和特性。默认每具合格本体加工两秒得 1 鼠片。HUD 读 GameState 共享余额。2026-12-01 通过 UE5.6.1 编译、13 项自动化、Client 视口拾取和物理投料，以及加工中和结算后的晚加入。见 [P2-C 实施报告](P2C_CaptureBodyAndRatChips_ImplementationReport.md)。
 
 ## 团队共享决定
 
 鼠卡和经济均归团队共享。持有场景鼠卡的玩家控制当前物理道具，鼠卡入库后的归属仍是团队。后续经济功能沿用此归属。
 
+压制完成时，服务器一次性把整批鼠片直接计入团队余额。当前用 2 秒加工时长占位。未来压制动画与这次结算共用同一完成时点，托盘上的鼠片仅用来表现出料。
+
 ## 下一次接入时
 
-团队库存当前随 GameState 生命周期存在。后续接入可从 `GetTeamRatCardInventory()` 和 `OnTeamRatCardInventoryChanged` 读取本机快照，绑定时读取一次现值。跨局持久化、育种和经济在后续阶段接入，并沿用团队归属。P1 图鉴继续按鼠种定义聚合，P1 目标完成后冻结。
+团队库存和鼠片余额当前随 GameState 生命周期存在。界面订阅库存或余额变化时，也读取一次当前快照。P1 图鉴继续按鼠种定义聚合，P1 目标完成后冻结，已有本体仍可加工。后续差异化定价接入 `URatProcessingRules::CalculateRatChipYield()`。跨局持久化、育种和商店沿用团队归属。

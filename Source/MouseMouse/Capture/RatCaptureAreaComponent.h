@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Capture/RatCaptureTypes.h"
 #include "Components/BoxComponent.h"
 #include "RatCaptureAreaComponent.generated.h"
 
@@ -31,9 +32,12 @@ public:
 		return bCaptureEnabled;
 	}
 
-	/** Fired on the server after an entering rat successfully converts to a card. */
+	/** Fired on the server after both capture products are committed. */
 	UPROPERTY(BlueprintAssignable, Category = "Capture")
 	FOnRatCaptured OnRatCaptured;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Capture")
+	FRatCaptureContext CaptureContext;
 
 private:
 	UFUNCTION()

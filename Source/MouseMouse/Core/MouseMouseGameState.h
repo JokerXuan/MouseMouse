@@ -9,6 +9,8 @@
 
 class APlayerState;
 class AMouseRatCardActor;
+class AMouseCapturedRatActor;
+class AMouseRatPressActor;
 class AMouseMouseGameMode;
 class URatDefinition;
 
@@ -63,6 +65,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 );
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamRatCardInventoryChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTeamRatChipsChanged, int32, NewBalance);
 
 /** One team-wide capture record for a rat definition. */
 USTRUCT(BlueprintType)
@@ -131,6 +134,12 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Rat Card|Inventory")
 	FOnTeamRatCardInventoryChanged OnTeamRatCardInventoryChanged;
 
+	UFUNCTION(BlueprintPure, Category = "Rat Chips")
+	int32 GetTeamRatChips() const { return TeamRatChips; }
+
+	UPROPERTY(BlueprintAssignable, Category = "Rat Chips")
+	FOnTeamRatChipsChanged OnTeamRatChipsChanged;
+
 	/** Persistent, team-shared codex. Late joiners receive this through replication. */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
 	TArray<FRatCodexEntry> TeamRatCodex;
@@ -174,6 +183,18 @@ public:
 private:
 	friend class AMouseMouseGameMode;
 	friend class AMouseRatCardActor;
+	friend class AMouseRatPressActor;
+
+	bool CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const;
+	bool TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body, const FGuid& SourceCardId, int32 Yield);
+
+	UFUNCTION()
+	void OnRep_TeamRatChips();
+
+	UPROPERTY(ReplicatedUsing = OnRep_TeamRatChips)
+	int32 TeamRatChips = 0;
+
+	TSet<FGuid> ProcessedRatBodyIds;
 
 	/** Commit a unique formal capture. The pickup path publishes after objective settlement. */
 	bool TryAddCollectedRatCard(const AMouseRatCardActor& RatCard);

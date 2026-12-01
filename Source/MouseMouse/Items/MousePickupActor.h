@@ -35,6 +35,9 @@ public:
 		return HolderCharacter;
 	}
 
+	/** Availability check shared by pickup requests and replicated presentation. */
+	virtual bool CanBePickedUp() const;
+
 	/**
 	 * Local input extension points for an item held by a player. Subclasses own
 	 * any gameplay requests they need to make to the server.
@@ -83,4 +86,14 @@ protected:
 		ACharacter* OldHolder,
 		ACharacter* NewHolder
 	);
+
+private:
+	friend class AMouseRatCharacter;
+
+	UFUNCTION()
+	void OnRep_CapturePending();
+
+	/** Capture conversion sets this before either deferred product is exposed. */
+	UPROPERTY(ReplicatedUsing = OnRep_CapturePending)
+	bool bCapturePending = false;
 };

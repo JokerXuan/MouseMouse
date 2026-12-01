@@ -71,7 +71,7 @@ void URatCaptureAreaComponent::HandleCaptureBeginOverlap(
 		return;
 	}
 
-	if (Rat->TryCapture())
+	if (Rat->TryCapture(CaptureContext))
 	{
 		OnRatCaptured.Broadcast();
 	}

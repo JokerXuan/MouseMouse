@@ -21,6 +21,7 @@ private:
 	void BindGameState(AGameStateBase* GameState);
 	void UnbindGameState();
 	void RefreshFromGameState();
+	void RefreshTeamRatChips(int32 Balance);
 	void RefreshResult(ERoundPhase Phase, const FText& ProgressText);
 
 	UFUNCTION()
@@ -37,6 +38,12 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> PhaseText;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> TeamRatChipsText;
+
+	UFUNCTION()
+	void HandleTeamRatChipsChanged(int32 Balance);
 
 	UPROPERTY(EditDefaultsOnly, Category = "Round|UI")
 	TSubclassOf<UMouseRoundResult> RoundResultClass;

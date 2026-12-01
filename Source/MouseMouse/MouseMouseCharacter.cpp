@@ -105,7 +105,7 @@ bool AMouseMouseCharacter::TryPickupActor(
 	AMousePickupActor* PickupActor =
 		Cast<AMousePickupActor>(ActorToPickup);
 
-	if (!PickupActor)
+	if (!PickupActor || !PickupActor->CanBePickedUp() || PickupActor->GetWorld() != GetWorld())
 	{
 		return false;
 	}

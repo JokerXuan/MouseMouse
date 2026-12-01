@@ -40,9 +40,11 @@ void UMouseRoundHUD::BindGameState(AGameStateBase* GameState)
 		BoundGameState = MouseGameState;
 		MouseGameState->OnCollectionProgressChanged.AddUniqueDynamic(this, &ThisClass::HandleCollectionProgressChanged);
 		MouseGameState->OnRoundStateChanged.AddUniqueDynamic(this, &ThisClass::HandleRoundStateChanged);
+		MouseGameState->OnTeamRatChipsChanged.AddUniqueDynamic(this, &ThisClass::HandleTeamRatChipsChanged);
 	}
 
 	RefreshFromGameState();
+	RefreshTeamRatChips(BoundGameState.IsValid() ? BoundGameState->GetTeamRatChips() : 0);
 }
 
 void UMouseRoundHUD::UnbindGameState()
@@ -51,6 +53,7 @@ void UMouseRoundHUD::UnbindGameState()
 	{
 		GameState->OnCollectionProgressChanged.RemoveDynamic(this, &ThisClass::HandleCollectionProgressChanged);
 		GameState->OnRoundStateChanged.RemoveDynamic(this, &ThisClass::HandleRoundStateChanged);
+		GameState->OnTeamRatChipsChanged.RemoveDynamic(this, &ThisClass::HandleTeamRatChipsChanged);
 	}
 	BoundGameState.Reset();
 }
@@ -63,6 +66,19 @@ void UMouseRoundHUD::HandleCollectionProgressChanged(const FMouseRatCollectionPr
 void UMouseRoundHUD::HandleRoundStateChanged(const FMouseRoundState& PreviousState, const FMouseRoundState& NewState)
 {
 	RefreshFromGameState();
+}
+
+void UMouseRoundHUD::HandleTeamRatChipsChanged(int32 Balance)
+{
+	RefreshTeamRatChips(Balance);
+}
+
+void UMouseRoundHUD::RefreshTeamRatChips(int32 Balance)
+{
+	if (TeamRatChipsText)
+	{
+		TeamRatChipsText->SetText(FText::Format(LOCTEXT("TeamRatChips", "团队鼠片：{0}"), FText::AsNumber(Balance)));
+	}
 }
 
 void UMouseRoundHUD::RefreshFromGameState()
