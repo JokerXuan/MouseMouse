@@ -3,11 +3,13 @@
 
 #include "Core/MouseMouseGameState.h"
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
+#include "Persistence/MouseTeamSaveGame.h"
 #include "Processing/MouseRatPressActor.h"
 #include "Rat/RatDefinition.h"
 
@@ -58,6 +60,94 @@ bool AMouseMouseGameState::TryCommitRatChips(const AMouseRatPressActor& Press, A
 void AMouseMouseGameState::OnRep_TeamRatChips()
 {
 	OnTeamRatChipsChanged.Broadcast(TeamRatChips);
+}
+
+void AMouseMouseGameState::ExportTeamAssets(UMouseTeamSaveGame& Save) const
+{
+	Save.SaveVersion = UMouseTeamSaveGame::CurrentVersion;
+	Save.RatCards = TeamRatCardInventory;
+	Save.TeamRatChips = TeamRatChips;
+	Save.FormalCodexCounts.Reset();
+	for (const FRatCodexEntry& Entry : TeamRatCodex)
+	{
+		if (Entry.FormalCapturedCount > 0 && IsValid(Entry.RatDefinition))
+		{
+			int32& Count = Save.FormalCodexCounts.FindOrAdd(Entry.RatDefinition->RatId);
+			Count += FMath::Min(Entry.FormalCapturedCount, MAX_int32 - Count);
+		}
+	}
+}
+
+bool AMouseMouseGameState::RestoreTeamAssets(const UMouseTeamSaveGame& Save, FString& OutError)
+{
+	if (!HasAuthority() || !Save.Validate(OutError))
+	{
+		return false;
+	}
+
+	TSet<FName> RequiredIds;
+	for (const auto& Entry : Save.FormalCodexCounts)
+	{
+		RequiredIds.Add(Entry.Key);
+	}
+	for (const FRatCardInstance& Card : Save.RatCards)
+	{
+		RequiredIds.Add(Card.RatId);
+	}
+
+	TMap<FName, URatDefinition*> Definitions;
+	if (!RequiredIds.IsEmpty())
+	{
+		IAssetRegistry& Registry = FAssetRegistryModule::GetRegistry();
+		const FString RatFolder = TEXT("/Game/MouseGame/Data/Rats");
+		Registry.ScanPathsSynchronous({RatFolder});
+		FARFilter Filter;
+		Filter.PackagePaths.Add(FName(*RatFolder));
+		Filter.ClassPaths.Add(URatDefinition::StaticClass()->GetClassPathName());
+		Filter.bRecursivePaths = true;
+		Filter.bRecursiveClasses = true;
+		TArray<FAssetData> Assets;
+		Registry.GetAssets(Filter, Assets);
+		for (const FAssetData& Asset : Assets)
+		{
+			URatDefinition* Definition = Cast<URatDefinition>(Asset.GetAsset());
+			if (!Definition || !RequiredIds.Contains(Definition->RatId))
+			{
+				continue;
+			}
+			if (Definitions.Contains(Definition->RatId))
+			{
+				OutError = FString::Printf(TEXT("Ambiguous RatId %s under %s"), *Definition->RatId.ToString(), *RatFolder);
+				return false;
+			}
+			Definitions.Add(Definition->RatId, Definition);
+		}
+		for (FName Id : RequiredIds)
+		{
+			if (!Definitions.Contains(Id))
+			{
+				OutError = FString::Printf(TEXT("Unknown RatId %s under %s"), *Id.ToString(), *RatFolder);
+				return false;
+			}
+		}
+	}
+
+	TArray<FRatCodexEntry> RestoredCodex;
+	for (const auto& Entry : Save.FormalCodexCounts)
+	{
+		FRatCodexEntry& Restored = RestoredCodex.AddDefaulted_GetRef();
+		Restored.RatDefinition = Definitions.FindChecked(Entry.Key);
+		Restored.CapturedCount = Entry.Value;
+		Restored.FormalCapturedCount = Entry.Value;
+	}
+
+	TeamRatCardInventory = Save.RatCards;
+	TeamRatCodex = MoveTemp(RestoredCodex);
+	TeamRatChips = Save.TeamRatChips;
+	ForceNetUpdate();
+	OnRep_TeamRatCardInventory();
+	OnRep_TeamRatChips();
+	return true;
 }
 
 bool AMouseMouseGameState::TryAddCollectedRatCard(const AMouseRatCardActor& RatCard)
@@ -173,7 +263,8 @@ void AMouseMouseGameState::OnRep_RoundState(FMouseRoundState PreviousState)
 bool AMouseMouseGameState::RegisterCapturedRat(
 	URatDefinition* CapturedRatDefinition,
 	int32& OutCapturedCount,
-	bool& bOutFirstDiscovery
+	bool& bOutFirstDiscovery,
+	bool bFormalCapture
 )
 {
 	OutCapturedCount = 0;
@@ -192,7 +283,8 @@ bool AMouseMouseGameState::RegisterCapturedRat(
 			continue;
 		}
 
-		++Entry.CapturedCount;
+		Entry.CapturedCount += Entry.CapturedCount < MAX_int32 ? 1 : 0;
+		Entry.FormalCapturedCount += bFormalCapture && Entry.FormalCapturedCount < MAX_int32 ? 1 : 0;
 		OutCapturedCount = Entry.CapturedCount;
 		ForceNetUpdate();
 
@@ -202,6 +294,7 @@ bool AMouseMouseGameState::RegisterCapturedRat(
 	FRatCodexEntry& NewEntry = TeamRatCodex.AddDefaulted_GetRef();
 	NewEntry.RatDefinition = CapturedRatDefinition;
 	NewEntry.CapturedCount = 1;
+	NewEntry.FormalCapturedCount = bFormalCapture ? 1 : 0;
 
 	OutCapturedCount = NewEntry.CapturedCount;
 	bOutFirstDiscovery = true;

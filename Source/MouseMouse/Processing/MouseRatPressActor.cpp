@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/MouseMouseGameState.h"
+#include "MouseMouseGameMode.h"
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
@@ -172,6 +173,10 @@ void AMouseRatPressActor::FinishProcessing()
 
 	ClearBatch(false);
 	++PressState.CompletedBatches;
+	if (AMouseMouseGameMode* Mode = GetWorld()->GetAuthGameMode<AMouseMouseGameMode>())
+	{
+		Mode->SaveTeamAssets();
+	}
 	Body->Destroy();
 	State->OnRep_TeamRatChips();
 	PublishPressState();

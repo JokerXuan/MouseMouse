@@ -23,6 +23,7 @@ public class MouseMouse : ModuleRules
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
+			"AssetRegistry",
 			"NavigationSystem"
 		});
 

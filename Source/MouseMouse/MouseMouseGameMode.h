@@ -7,6 +7,8 @@
 #include "MouseMouseGameMode.generated.h"
 
 class AMouseRatCardActor;
+class AMouseRatPressActor;
+class AMouseMouseGameState;
 
 /**
  * Server-authoritative control of an objective-driven round.
@@ -19,7 +21,17 @@ class MOUSEMOUSE_API AMouseMouseGameMode : public AGameModeBase
 public:
 	AMouseMouseGameMode();
 
+	virtual void InitGameState() override;
 	virtual void StartPlay() override;
+
+#if WITH_DEV_AUTOMATION_TESTS
+	/** Explicit scoped opt-in for tests. Regular automation never uses a player's slot. */
+	static FString AutomationTeamSaveSlot;
+#endif
+
+#if !UE_BUILD_SHIPPING
+	static void DumpTeamSave(UWorld* World);
+#endif
 
 	/** Starts only from Waiting. Returns false on a rejected or repeated call. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Round")
@@ -41,6 +53,13 @@ protected:
 
 private:
 	friend class AMouseRatCardActor;
+	friend class AMouseRatPressActor;
+
+	void SaveTeamAssets();
+
+	TWeakObjectPtr<AMouseMouseGameState> LoadedTeamSaveState;
+	FString TeamSaveSlot;
+	bool bTeamSaveWritable = false;
 
 	/** Called only by a card after its first authoritative player/codex pickup. */
 	bool TryRegisterCollectedRatCard(AMouseRatCardActor* RatCard);

@@ -13,6 +13,7 @@ class AMouseCapturedRatActor;
 class AMouseRatPressActor;
 class AMouseMouseGameMode;
 class URatDefinition;
+class UMouseTeamSaveGame;
 
 /** Objective-driven round phases; results are terminal for this world. */
 UENUM(BlueprintType)
@@ -77,9 +78,12 @@ struct MOUSEMOUSE_API FRatCodexEntry
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
 	TObjectPtr<URatDefinition> RatDefinition = nullptr;
 
-	/** Number of distinct RatCard actors registered for this rat type. */
+	/** Formal history plus test card discoveries made in this world. */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
 	int32 CapturedCount = 0;
+
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
+	int32 FormalCapturedCount = 0;
 };
 
 /**
@@ -152,7 +156,8 @@ public:
 	bool RegisterCapturedRat(
 		URatDefinition* CapturedRatDefinition,
 		int32& OutCapturedCount,
-		bool& bOutFirstDiscovery
+		bool& bOutFirstDiscovery,
+		bool bFormalCapture = false
 	);
 
 	/**
@@ -184,6 +189,9 @@ private:
 	friend class AMouseMouseGameMode;
 	friend class AMouseRatCardActor;
 	friend class AMouseRatPressActor;
+
+	void ExportTeamAssets(UMouseTeamSaveGame& Save) const;
+	bool RestoreTeamAssets(const UMouseTeamSaveGame& Save, FString& OutError);
 
 	bool CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const;
 	bool TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body, const FGuid& SourceCardId, int32 Yield);

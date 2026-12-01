@@ -7,10 +7,13 @@
 #include "Core/MouseMouseGameState.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/PlatformFileManager.h"
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
+#include "Kismet/GameplayStatics.h"
 #include "MouseMouseCharacter.h"
 #include "MouseMouseGameMode.h"
+#include "Persistence/MouseTeamSaveGame.h"
 #include "Processing/MouseRatPressActor.h"
 #include "Processing/RatProcessingRules.h"
 #include "Rat/MouseRatCharacter.h"
@@ -566,5 +569,237 @@ bool FMouseRatPressCancellationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Only one batch completed"), Remaining->GetPressState().CompletedBatches, 1);
 	return true;
 }
+
+namespace MouseTeamSaveTests
+{
+struct FScopedSlot
+{
+	const FString Name = TEXT("P2D_Automation_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	TGuardValue<FString> Override = TGuardValue<FString>(AMouseMouseGameMode::AutomationTeamSaveSlot, Name);
+
+	~FScopedSlot()
+	{
+		if (UGameplayStatics::DoesSaveGameExist(Name, 0))
+		{
+			UGameplayStatics::DeleteGameInSlot(Name, 0);
+		}
+	}
+};
+
+URatDefinition* LoadNormalRat()
+{
+	return LoadObject<URatDefinition>(nullptr, TEXT("/Game/MouseGame/Data/Rats/DA_Rat_Normal.DA_Rat_Normal"));
+}
+
+bool SameCard(const FRatCardInstance& A, const FRatCardInstance& B)
+{
+	return A.InstanceId == B.InstanceId && A.RatId == B.RatId && A.VariationSeed == B.VariationSeed &&
+		A.SourceType == B.SourceType && A.ParentAId == B.ParentAId && A.ParentBId == B.ParentBId && A.Generation == B.Generation;
+}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamSaveRoundTripTest,
+	"MouseMouse.P2D.CardFieldsAndIndependentCodexRoundTrip",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamSaveRoundTripTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseTeamSaveTests;
+	FScopedSlot Slot;
+	FRatCardInstance Original;
+	Original.InstanceId = FGuid::NewGuid();
+	Original.RatId = TEXT("Rat.Normal");
+	Original.VariationSeed = 987654;
+	Original.SourceType = ERatCardSourceType::Breeding;
+	Original.ParentAId = FGuid::NewGuid();
+	Original.ParentBId = FGuid::NewGuid();
+	Original.Generation = 4;
+
+	UMouseTeamSaveGame* Source = NewObject<UMouseTeamSaveGame>();
+	Source->SaveVersion = UMouseTeamSaveGame::CurrentVersion;
+	Source->RatCards.Add(Original);
+	Source->FormalCodexCounts.Add(Original.RatId, 7);
+	Source->TeamRatChips = 19;
+	if (!TestTrue(TEXT("Write temporary slot"), Source->WriteToSlot(Slot.Name))) { return false; }
+
+	FString Error;
+	const UMouseTeamSaveGame* Disk = UMouseTeamSaveGame::ReadFromSlot(Slot.Name, Error);
+	if (!TestNotNull(TEXT("Read versioned save"), Disk) || !TestEqual(TEXT("Disk inventory size"), Disk->RatCards.Num(), 1))
+	{
+		return false;
+	}
+	TestTrue(TEXT("All seven card fields round-trip on disk"), SameCard(Original, Disk->RatCards[0]));
+
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	const auto& Cards = F.GameState->GetTeamRatCardInventory();
+	if (TestEqual(TEXT("Restored inventory size"), Cards.Num(), 1))
+	{
+		TestTrue(TEXT("All seven card fields are restored verbatim"), SameCard(Original, Cards[0]));
+	}
+	if (TestEqual(TEXT("Restored codex size"), F.GameState->TeamRatCodex.Num(), 1))
+	{
+		const FRatCodexEntry& Entry = F.GameState->TeamRatCodex[0];
+		TestTrue(TEXT("RatId resolves to the real definition"), Entry.RatDefinition.Get() == LoadNormalRat());
+		TestEqual(TEXT("Discovery history is independent of the number of remembered cards"), Entry.FormalCapturedCount, 7);
+		TestEqual(TEXT("World codex begins with formal history"), Entry.CapturedCount, 7);
+	}
+	TestEqual(TEXT("Restored team balance"), F.GameState->GetTeamRatChips(), 19);
+	TestEqual(TEXT("A fresh round starts from zero"), F.GameState->GetCollectedRatCardCount(), 0);
+	TestEqual(TEXT("Fresh target uses GameMode default"), F.GameState->GetRequiredRatCardCount(), 3);
+	TestEqual(TEXT("Restored assets do not settle the new round"), F.GameState->GetRoundState().Phase, ERoundPhase::InProgress);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamSaveCommitTest,
+	"MouseMouse.P2D.FormalPickupAndConsecutivePressSaves",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamSaveCommitTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseTeamSaveTests;
+	FScopedSlot Slot;
+	FRatCardInstance Original;
+	{
+		MouseRoundObjectiveTests::FFixture F;
+		if (!F.Initialize(*this, true, 1)) { return false; }
+		F.Definition = LoadNormalRat();
+		AMouseMouseCharacter* Player = F.SpawnPlayer();
+		AMouseRatCardActor* TestCard = F.World->SpawnActor<AMouseRatCardActor>(F.CardClass);
+		if (!F.Definition || !Player || !TestCard) { return false; }
+		TestCard->SetRatDefinition(F.Definition);
+		TestTrue(TEXT("Pick up preplaced test card"), Player->TryPickupActor(TestCard));
+		TestTrue(TEXT("Release preplaced test card"), Player->ReleaseHeldPickup(TestCard));
+		TestFalse(TEXT("Test card does not create a team save"), UGameplayStatics::DoesSaveGameExist(Slot.Name, 0));
+		if (TestEqual(TEXT("Test card appears in this world's codex"), F.GameState->TeamRatCodex.Num(), 1))
+		{
+			TestEqual(TEXT("World count includes the test card"), F.GameState->TeamRatCodex[0].CapturedCount, 1);
+			TestEqual(TEXT("Formal count excludes the test card"), F.GameState->TeamRatCodex[0].FormalCapturedCount, 0);
+		}
+
+		AMouseCapturedRatActor* PressBodyA = nullptr;
+		AMouseCapturedRatActor* PressBodyB = nullptr;
+		AMouseRatCardActor* Collect = F.Capture(*this);
+		AMouseRatCardActor* UncollectedA = F.Capture(*this, FRatCaptureContext(), &PressBodyA);
+		AMouseRatCardActor* UncollectedB = F.Capture(*this, FRatCaptureContext(), &PressBodyB);
+		if (!Collect || !UncollectedA || !UncollectedB || !PressBodyA || !PressBodyB) { return false; }
+		Original = Collect->GetCardInstance();
+		TestTrue(TEXT("Pick up formal card"), Player->TryPickupActor(Collect));
+		TestTrue(TEXT("This pickup wins the round"), F.GameState->IsRoundSucceeded());
+		FString Error;
+		const UMouseTeamSaveGame* AfterPickup = UMouseTeamSaveGame::ReadFromSlot(Slot.Name, Error);
+		if (!TestNotNull(TEXT("Winning pickup saved before observers"), AfterPickup)) { return false; }
+		TestEqual(TEXT("Only the formal card is saved"), AfterPickup->RatCards.Num(), 1);
+		TestEqual(TEXT("Only formal discoveries are exported"), AfterPickup->FormalCodexCounts.FindRef(Original.RatId), 1);
+		TestEqual(TEXT("Before press settlement the saved balance is zero"), AfterPickup->TeamRatChips, 0);
+
+		const FVector Station = F.NextLocation();
+		AMouseRatPressActor* Press = F.World->SpawnActor<AMouseRatPressActor>(Station, FRotator::ZeroRotator);
+		if (!Press) { return false; }
+		FindFProperty<FFloatProperty>(Press->GetClass(), TEXT("ProcessingDuration"))->SetPropertyValue_InContainer(Press, 0.15f);
+		PressBodyA->SetActorLocation(Station + FVector(0, -34, 50), false, nullptr, ETeleportType::TeleportPhysics);
+		PressBodyB->SetActorLocation(Station + FVector(0, 34, 50), false, nullptr, ETeleportType::TeleportPhysics);
+		if (!TestTrue(TEXT("Two press settlements after victory"), F.TickUntil([&] { return F.GameState->GetTeamRatChips() == 2; })))
+		{
+			return false;
+		}
+		const UMouseTeamSaveGame* Latest = UMouseTeamSaveGame::ReadFromSlot(Slot.Name, Error);
+		if (!TestNotNull(TEXT("Latest complete disk snapshot"), Latest)) { return false; }
+		TestEqual(TEXT("Latest save includes both credits"), Latest->TeamRatChips, 2);
+		TestEqual(TEXT("Corpses can pay independently of their cards"), Latest->RatCards.Num(), 1);
+		TestEqual(TEXT("Pressing bodies does not add discoveries"), Latest->FormalCodexCounts.FindRef(Original.RatId), 1);
+	}
+
+	MouseRoundObjectiveTests::FFixture Next;
+	if (!Next.Initialize(*this)) { return false; }
+	const auto& Restored = Next.GameState->GetTeamRatCardInventory();
+	if (TestEqual(TEXT("Next world still has just the original card"), Restored.Num(), 1))
+	{
+		TestTrue(TEXT("Next world restored original GUID and seed"), SameCard(Original, Restored[0]));
+	}
+	TestEqual(TEXT("Next world restored both credits"), Next.GameState->GetTeamRatChips(), 2);
+	TestEqual(TEXT("Next world starts empty progress"), Next.GameState->GetCollectedRatCardCount(), 0);
+	if (TestEqual(TEXT("One species is restored"), Next.GameState->TeamRatCodex.Num(), 1))
+	{
+		TestEqual(TEXT("Test card's count was discarded"), Next.GameState->TeamRatCodex[0].CapturedCount, 1);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamSaveProtectionTest,
+	"MouseMouse.P2D.RejectedFilesArePreserved",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamSaveProtectionTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseTeamSaveTests;
+	for (int32 Kind = 0; Kind < 4; ++Kind)
+	{
+		FScopedSlot Slot;
+		if (Kind == 0)
+		{
+			const TArray<uint8> BrokenBytes = {0x4d, 0x4d, 0x54, 0x31, 0, 0, 0, 0, 0xaa};
+			if (!UGameplayStatics::SaveDataToSlot(BrokenBytes, Slot.Name, 0)) { return false; }
+		}
+		else
+		{
+			UMouseTeamSaveGame* Save = NewObject<UMouseTeamSaveGame>();
+			Save->SaveVersion = UMouseTeamSaveGame::CurrentVersion + (Kind == 1 ? 1 : 0);
+			Save->TeamRatChips = 50;
+			if (Kind >= 2)
+			{
+				FRatCardInstance& Card = Save->RatCards.AddDefaulted_GetRef();
+				Card.RatId = Kind == 2 ? FName(TEXT("Rat.Normal")) : FName(TEXT("Rat.Unregistered"));
+				Card.InstanceId = Kind == 3 ? FGuid::NewGuid() : FGuid();
+			}
+			if (!Save->WriteToSlot(Slot.Name)) { return false; }
+		}
+
+		TArray<uint8> OriginalBytes;
+		if (!UGameplayStatics::LoadDataFromSlot(OriginalBytes, Slot.Name, 0)) { return false; }
+		MouseRoundObjectiveTests::FFixture F;
+		if (!F.Initialize(*this)) { return false; }
+		TestEqual(TEXT("Rejected data does not partly restore the balance"), F.GameState->GetTeamRatChips(), 0);
+		TestEqual(TEXT("Rejected data does not partly restore the inventory"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+		F.Definition = LoadNormalRat();
+		AMouseMouseCharacter* Player = F.SpawnPlayer();
+		AMouseRatCardActor* Card = F.Capture(*this);
+		if (!F.Definition || !Player || !Card) { return false; }
+		TestTrue(TEXT("Gameplay can still collect a card"), Player->TryPickupActor(Card));
+		TArray<uint8> AfterPickup;
+		TestTrue(TEXT("Original slot still readable"), UGameplayStatics::LoadDataFromSlot(AfterPickup, Slot.Name, 0));
+		TestTrue(TEXT("Autosave preserves the rejected file byte for byte"), AfterPickup == OriginalBytes);
+	}
+	return true;
+}
+
+#if PLATFORM_WINDOWS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamSaveReplaceFailureTest,
+	"MouseMouse.P2D.FailedReplaceKeepsLastSnapshot",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamSaveReplaceFailureTest::RunTest(const FString& Parameters)
+{
+	MouseTeamSaveTests::FScopedSlot Slot;
+	UMouseTeamSaveGame* Save = NewObject<UMouseTeamSaveGame>();
+	Save->SaveVersion = UMouseTeamSaveGame::CurrentVersion;
+	Save->TeamRatChips = 6;
+	if (!TestTrue(TEXT("Create previous valid snapshot"), Save->WriteToSlot(Slot.Name))) { return false; }
+	const FString Path = UMouseTeamSaveGame::GetSlotPath(Slot.Name);
+	IPlatformFile& Files = FPlatformFileManager::Get().GetPlatformFile();
+	if (!TestTrue(TEXT("Make the destination read-only"), Files.SetReadOnly(*Path, true))) { return false; }
+
+	Save->TeamRatChips = 9;
+	TestFalse(TEXT("Replacing a read-only save fails"), Save->WriteToSlot(Slot.Name));
+	TestTrue(TEXT("Remove the test file's read-only flag"), Files.SetReadOnly(*Path, false));
+	FString Error;
+	const UMouseTeamSaveGame* Previous = UMouseTeamSaveGame::ReadFromSlot(Slot.Name, Error);
+	if (TestNotNull(TEXT("The previous save remains readable"), Previous))
+	{
+		TestEqual(TEXT("A failed replace leaves the previous balance"), Previous->TeamRatChips, 6);
+	}
+	return true;
+}
+#endif
 
 #endif // WITH_DEV_AUTOMATION_TESTS

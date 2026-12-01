@@ -10,6 +10,7 @@
 - **P2-A 鼠卡个体结构**已新增 `FRatCardInstance`。共享的 `URatDefinition` 描述鼠种，个体结构通过相同的 `FName RatId` 标记种类，并以 `FGuid InstanceId` 区分每张卡。来源、种子、双亲 ID 和代数已具备字段。2026-11-30 完成 UE5.6.1 编译，新增 3 项与 P1 回归 3 项均通过。见 [P2-A 实施报告](P2A_RatCardInstance_ImplementationReport.md)。
 - **P2-B 团队共享库存**由服务端在正常捕获时创建个体，首次有效拾取按 GUID 入库。GameState 复制快照供 Host、Client 和晚加入读取。普通鼠种资产 `DA_Rat_Normal` 的种类键为 `Rat.Normal`。2026-11-30 通过 UE5.6.1 编译、9 项自动化以及双人和晚加入 PIE。见 [P2-B 实施报告](P2B_TeamRatCardInventory_ImplementationReport.md)。
 - **P2-C 捕获双产物与鼠片**已接入。服务器生成同源 GUID 的可搬运本体和独立鼠卡，压片机按来源 GUID 单次入账。本体记录活／死、捕获方式、游戏体重、种子和特性。默认每具合格本体加工两秒得 1 鼠片。HUD 读 GameState 共享余额。2026-12-01 通过 UE5.6.1 编译、13 项自动化、Client 视口拾取和物理投料，以及加工中和结算后的晚加入。见 [P2-C 实施报告](P2C_CaptureBodyAndRatChips_ImplementationReport.md)。
+- **P2-D 团队存档**已接入。房主默认槽为 `MouseMouse_Team`。正式拾卡和压片结算后同步保存完整鼠卡个体、按 `RatId` 独立累计的正式图鉴和鼠片余额。新局初始化恢复快照，进度重新从零开始。2026-12-01 通过 UE5.6.1 编译、17 项自动化、两次真退出重开和独立客户端联机。见 [P2-D 实施报告](P2D_TeamSaveGame_ImplementationReport.md)。
 
 ## 团队共享决定
 
@@ -19,4 +20,4 @@
 
 ## 下一次接入时
 
-团队库存和鼠片余额当前随 GameState 生命周期存在。界面订阅库存或余额变化时，也读取一次当前快照。P1 图鉴继续按鼠种定义聚合，P1 目标完成后冻结，已有本体仍可加工。后续差异化定价接入 `URatProcessingRules::CalculateRatChipYield()`。跨局持久化、育种和商店沿用团队归属。
+团队资产运行时由 GameState 持有和复制，跨局由房主槽恢复。界面订阅库存或余额变化时，也读取一次当前快照。预放测试卡只影响本局图鉴显示，正式历史另存。P1 目标完成后冻结，已有本体仍可加工。后续育种或商店变动沿用团队归属，资产提交后保存完整快照。开发时可用 `-MouseTeamSaveSlot=槽名` 隔离验证，运行 `MouseMouse.DumpTeamSave` 查看活跃和落盘数据。

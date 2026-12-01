@@ -1,16 +1,195 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MouseMouseGameMode.h"
+#include "Algo/AnyOf.h"
 #include "Core/MouseMouseGameState.h"
+#include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
 #include "MouseMouse.h"
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "MouseMouseCharacter.h"
+#include "Persistence/MouseTeamSaveGame.h"
 #include "Rat/RatDefinition.h"
+
+namespace
+{
+constexpr TCHAR DefaultTeamSlot[] = TEXT("MouseMouse_Team");
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+FString AMouseMouseGameMode::AutomationTeamSaveSlot;
+#endif
+
+#if !UE_BUILD_SHIPPING
+namespace
+{
+FAutoConsoleCommandWithWorld DumpTeamSaveCommand(
+	TEXT("MouseMouse.DumpTeamSave"),
+	TEXT("Print the current team assets and the host's saved snapshot without writing."),
+	FConsoleCommandWithWorldDelegate::CreateStatic(&AMouseMouseGameMode::DumpTeamSave));
+
+void LogTeamSnapshot(const TCHAR* Label, const UMouseTeamSaveGame& Save)
+{
+	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s version=%d cards=%d chips=%d"),
+		Label, Save.SaveVersion, Save.RatCards.Num(), Save.TeamRatChips);
+	for (const FRatCardInstance& Card : Save.RatCards)
+	{
+		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s card guid=%s rat=%s seed=%d"),
+			Label, *Card.InstanceId.ToString(EGuidFormats::DigitsWithHyphens), *Card.RatId.ToString(), Card.VariationSeed);
+	}
+	TArray<FName> RatIds;
+	Save.FormalCodexCounts.GetKeys(RatIds);
+	RatIds.Sort(FNameLexicalLess());
+	for (FName RatId : RatIds)
+	{
+		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s codex rat=%s formal=%d"),
+			Label, *RatId.ToString(), Save.FormalCodexCounts.FindChecked(RatId));
+	}
+}
+}
+#endif
 
 AMouseMouseGameMode::AMouseMouseGameMode()
 {
 	GameStateClass = AMouseMouseGameState::StaticClass();
 }
+
+void AMouseMouseGameMode::InitGameState()
+{
+	Super::InitGameState();
+
+	AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
+	if (!HasAuthority() || GetNetMode() == NM_DedicatedServer || !IsValid(State) || LoadedTeamSaveState.Get() == State)
+	{
+		return;
+	}
+	LoadedTeamSaveState = State;
+	bTeamSaveWritable = false;
+	TeamSaveSlot = DefaultTeamSlot;
+	if (GIsAutomationTesting)
+	{
+#if WITH_DEV_AUTOMATION_TESTS
+		TeamSaveSlot = AutomationTeamSaveSlot;
+#else
+		TeamSaveSlot.Reset();
+#endif
+		if (TeamSaveSlot.IsEmpty())
+		{
+			return;
+		}
+	}
+#if !UE_BUILD_SHIPPING
+	else
+	{
+		FString OverrideSlot;
+		if (FParse::Value(FCommandLine::Get(), TEXT("MouseTeamSaveSlot="), OverrideSlot))
+		{
+			TeamSaveSlot = MoveTemp(OverrideSlot);
+		}
+	}
+#endif
+
+	if (TeamSaveSlot.IsEmpty() || TeamSaveSlot.Len() > 80 ||
+		Algo::AnyOf(TeamSaveSlot, [](TCHAR Character)
+		{
+			return !FChar::IsAlnum(Character) && Character != TEXT('_') && Character != TEXT('-');
+		}))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save slot name is invalid. Autosave disabled for this world."));
+		TeamSaveSlot.Reset();
+		return;
+	}
+
+	if (!UGameplayStatics::DoesSaveGameExist(TeamSaveSlot, 0))
+	{
+		bTeamSaveWritable = true;
+		UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' has no file. Starting with empty team assets."), *TeamSaveSlot);
+		return;
+	}
+
+	FString Error;
+	const UMouseTeamSaveGame* Save = UMouseTeamSaveGame::ReadFromSlot(TeamSaveSlot, Error);
+	if (!Save || !State->RestoreTeamAssets(*Save, Error))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' rejected: %s. Original file retained; autosave disabled for this world."),
+			*TeamSaveSlot, *Error);
+		return;
+	}
+
+	bTeamSaveWritable = true;
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' restored: cards=%d codex=%d chips=%d"),
+		*TeamSaveSlot, Save->RatCards.Num(), Save->FormalCodexCounts.Num(), Save->TeamRatChips);
+}
+
+void AMouseMouseGameMode::SaveTeamAssets()
+{
+	const AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
+	if (!HasAuthority() || !bTeamSaveWritable || !IsValid(State) || LoadedTeamSaveState.Get() != State)
+	{
+		return;
+	}
+
+	UMouseTeamSaveGame* Snapshot = NewObject<UMouseTeamSaveGame>();
+	State->ExportTeamAssets(*Snapshot);
+	FString Error;
+	if (!Snapshot->Validate(Error))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' skipped: %s"), *TeamSaveSlot, *Error);
+		return;
+	}
+	if (!Snapshot->WriteToSlot(TeamSaveSlot))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' could not be written."), *TeamSaveSlot);
+		return;
+	}
+
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' written: cards=%d codex=%d chips=%d"),
+		*TeamSaveSlot, Snapshot->RatCards.Num(), Snapshot->FormalCodexCounts.Num(), Snapshot->TeamRatChips);
+}
+
+#if !UE_BUILD_SHIPPING
+void AMouseMouseGameMode::DumpTeamSave(UWorld* World)
+{
+	const AMouseMouseGameState* State = World ? World->GetGameState<AMouseMouseGameState>() : nullptr;
+	if (!State)
+	{
+		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave: run this command in a playing world."));
+		return;
+	}
+
+	const AMouseMouseGameMode* Mode = World->GetAuthGameMode<AMouseMouseGameMode>();
+	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave slot=%s progress=%d/%d"),
+		Mode ? *Mode->TeamSaveSlot : TEXT("<server replica>"),
+		State->GetCollectedRatCardCount(), State->GetRequiredRatCardCount());
+	UMouseTeamSaveGame* Snapshot = NewObject<UMouseTeamSaveGame>();
+	State->ExportTeamAssets(*Snapshot);
+	LogTeamSnapshot(TEXT("live"), *Snapshot);
+
+	if (Mode && !Mode->TeamSaveSlot.IsEmpty())
+	{
+		const FString Path = UMouseTeamSaveGame::GetSlotPath(Mode->TeamSaveSlot);
+		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave file=%s autosave=%s"), *Path,
+			Mode->bTeamSaveWritable ? TEXT("enabled") : TEXT("blocked"));
+		if (!UGameplayStatics::DoesSaveGameExist(Mode->TeamSaveSlot, 0))
+		{
+			UE_LOG(LogMouseMouse, Display, TEXT("TeamSave disk: no file."));
+			return;
+		}
+
+		FString Error;
+		const UMouseTeamSaveGame* Disk = UMouseTeamSaveGame::ReadFromSlot(Mode->TeamSaveSlot, Error);
+		if (Disk && Disk->Validate(Error))
+		{
+			LogTeamSnapshot(TEXT("disk"), *Disk);
+		}
+		else
+		{
+			UE_LOG(LogMouseMouse, Display, TEXT("TeamSave disk: %s"), *Error);
+		}
+	}
+}
+#endif
 
 void AMouseMouseGameMode::StartPlay()
 {

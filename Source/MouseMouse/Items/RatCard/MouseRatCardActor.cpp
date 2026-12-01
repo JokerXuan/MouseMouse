@@ -120,7 +120,8 @@ void AMouseRatCardActor::OnHolderChanged(
 	if (!MouseGameState->RegisterCapturedRat(
 		RatDefinition,
 		CapturedCount,
-		bFirstDiscovery
+		bFirstDiscovery,
+		bHasCaptureSource
 	))
 	{
 		return;
@@ -135,6 +136,10 @@ void AMouseRatCardActor::OnHolderChanged(
 	// preplaced cards still discover a rat type but carry no valid round stamp.
 	if (AMouseMouseGameMode* MouseGameMode = World->GetAuthGameMode<AMouseMouseGameMode>())
 	{
+		if (bHasCaptureSource)
+		{
+			MouseGameMode->SaveTeamAssets();
+		}
 		MouseGameMode->TryRegisterCollectedRatCard(this);
 	}
 
