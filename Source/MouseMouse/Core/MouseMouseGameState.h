@@ -4,9 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameStateBase.h"
+#include "Items/RatCard/RatCardInstance.h"
 #include "MouseMouseGameState.generated.h"
 
 class APlayerState;
+class AMouseRatCardActor;
 class AMouseMouseGameMode;
 class URatDefinition;
 
@@ -59,6 +61,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	FOnMouseCollectionProgressChanged,
 	const FMouseRatCollectionProgress&, NewProgress
 );
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamRatCardInventoryChanged);
 
 /** One team-wide capture record for a rat definition. */
 USTRUCT(BlueprintType)
@@ -120,6 +124,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Round")
 	bool IsRoundSucceeded() const { return RoundState.Phase == ERoundPhase::Succeeded; }
 
+	UFUNCTION(BlueprintPure, Category = "Rat Card|Inventory")
+	const TArray<FRatCardInstance>& GetTeamRatCardInventory() const { return TeamRatCardInventory; }
+
+	/** Local to each receiving world. Read the current snapshot when binding as well. */
+	UPROPERTY(BlueprintAssignable, Category = "Rat Card|Inventory")
+	FOnTeamRatCardInventoryChanged OnTeamRatCardInventoryChanged;
+
 	/** Persistent, team-shared codex. Late joiners receive this through replication. */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
 	TArray<FRatCodexEntry> TeamRatCodex;
@@ -162,6 +173,16 @@ public:
 
 private:
 	friend class AMouseMouseGameMode;
+	friend class AMouseRatCardActor;
+
+	/** Commit a unique formal capture. The pickup path publishes after objective settlement. */
+	bool TryAddCollectedRatCard(const AMouseRatCardActor& RatCard);
+
+	UFUNCTION()
+	void OnRep_TeamRatCardInventory();
+
+	UPROPERTY(ReplicatedUsing = OnRep_TeamRatCardInventory)
+	TArray<FRatCardInstance> TeamRatCardInventory;
 
 	/** Only GameMode can request a transition; no client setter or RPC is exposed. */
 	bool TryTransitionRoundPhase(ERoundPhase NewPhase, int32 RequiredRatCards = 0);

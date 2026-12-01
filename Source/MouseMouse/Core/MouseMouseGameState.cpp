@@ -3,7 +3,9 @@
 
 #include "Core/MouseMouseGameState.h"
 
+#include "Items/RatCard/MouseRatCardActor.h"
 #include "MouseMouse.h"
+#include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "Rat/RatDefinition.h"
 
@@ -26,6 +28,39 @@ void AMouseMouseGameState::GetLifetimeReplicatedProps(
 	);
 	DOREPLIFETIME(AMouseMouseGameState, RoundState);
 	DOREPLIFETIME(AMouseMouseGameState, CollectionProgress);
+	DOREPLIFETIME(AMouseMouseGameState, TeamRatCardInventory);
+}
+
+bool AMouseMouseGameState::TryAddCollectedRatCard(const AMouseRatCardActor& RatCard)
+{
+	const FRatCardInstance& Instance = RatCard.CardInstance;
+	const URatDefinition* Definition = RatCard.GetRatDefinition();
+	const AMouseMouseCharacter* Holder = Cast<AMouseMouseCharacter>(RatCard.GetHolder());
+	if (!HasAuthority() || !RatCard.HasAuthority() || RatCard.GetWorld() != GetWorld() ||
+		RoundState.RoundId <= 0 || RatCard.CaptureRoundId != RoundState.RoundId ||
+		!IsValid(Holder) || Holder->GetHeldActor() != &RatCard || !IsValid(Definition) ||
+		!Instance.HasValidIdentity() || Instance.RatId != Definition->RatId ||
+		Instance.SourceType != ERatCardSourceType::WildCapture)
+	{
+		return false;
+	}
+
+	if (TeamRatCardInventory.ContainsByPredicate([&Instance](const FRatCardInstance& Entry)
+	{
+		return Entry.InstanceId == Instance.InstanceId;
+	}))
+	{
+		return false;
+	}
+
+	TeamRatCardInventory.Add(Instance);
+	ForceNetUpdate();
+	return true;
+}
+
+void AMouseMouseGameState::OnRep_TeamRatCardInventory()
+{
+	OnTeamRatCardInventoryChanged.Broadcast();
 }
 
 bool AMouseMouseGameState::TryTransitionRoundPhase(ERoundPhase NewPhase, int32 RequiredRatCards)

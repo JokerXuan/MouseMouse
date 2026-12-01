@@ -474,6 +474,12 @@ bool AMouseRatCharacter::TryCapture()
 			*GetNameSafe(this));
 		return false;
 	}
+	if (RatDefinition->RatId.IsNone())
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Capture rejected for '%s': RatDefinition has an empty RatId."),
+			*GetNameSafe(this));
+		return false;
+	}
 
 	UWorld* World = GetWorld();
 
@@ -512,8 +518,12 @@ bool AMouseRatCharacter::TryCapture()
 		return false;
 	}
 
-	RatCard->SetRatDefinition(RatDefinition);
-	RatCard->InitializeCaptureSource(CaptureRoundId);
+	if (!RatCard->InitializeWildCapture(RatDefinition, CaptureRoundId))
+	{
+		RatCard->Destroy();
+		bCaptureInProgress = false;
+		return false;
+	}
 	RatCard->FinishSpawning(CardTransform, false, nullptr, ESpawnActorScaleMethod::MultiplyWithRoot);
 
 	// A Blueprint construction/BeginPlay may reject or destroy the card. Keep

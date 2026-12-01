@@ -4,11 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "Items/MousePickupActor.h"
+#include "Items/RatCard/RatCardInstance.h"
 #include "MouseRatCardActor.generated.h"
 
 class URatDefinition;
 class AMouseRatCharacter;
 class AMouseMouseGameMode;
+class AMouseMouseGameState;
 
 /**
  * World pickup created when a rat is captured.
@@ -31,6 +33,9 @@ public:
 
 	/** Sets the card identity on the server before replication. */
 	void SetRatDefinition(URatDefinition* NewRatDefinition);
+
+	UFUNCTION(BlueprintPure, Category = "Rat Card|Identity")
+	FRatCardInstance GetCardInstance() const { return CardInstance; }
 
 	virtual void GetLifetimeReplicatedProps(
 		TArray<FLifetimeProperty>& OutLifetimeProps
@@ -67,9 +72,14 @@ protected:
 private:
 	friend class AMouseRatCharacter;
 	friend class AMouseMouseGameMode;
+	friend class AMouseMouseGameState;
 
 	/** Only the normal server rat conversion can stamp a newly deferred card. */
-	void InitializeCaptureSource(int32 InRoundId);
+	bool InitializeWildCapture(URatDefinition* Definition, int32 InRoundId);
+
+	/** Assigned once before FinishSpawning and included in initial replication. */
+	UPROPERTY(Replicated)
+	FRatCardInstance CardInstance;
 
 	/** Runtime server provenance, never serialized, replicated, or Blueprint writable. */
 	int32 CaptureRoundId = INDEX_NONE;

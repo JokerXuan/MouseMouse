@@ -32,6 +32,8 @@ void AMouseRatCardActor::GetLifetimeReplicatedProps(
 		AMouseRatCardActor,
 		bHasRegisteredCapture
 	);
+
+	DOREPLIFETIME_CONDITION(AMouseRatCardActor, CardInstance, COND_InitialOnly);
 }
 
 void AMouseRatCardActor::SetRatDefinition(
@@ -49,13 +51,22 @@ void AMouseRatCardActor::SetRatDefinition(
 	ForceNetUpdate();
 }
 
-void AMouseRatCardActor::InitializeCaptureSource(int32 InRoundId)
+bool AMouseRatCardActor::InitializeWildCapture(URatDefinition* Definition, int32 InRoundId)
 {
-	if (HasAuthority() && !HasActorBegunPlay() && !bHasRegisteredCapture &&
-		CaptureRoundId == INDEX_NONE && InRoundId > 0 && IsValid(RatDefinition))
+	if (!HasAuthority() || HasActorBegunPlay() || bHasRegisteredCapture ||
+		CaptureRoundId != INDEX_NONE || InRoundId <= 0 ||
+		!IsValid(Definition) || Definition->RatId.IsNone())
 	{
-		CaptureRoundId = InRoundId;
+		return false;
 	}
+
+	RatDefinition = Definition;
+	CaptureRoundId = InRoundId;
+	CardInstance.InstanceId = FGuid::NewGuid();
+	CardInstance.RatId = Definition->RatId;
+	CardInstance.SourceType = ERatCardSourceType::WildCapture;
+	CardInstance.VariationSeed = static_cast<int32>(GetTypeHash(CardInstance.InstanceId) & MAX_int32);
+	return true;
 }
 
 void AMouseRatCardActor::OnHolderChanged(
@@ -95,6 +106,14 @@ void AMouseRatCardActor::OnHolderChanged(
 		return;
 	}
 
+	// Unstamped test cards keep their P1 codex behavior. A stamped capture must
+	// enter the inventory before it contributes to the codex or goal.
+	const bool bHasCaptureSource = CaptureRoundId != INDEX_NONE;
+	if (bHasCaptureSource && !MouseGameState->TryAddCollectedRatCard(*this))
+	{
+		return;
+	}
+
 	int32 CapturedCount = 0;
 	bool bFirstDiscovery = false;
 
@@ -117,6 +136,11 @@ void AMouseRatCardActor::OnHolderChanged(
 	if (AMouseMouseGameMode* MouseGameMode = World->GetAuthGameMode<AMouseMouseGameMode>())
 	{
 		MouseGameMode->TryRegisterCollectedRatCard(this);
+	}
+
+	if (bHasCaptureSource)
+	{
+		MouseGameState->OnRep_TeamRatCardInventory();
 	}
 
 	MouseGameState->MulticastRatCaptureRegistered(

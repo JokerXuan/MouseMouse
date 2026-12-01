@@ -57,6 +57,7 @@ struct FFixture
 		CardClass = LoadClass<AMouseRatCardActor>(nullptr,
 			TEXT("/Game/MouseGame/Blueprints/BP_TestCard.BP_TestCard_C"));
 		Definition = NewObject<URatDefinition>(World);
+		Definition->RatId = TEXT("Rat_Test");
 		return Test.TestNotNull(TEXT("GameState"), GameState) &&
 			Test.TestNotNull(TEXT("Player Blueprint"), PlayerClass) &&
 			Test.TestNotNull(TEXT("Existing test card Blueprint"), CardClass);
@@ -175,6 +176,7 @@ bool FMouseObjectiveDedupTest::RunTest(const FString& Parameters)
 	TestCard->SetRatDefinition(F.Definition);
 	TestTrue(TEXT("Test card can be picked up"), A->TryPickupActor(TestCard));
 	TestEqual(TEXT("Test card excluded from objective"), F.GameState->GetCollectedRatCardCount(), 0);
+	TestEqual(TEXT("Test card excluded from team inventory"), F.GameState->GetTeamRatCardInventory().Num(), 0);
 	A->ReleaseHeldPickup(TestCard);
 	AMouseRatCardActor* Card = F.Capture(*this);
 	if (!TestNotNull(TEXT("Captured card"), Card)) { return false; }
@@ -223,6 +225,118 @@ bool FMouseObjectiveCaptureValidationTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Existing explicit failure API remains legal"), F.GameMode->FinishRound(false));
 	TestFalse(TEXT("No capture after result"), Rat->TryCapture());
 	TestFalse(TEXT("Failure also terminal"), F.GameMode->FinishRound(true));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamInventoryAssetIdentityTest,
+	"MouseMouse.P2B.WildCaptureAssetIdentity",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamInventoryAssetIdentityTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	F.Definition = LoadObject<URatDefinition>(nullptr,
+		TEXT("/Game/MouseGame/Data/Rats/DA_Rat_Normal.DA_Rat_Normal"));
+	if (!TestNotNull(TEXT("Normal rat definition asset"), F.Definition)) { return false; }
+	TestEqual(TEXT("Normal rat species key"), F.Definition->RatId, FName(TEXT("Rat.Normal")));
+
+	const AMouseRatCardActor* Card = F.Capture(*this);
+	if (!TestNotNull(TEXT("Card created from normal rat asset"), Card)) { return false; }
+	const FRatCardInstance Instance = Card->GetCardInstance();
+	TestTrue(TEXT("Card has an identity immediately after capture"), Instance.HasValidIdentity());
+	TestEqual(TEXT("Card uses the asset's species key"), Instance.RatId, F.Definition->RatId);
+	TestEqual(TEXT("Wild source"), Instance.SourceType, ERatCardSourceType::WildCapture);
+	TestFalse(TEXT("Wild card has no parent A"), Instance.ParentAId.IsValid());
+	TestFalse(TEXT("Wild card has no parent B"), Instance.ParentBId.IsValid());
+	TestEqual(TEXT("Wild generation"), Instance.Generation, 0);
+	TestEqual(TEXT("Uncollected capture is not in inventory"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamInventoryEmptySpeciesTest,
+	"MouseMouse.P2B.EmptyRatId",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamInventoryEmptySpeciesTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	F.Definition->RatId = NAME_None;
+	AMouseRatCharacter* Rat = F.SpawnRat();
+	if (!TestNotNull(TEXT("Rat with missing species key"), Rat)) { return false; }
+
+	int32 SpawnedCards = 0;
+	const FDelegateHandle Handle = F.World->AddOnActorSpawnedHandler(
+		FOnActorSpawned::FDelegate::CreateLambda([&SpawnedCards](AActor* Actor)
+		{
+			SpawnedCards += Actor->IsA<AMouseRatCardActor>() ? 1 : 0;
+		}));
+	TestFalse(TEXT("Capture rejects empty species key"), Rat->TryCapture());
+	F.World->RemoveOnActorSpawnedHandler(Handle);
+	TestTrue(TEXT("Rejected capture keeps rat alive"), IsValid(Rat));
+	TestEqual(TEXT("Rejected capture produces no card"), SpawnedCards, 0);
+	TestEqual(TEXT("Inventory remains empty"), F.GameState->GetTeamRatCardInventory().Num(), 0);
+	TestEqual(TEXT("Progress remains zero"), F.GameState->GetCollectedRatCardCount(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseTeamInventoryDedupTest,
+	"MouseMouse.P2B.TeamInventoryDedupAndHandoff",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseTeamInventoryDedupTest::RunTest(const FString& Parameters)
+{
+	MouseRoundObjectiveTests::FFixture F;
+	if (!F.Initialize(*this, true, 2)) { return false; }
+	AMouseMouseCharacter* A = F.SpawnPlayer();
+	AMouseMouseCharacter* B = F.SpawnPlayer();
+	AMouseRatCardActor* First = F.Capture(*this);
+	AMouseRatCardActor* Second = F.Capture(*this);
+	AMouseRatCardActor* Duplicate = F.Capture(*this);
+	AMouseRatCardActor* Extra = F.Capture(*this);
+	if (!A || !B || !First || !Second || !Duplicate || !Extra) { return false; }
+
+	const FRatCardInstance FirstInstance = First->GetCardInstance();
+	const FRatCardInstance SecondInstance = Second->GetCardInstance();
+	TestEqual(TEXT("Cards share the species key"), FirstInstance.RatId, SecondInstance.RatId);
+	TestTrue(TEXT("Same-species cards have distinct IDs"), FirstInstance.InstanceId != SecondInstance.InstanceId);
+
+	TestTrue(TEXT("Player A picks up first card"), A->TryPickupActor(First));
+	TestTrue(TEXT("Player A releases first card"), A->ReleaseHeldPickup(First));
+	TestTrue(TEXT("Player B picks up the same card"), B->TryPickupActor(First));
+	TestEqual(TEXT("Handoff retains original identity"), First->GetCardInstance().InstanceId, FirstInstance.InstanceId);
+	TestEqual(TEXT("Handoff retains original seed"), First->GetCardInstance().VariationSeed, FirstInstance.VariationSeed);
+	TestTrue(TEXT("Player B releases first card"), B->ReleaseHeldPickup(First));
+
+	// Simulate a duplicate record on a different, otherwise eligible actor.
+	FStructProperty* InstanceProperty = FindFProperty<FStructProperty>(AMouseRatCardActor::StaticClass(), TEXT("CardInstance"));
+	if (!TestNotNull(TEXT("Reflected instance field"), InstanceProperty)) { return false; }
+	InstanceProperty->ContainerPtrToValuePtr<FRatCardInstance>(Duplicate)->InstanceId = FirstInstance.InstanceId;
+	TestTrue(TEXT("Duplicate still supports physical pickup"), A->TryPickupActor(Duplicate));
+	TestTrue(TEXT("Duplicate still supports physical release"), A->ReleaseHeldPickup(Duplicate));
+	const TArray<FRatCardInstance>& Inventory = F.GameState->GetTeamRatCardInventory();
+	if (TestEqual(TEXT("Handoff and duplicate keep one inventory record"), Inventory.Num(), 1))
+	{
+		TestEqual(TEXT("Registered ID matches the first card"), Inventory[0].InstanceId, FirstInstance.InstanceId);
+		TestEqual(TEXT("Registered seed matches the first card"), Inventory[0].VariationSeed, FirstInstance.VariationSeed);
+	}
+	TestEqual(TEXT("Duplicates do not advance the objective"), F.GameState->GetCollectedRatCardCount(), 1);
+
+	TestTrue(TEXT("Player B collects a distinct same-species card"), B->TryPickupActor(Second));
+	TestTrue(TEXT("Two distinct records complete the objective"), F.GameState->IsRoundSucceeded());
+	if (TestEqual(TEXT("Both same-species instances are kept"), Inventory.Num(), 2))
+	{
+		TestEqual(TEXT("Second record has second card's ID"), Inventory[1].InstanceId, SecondInstance.InstanceId);
+	}
+
+	TestTrue(TEXT("Player A collects an earlier capture after victory"), A->TryPickupActor(Extra));
+	TestEqual(TEXT("Post-victory card enters inventory"), Inventory.Num(), 3);
+	TestEqual(TEXT("Post-victory objective stays frozen"), F.GameState->GetCollectedRatCardCount(), 2);
+	if (TestEqual(TEXT("Codex keeps one species entry"), F.GameState->TeamRatCodex.Num(), 1))
+	{
+		TestEqual(TEXT("Distinct pickups still count in codex"), F.GameState->TeamRatCodex[0].CapturedCount, 3);
+	}
 	return true;
 }
 
