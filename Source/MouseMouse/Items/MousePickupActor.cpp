@@ -132,6 +132,15 @@ void AMousePickupActor::ApplyHolderState()
 				FAttachmentTransformRules::
 				SnapToTargetNotIncludingScale
 			);
+
+			if (HolderCharacter->IsA<AMouseMouseCharacter>())
+			{
+				const FVector Offset = GetPlayerHoldOffset();
+				if (!Offset.IsZero())
+				{
+					SetActorRelativeLocation(Offset);
+				}
+			}
 		}
 	}
 	else

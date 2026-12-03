@@ -22,7 +22,7 @@ class MOUSEMOUSE_API AMouseRatCharacter : public ACharacter
 
 public:
 	// Sets default values for this character's properties
-	AMouseRatCharacter();
+	AMouseRatCharacter(const FObjectInitializer& ObjectInitializer);
 
 	/**
 	 * Extra distance allowed between this rat's capsule surface and a food
@@ -111,6 +111,10 @@ public:
 	 * Must be executed by the server.
 	 */
 	bool TryDepositCarriedFood();
+
+	/** Applies a bounded, horizontal velocity change on the server and suspends AI for the recovery window. */
+	bool ApplyExternalHorizontalVelocityChange(const FVector& VelocityChange, float MaxSpeed, float RecoverySeconds);
+	bool IsExternalMovementActive() const;
 
 	/**
 	 * Converts this rat into a body and a card on the authoritative server.
@@ -246,6 +250,7 @@ protected:
 private:
 	friend class AMouseRatAIController;
 	FVector SpawnLocation = FVector::ZeroVector;
+	double ExternalMovementEndTime = -1.0;
 
 	/**
 	 * Returns whether the rat capsule is within ExtraReach of the supplied

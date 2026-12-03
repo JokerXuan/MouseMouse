@@ -28,6 +28,7 @@ class MOUSEMOUSE_API AMouseRatAIController : public AAIController
 
 public:
 	AMouseRatAIController();
+	void InterruptForExternalMovement();
 
 	UFUNCTION(BlueprintPure, Category = "Rat|AI")
 	ERatFoodBehaviorState GetFoodBehaviorState() const { return FoodBehaviorState; }

@@ -78,6 +78,9 @@ protected:
 	 */
 	virtual bool ShouldSimulatePhysicsWhenUnheld() const;
 
+	/** Offset within the player's existing Hold Point for tools with a local presentation pose. */
+	virtual FVector GetPlayerHoldOffset() const { return FVector::ZeroVector; }
+
 	/**
 	 * Server-only extension point for pickup subclasses that need to react to
 	 * their holder changing. The base pickup behavior remains unchanged.

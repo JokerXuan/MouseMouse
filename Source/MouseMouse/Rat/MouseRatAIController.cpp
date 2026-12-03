@@ -1150,10 +1150,16 @@ void AMouseRatAIController::UpdateReturningHome(AMouseRatCharacter* Rat)
 	}
 }
 
+void AMouseRatAIController::InterruptForExternalMovement()
+{
+	StopMovement();
+	ResetBehavior();
+}
+
 void AMouseRatAIController::UpdateFoodBehavior()
 {
 	AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(GetPawn());
-	if (!HasAuthority() || !IsValid(Rat))
+	if (!HasAuthority() || !IsValid(Rat) || Rat->IsExternalMovementActive())
 	{
 		return;
 	}

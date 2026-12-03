@@ -14,6 +14,7 @@
 #include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
 #include "Rat/MouseRatAIController.h"
+#include "Rat/MouseRatMovementComponent.h"
 #include "Rat/RatDefinition.h"
 #include "Rat/MouseRatNest.h"
 
@@ -169,7 +170,8 @@ float GetSquaredDistanceFromSegmentToBounds(
 }
 
 
-AMouseRatCharacter::AMouseRatCharacter()
+AMouseRatCharacter::AMouseRatCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UMouseRatMovementComponent>(CharacterMovementComponentName))
 {
 	PrimaryActorTick.bCanEverTick = false;
 
@@ -466,6 +468,40 @@ bool AMouseRatCharacter::TryDepositCarriedFood()
 	return true;
 }
 
+
+bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& VelocityChange,
+	float MaxSpeed, float RecoverySeconds)
+{
+	const FVector HorizontalChange(VelocityChange.X, VelocityChange.Y, 0.0);
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (!HasAuthority() || bCaptureInProgress || IsActorBeingDestroyed() || HorizontalChange.ContainsNaN() ||
+		HorizontalChange.IsNearlyZero() || !FMath::IsFinite(MaxSpeed) || MaxSpeed <= 0.0f ||
+		!FMath::IsFinite(RecoverySeconds) || RecoverySeconds <= 0.0f || !Movement->IsActive() ||
+		Movement->MovementMode == MOVE_None)
+	{
+		return false;
+	}
+
+	const bool bWasExternallyControlled = IsExternalMovementActive();
+	ExternalMovementEndTime = FMath::Max(ExternalMovementEndTime, GetWorld()->GetTimeSeconds() + RecoverySeconds);
+	if (!bWasExternallyControlled)
+	{
+		if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
+		{
+			AI->InterruptForExternalMovement();
+		}
+	}
+
+	const FVector HorizontalVelocity(Movement->Velocity.X, Movement->Velocity.Y, 0.0);
+	const FVector Result = (HorizontalVelocity + HorizontalChange).GetClampedToMaxSize(MaxSpeed);
+	Movement->Velocity = FVector(Result.X, Result.Y, Movement->Velocity.Z);
+	return true;
+}
+
+bool AMouseRatCharacter::IsExternalMovementActive() const
+{
+	return GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
+}
 
 bool AMouseRatCharacter::TryCapture()
 {
