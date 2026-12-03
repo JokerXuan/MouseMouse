@@ -12,6 +12,7 @@ class AMouseFoodActor;
 class AMouseRatCardActor;
 class AMouseCapturedRatActor;
 class AMouseRatNest;
+class AMouseRatAIController;
 class URatDefinition;
 
 UCLASS()
@@ -124,6 +125,7 @@ public:
 	) const override;
 
 protected:
+	virtual void PostInitializeComponents() override;
 
 	/** Point where carried items are attached */
 	UPROPERTY(
@@ -180,6 +182,28 @@ protected:
 	)
 	TObjectPtr<URatDefinition> RatDefinition;
 
+	/** Radius around the nest's DepositPoint, or this rat's spawn location. */
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "0.0"))
+	float WanderRadius = 500.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "0.0"))
+	float WanderPauseMin = 1.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "0.0"))
+	float WanderPauseMax = 3.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "1.0"))
+	float WanderAcceptanceRadius = 40.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "0.25"))
+	float WanderRetryInterval = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Home", meta = (ClampMin = "0.5"))
+	float SafeRouteRetryInterval = 1.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Rat|Home", meta = (ClampMin = "0.0"))
+	float ReturnApproachRadius = 650.0f;
+
 	/** Radius within which the server first detects a player as a threat. */
 	UPROPERTY(
 		EditAnywhere,
@@ -220,6 +244,8 @@ protected:
 	float FleeDistance = 800.0f;
 
 private:
+	friend class AMouseRatAIController;
+	FVector SpawnLocation = FVector::ZeroVector;
 
 	/**
 	 * Returns whether the rat capsule is within ExtraReach of the supplied

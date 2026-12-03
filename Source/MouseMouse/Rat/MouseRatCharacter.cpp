@@ -222,6 +222,13 @@ void AMouseRatCharacter::GetLifetimeReplicatedProps(
 }
 
 
+void AMouseRatCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	SpawnLocation = GetActorLocation();
+}
+
+
 void AMouseRatCharacter::SetHomeNest(
 	AMouseRatNest* NewHomeNest
 )

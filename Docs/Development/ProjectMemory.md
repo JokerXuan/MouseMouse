@@ -11,6 +11,7 @@
 - **P2-B 团队共享库存**由服务端在正常捕获时创建个体，首次有效拾取按 GUID 入库。GameState 复制快照供 Host、Client 和晚加入读取。普通鼠种资产 `DA_Rat_Normal` 的种类键为 `Rat.Normal`。2026-11-30 通过 UE5.6.1 编译、9 项自动化以及双人和晚加入 PIE。见 [P2-B 实施报告](P2B_TeamRatCardInventory_ImplementationReport.md)。
 - **P2-C 捕获双产物与鼠片**已接入。服务器生成同源 GUID 的可搬运本体和独立鼠卡，压片机按来源 GUID 单次入账。本体记录活／死、捕获方式、游戏体重、种子和特性。默认每具合格本体加工两秒得 1 鼠片。HUD 读 GameState 共享余额。2026-12-01 通过 UE5.6.1 编译、13 项自动化、Client 视口拾取和物理投料，以及加工中和结算后的晚加入。见 [P2-C 实施报告](P2C_CaptureBodyAndRatChips_ImplementationReport.md)。
 - **P2-D 团队存档**已接入。房主默认槽为 `MouseMouse_Team`。正式拾卡和压片结算后同步保存完整鼠卡个体、按 `RatId` 独立累计的正式图鉴和鼠片余额。新局初始化恢复快照，进度重新从零开始。2026-12-01 通过 UE5.6.1 编译、17 项自动化、两次真退出重开和独立客户端联机。见 [P2-D 实施报告](P2D_TeamSaveGame_ImplementationReport.md)。
+- **普通鼠鼠 AI 第一轮**已接入。服务端每 0.25 秒更新，优先处理 `Fleeing`，有食物时按 `WaitingForSafeRoute`、`ReturningHome` 执行回窝，空手时在寻食、追食与 `Wandering` 间切换。默认围绕鼠窝 `DepositPoint` 或出生点 500 cm 闲逛，走到点后停 1–3 秒。威胁保留 800 / 1100 cm 迟滞和两秒安全时间，使用场景视线判定。回窝检查路径线段、找备用接近点，受阻时默认每 1.5 秒重试。2026-12-03 UE5.6.1 编译、4 项 AI 自动化和 17 项 P1–P2-D 回归通过。`Lvl_FirstPerson` 双人 PIE 的脚本实测验证了四只鼠闲逛、Client 移动输入、墙后遮挡、30 秒堵路、入笼双产物复制及两端存粮。手工布笼和视觉观察步骤见 [普通鼠鼠 AI 实施报告](OrdinaryRatAI_ImprovementReport.md)。
 
 ## 团队共享决定
 

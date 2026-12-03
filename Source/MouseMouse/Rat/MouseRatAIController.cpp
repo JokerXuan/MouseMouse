@@ -1,11 +1,12 @@
 #include "Rat/MouseRatAIController.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Items/Food/MouseFoodActor.h"
 #include "Kismet/GameplayStatics.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
-#include "NavigationPath.h"
 #include "NavigationSystem.h"
 #include "Navigation/PathFollowingComponent.h"
 #include "Rat/MouseRatCharacter.h"
@@ -23,55 +24,37 @@ void AMouseRatAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 
-	if (!HasAuthority())
+	if (HasAuthority() && IsValid(Cast<AMouseRatCharacter>(InPawn)))
 	{
-		return;
+		ResetBehavior();
+		GetWorldTimerManager().SetTimer(
+			FoodBehaviorTimerHandle, this, &AMouseRatAIController::UpdateFoodBehavior,
+			BehaviorUpdateInterval, true);
 	}
-
-	FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
-	CurrentFoodTarget = nullptr;
-	CurrentHomeMoveTarget = nullptr;
-	CurrentThreat = nullptr;
-	CurrentFleePoint = FVector::ZeroVector;
-	bHasCurrentFleePoint = false;
-	NextFoodSearchTime = 0.0f;
-	NextFoodMoveRetryTime = 0.0f;
-	NextHomeNestSearchTime = 0.0f;
-	NextHomeMoveRetryTime = 0.0f;
-	ThreatSafeStartTime = -1.0f;
-	NextFleeMoveRetryTime = 0.0f;
-	NextFleeThreatRedirectTime = 0.0f;
-	bHasLoggedMissingHome = false;
-	bHasLoggedFoodMoveFailure = false;
-	bHasLoggedHomeMoveFailure = false;
-	bHasLoggedFleeMoveFailure = false;
-
-	GetWorldTimerManager().SetTimer(
-		FoodBehaviorTimerHandle,
-		this,
-		&AMouseRatAIController::UpdateFoodBehavior,
-		BehaviorUpdateInterval,
-		true
-	);
 }
-
 
 void AMouseRatAIController::OnUnPossess()
 {
-	GetWorldTimerManager().ClearTimer(
-		FoodBehaviorTimerHandle
-	);
+	GetWorldTimerManager().ClearTimer(FoodBehaviorTimerHandle);
+	ResetBehavior();
+	Super::OnUnPossess();
+}
 
+void AMouseRatAIController::ResetBehavior()
+{
+	FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
 	CurrentFoodTarget = nullptr;
 	CurrentHomeMoveTarget = nullptr;
 	CurrentThreat = nullptr;
-	CurrentFleePoint = FVector::ZeroVector;
+	PlannedHomeSecondLeg.Reset();
 	bHasCurrentFleePoint = false;
-	FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
+	bWanderMoveActive = false;
 	NextFoodSearchTime = 0.0f;
 	NextFoodMoveRetryTime = 0.0f;
+	NextWanderMoveTime = 0.0f;
 	NextHomeNestSearchTime = 0.0f;
 	NextHomeMoveRetryTime = 0.0f;
+	NextHomeSafetyCheckTime = 0.0f;
 	ThreatSafeStartTime = -1.0f;
 	NextFleeMoveRetryTime = 0.0f;
 	NextFleeThreatRedirectTime = 0.0f;
@@ -79,186 +62,110 @@ void AMouseRatAIController::OnUnPossess()
 	bHasLoggedFoodMoveFailure = false;
 	bHasLoggedHomeMoveFailure = false;
 	bHasLoggedFleeMoveFailure = false;
-
-	Super::OnUnPossess();
 }
-
 
 float AMouseRatAIController::GetWorldTimeSeconds() const
 {
-	const UWorld* World = GetWorld();
-
-	return World
-		? World->GetTimeSeconds()
-		: 0.0f;
+	return GetWorld()->GetTimeSeconds();
 }
 
-
-AMouseMouseCharacter*
-AMouseRatAIController::FindClosestValidPlayerCharacter(
-	float SearchRadius
-) const
+bool AMouseRatAIController::HasThreatLineOfSight(
+	const FVector& EyeLocation, const AMouseMouseCharacter& Player) const
 {
-	const APawn* ControlledPawn = GetPawn();
+	// Inspect every static/dynamic object along the ray. Ignoring small props
+	// still lets us see a wall further along the same trace.
+	FCollisionObjectQueryParams ObjectTypes;
+	ObjectTypes.AddObjectTypesToQuery(ECC_WorldStatic);
+	ObjectTypes.AddObjectTypesToQuery(ECC_WorldDynamic);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(RatThreatSight), false, GetPawn());
+	Params.AddIgnoredActor(&Player);
 
-	if (!ControlledPawn ||
-		SearchRadius <= 0.0f)
+	TArray<FHitResult> Hits;
+	GetWorld()->LineTraceMultiByObjectType(Hits, EyeLocation, Player.GetActorLocation(), ObjectTypes, Params);
+	for (const FHitResult& Hit : Hits)
 	{
-		return nullptr;
+		const UPrimitiveComponent* Component = Hit.GetComponent();
+		if (Component && Component->GetCollisionResponseToChannel(ECC_Visibility) == ECR_Block &&
+			!Component->IsSimulatingPhysics(Hit.BoneName) && Component->Bounds.BoxExtent.Z >= 25.0f)
+		{
+			return false;
+		}
 	}
 
-	UWorld* World = GetWorld();
+	return true;
+}
 
-	if (!World)
+bool AMouseRatAIController::UpdateThreatDetection(AMouseRatCharacter* Rat)
+{
+	const FVector RatLocation = Rat->GetActorLocation();
+	const float DetectRadius = Rat->GetThreatDetectionRadius();
+	const float LoseRadius = FMath::Max(Rat->GetLoseThreatRadius(), DetectRadius + 1.0f);
+	AMouseMouseCharacter* ClosestThreat = nullptr;
+	double ClosestDistanceSquared = TNumericLimits<double>::Max();
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		return nullptr;
-	}
-
-	TArray<AActor*> PlayerActors;
-
-	// TODO: When player/AI counts grow, replace this periodic global scan with
-	// a player registration or spatial sensing mechanism.
-	UGameplayStatics::GetAllActorsOfClass(
-		World,
-		AMouseMouseCharacter::StaticClass(),
-		PlayerActors
-	);
-
-	AMouseMouseCharacter* ClosestPlayer = nullptr;
-	float ClosestDistanceSquared =
-		FMath::Square(SearchRadius);
-
-	for (AActor* Actor : PlayerActors)
-	{
-		AMouseMouseCharacter* PlayerCharacter =
-			Cast<AMouseMouseCharacter>(Actor);
-
-		if (!IsValid(PlayerCharacter) ||
-			!PlayerCharacter->IsPlayerControlled())
+		const APlayerController* Controller = It->Get();
+		AMouseMouseCharacter* Player = Controller ? Cast<AMouseMouseCharacter>(Controller->GetPawn()) : nullptr;
+		if (!IsValid(Player))
 		{
 			continue;
 		}
 
-		const float DistanceSquared =
-			FVector::DistSquared(
-				ControlledPawn->GetActorLocation(),
-				PlayerCharacter->GetActorLocation()
-			);
-
-		if (DistanceSquared <= ClosestDistanceSquared)
+		const float Radius = Player == CurrentThreat ? LoseRadius : DetectRadius;
+		const double DistanceSquared = FVector::DistSquared(RatLocation, Player->GetActorLocation());
+		if (DistanceSquared <= FMath::Square(Radius) && DistanceSquared < ClosestDistanceSquared &&
+			HasThreatLineOfSight(RatLocation, *Player))
 		{
+			ClosestThreat = Player;
 			ClosestDistanceSquared = DistanceSquared;
-			ClosestPlayer = PlayerCharacter;
 		}
 	}
 
-	return ClosestPlayer;
-}
-
-
-float AMouseRatAIController::GetEffectiveLoseThreatRadius(
-	const AMouseRatCharacter* Rat
-) const
-{
-	if (!IsValid(Rat))
+	if (ClosestThreat)
 	{
-		return 0.0f;
-	}
-
-	return FMath::Max(
-		Rat->GetLoseThreatRadius(),
-		Rat->GetThreatDetectionRadius() +
-			MinimumLoseThreatRadiusDifference
-	);
-}
-
-
-bool AMouseRatAIController::UpdateThreatDetection(
-	AMouseRatCharacter* Rat
-)
-{
-	if (!HasAuthority() ||
-		!IsValid(Rat))
-	{
-		return false;
-	}
-
-	if (!IsValid(CurrentThreat))
-	{
-		CurrentThreat = nullptr;
-	}
-
-	const float SearchRadius = IsValid(CurrentThreat)
-		? GetEffectiveLoseThreatRadius(Rat)
-		: Rat->GetThreatDetectionRadius();
-
-	AMouseMouseCharacter* ClosestThreat =
-		FindClosestValidPlayerCharacter(SearchRadius);
-
-	if (IsValid(ClosestThreat))
-	{
-		const bool bDetectedNewThreat =
-			!IsValid(CurrentThreat);
+		if (CurrentThreat != ClosestThreat)
+		{
+			UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' sees threat '%s'."),
+				*GetNameSafe(Rat), *GetNameSafe(ClosestThreat));
+		}
 
 		CurrentThreat = ClosestThreat;
 		ThreatSafeStartTime = -1.0f;
-
-		if (bDetectedNewThreat)
-		{
-			UE_LOG(
-				LogMouseMouse,
-				Log,
-				TEXT("Rat '%s' detected threat '%s'."),
-				*GetNameSafe(Rat),
-				*GetNameSafe(CurrentThreat)
-			);
-		}
-
 		return true;
 	}
 
-	if (!IsValid(CurrentThreat))
+	if (FoodBehaviorState != ERatFoodBehaviorState::Fleeing)
 	{
-		ThreatSafeStartTime = -1.0f;
-
 		return false;
 	}
 
-	const float CurrentTime = GetWorldTimeSeconds();
-
+	const float Now = GetWorldTimeSeconds();
 	if (ThreatSafeStartTime < 0.0f)
 	{
-		ThreatSafeStartTime = CurrentTime;
+		ThreatSafeStartTime = Now;
 	}
 
-	if (CurrentTime - ThreatSafeStartTime <
-		FMath::Max(0.0f, Rat->GetSafeTimeBeforeResume()))
+	if (Now - ThreatSafeStartTime < Rat->GetSafeTimeBeforeResume())
 	{
 		return true;
 	}
 
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Rat '%s' lost threat '%s'."),
-		*GetNameSafe(Rat),
-		*GetNameSafe(CurrentThreat)
-	);
-
+	UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' remained out of sight or range long enough to resume."),
+		*GetNameSafe(Rat));
 	CurrentThreat = nullptr;
 	ThreatSafeStartTime = -1.0f;
-
 	return false;
 }
 
-
-void AMouseRatAIController::SetFoodBehaviorState(
-	ERatFoodBehaviorState NewState
-)
+void AMouseRatAIController::SetFoodBehaviorState(ERatFoodBehaviorState NewState)
 {
-	FoodBehaviorState = NewState;
+	if (FoodBehaviorState != NewState)
+	{
+		UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s': %s -> %s."),
+			*GetNameSafe(GetPawn()), *UEnum::GetValueAsString(FoodBehaviorState), *UEnum::GetValueAsString(NewState));
+		FoodBehaviorState = NewState;
+	}
 }
-
 
 AMouseFoodActor*
 AMouseRatAIController::FindClosestAvailableFood() const
@@ -421,7 +328,7 @@ AMouseRatNest* AMouseRatAIController::ResolveHomeNest(
 		NextHomeNestSearchTime =
 			CurrentTime + HomeNestSearchRetryInterval;
 
-		if (!bHasLoggedMissingHome)
+		if (IsValid(Rat->GetCarriedFood()) && !bHasLoggedMissingHome)
 		{
 			UE_LOG(
 				LogMouseMouse,
@@ -498,95 +405,6 @@ bool AMouseRatAIController::RequestMoveToFood(
 }
 
 
-bool AMouseRatAIController::RequestMoveToHome(
-	AMouseRatNest* HomeNest
-)
-{
-	if (!IsValid(HomeNest))
-	{
-		return false;
-	}
-
-	// Deposit uses the same conservative rule as food so a completed path is
-	// always close enough for the authoritative 3D capsule reach check.
-	const EPathFollowingRequestResult::Type MoveResult =
-		MoveToLocation(
-			HomeNest->GetDepositLocation(),
-			AMouseRatNest::DepositDistance,
-			false,
-			true,
-			true,
-			true,
-			nullptr,
-			true
-		);
-
-	if (MoveResult == EPathFollowingRequestResult::Failed)
-	{
-		if (!bHasLoggedHomeMoveFailure)
-		{
-			UE_LOG(
-				LogMouseMouse,
-				Warning,
-				TEXT("Rat '%s' failed to move to home nest '%s'."),
-				*GetNameSafe(GetPawn()),
-				*GetNameSafe(HomeNest)
-			);
-
-			bHasLoggedHomeMoveFailure = true;
-		}
-
-		return false;
-	}
-
-	bHasLoggedHomeMoveFailure = false;
-
-	return true;
-}
-
-
-bool AMouseRatAIController::RequestMoveToFleePoint(
-	const FVector& FleePoint
-)
-{
-	const EPathFollowingRequestResult::Type MoveResult =
-		MoveToLocation(
-			FleePoint,
-			FleePointAcceptanceRadius,
-			false,
-			true,
-			true,
-			true,
-			nullptr,
-			false
-		);
-
-	if (MoveResult == EPathFollowingRequestResult::Failed)
-	{
-		if (!bHasLoggedFleeMoveFailure)
-		{
-			UE_LOG(
-				LogMouseMouse,
-				Warning,
-				TEXT("Rat '%s' Flee MoveTo failed for target (%.0f, %.0f, %.0f)."),
-				*GetNameSafe(GetPawn()),
-				FleePoint.X,
-				FleePoint.Y,
-				FleePoint.Z
-			);
-
-			bHasLoggedFleeMoveFailure = true;
-		}
-
-		return false;
-	}
-
-	bHasLoggedFleeMoveFailure = false;
-
-	return true;
-}
-
-
 bool AMouseRatAIController::SetFoodTarget(
 	AMouseFoodActor* NewTarget
 )
@@ -597,16 +415,12 @@ bool AMouseRatAIController::SetFoodTarget(
 		!CurrentFoodTarget->IsAvailableForRat())
 	{
 		CurrentFoodTarget = nullptr;
-		StopMovement();
-
 		return false;
 	}
 
 	if (!RequestMoveToFood(CurrentFoodTarget))
 	{
 		CurrentFoodTarget = nullptr;
-		StopMovement();
-
 		return false;
 	}
 
@@ -629,6 +443,8 @@ void AMouseRatAIController::EnterFleeing()
 {
 	CurrentFoodTarget = nullptr;
 	CurrentHomeMoveTarget = nullptr;
+	PlannedHomeSecondLeg.Reset();
+	bWanderMoveActive = false;
 	CurrentFleePoint = FVector::ZeroVector;
 	bHasCurrentFleePoint = false;
 	NextFleeMoveRetryTime = 0.0f;
@@ -649,152 +465,57 @@ void AMouseRatAIController::EnterFleeing()
 }
 
 
-bool AMouseRatAIController::FindFleePoint(
-	AMouseRatCharacter* Rat,
-	FVector& OutFleePoint
-) const
+FNavPathSharedPtr AMouseRatAIController::FindFleePath(const AMouseRatCharacter& Rat, FVector& OutFleePoint) const
 {
-	if (!IsValid(Rat) ||
-		!IsValid(CurrentThreat))
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	const FVector Start = Rat.GetNavAgentLocation();
+	const ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(Rat.GetNavAgentPropertiesRef(), Start) : nullptr;
+	if (!NavData || !IsValid(CurrentThreat) || Rat.GetFleeDistance() <= 0.0f)
 	{
-		return false;
+		return nullptr;
 	}
 
-	UWorld* World = GetWorld();
-
-	if (!World)
+	const FVector ThreatLocation = CurrentThreat->GetActorLocation();
+	FVector Away = (Start - ThreatLocation).GetSafeNormal2D();
+	if (Away.IsNearlyZero())
 	{
-		return false;
+		Away = Rat.GetActorForwardVector().GetSafeNormal2D();
 	}
+	const FVector Side = FVector::CrossProduct(FVector::UpVector, Away);
+	const FVector Directions[] = {Away, (Away + Side).GetSafeNormal2D(), (Away - Side).GetSafeNormal2D()};
 
-	UNavigationSystemV1* NavigationSystem =
-		FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
-
-	if (!NavigationSystem)
+	FNavPathSharedPtr BestPath;
+	double BestDistanceSquared = FVector::DistSquared2D(Start, ThreatLocation);
+	for (const FVector& Direction : Directions)
 	{
-		return false;
-	}
-
-	const FVector RatLocation = Rat->GetActorLocation();
-	const FVector ThreatLocation =
-		CurrentThreat->GetActorLocation();
-
-	FVector AwayDirection = RatLocation - ThreatLocation;
-	AwayDirection.Z = 0.0f;
-	AwayDirection = AwayDirection.GetSafeNormal();
-
-	if (AwayDirection.IsNearlyZero())
-	{
-		AwayDirection = Rat->GetActorForwardVector().GetSafeNormal2D();
-	}
-
-	if (AwayDirection.IsNearlyZero())
-	{
-		AwayDirection = FVector::ForwardVector;
-	}
-
-	const FVector SideDirection =
-		FVector::CrossProduct(
-			FVector::UpVector,
-			AwayDirection
-		).GetSafeNormal2D();
-
-	TArray<FVector, TInlineAllocator<3>> CandidateDirections;
-	CandidateDirections.Add(AwayDirection);
-	CandidateDirections.Add(
-		(AwayDirection + SideDirection).GetSafeNormal2D()
-	);
-	CandidateDirections.Add(
-		(AwayDirection - SideDirection).GetSafeNormal2D()
-	);
-
-	const float FleeDistance = FMath::Max(
-		0.0f,
-		Rat->GetFleeDistance()
-	);
-
-	if (FleeDistance <= KINDA_SMALL_NUMBER)
-	{
-		return false;
-	}
-
-	const FVector ProjectionExtent(
-		FleeProjectionExtentXY,
-		FleeProjectionExtentXY,
-		FleeProjectionExtentZ
-	);
-
-	const float CurrentThreatDistanceSquared =
-		FVector::DistSquared2D(
-			RatLocation,
-			ThreatLocation
-		);
-
-	bool bFoundFleePoint = false;
-	bool bFoundPointFurtherFromThreat = false;
-	float BestThreatDistanceSquared = 0.0f;
-
-	for (const FVector& CandidateDirection : CandidateDirections)
-	{
-		const FVector CandidateLocation =
-			RatLocation + CandidateDirection * FleeDistance;
-
-		FNavLocation ProjectedLocation;
-
-		if (!NavigationSystem->ProjectPointToNavigation(
-			CandidateLocation,
-			ProjectedLocation,
-			ProjectionExtent
-		))
+		FNavLocation Goal;
+		if (!Nav->ProjectPointToNavigation(Start + Direction * Rat.GetFleeDistance(), Goal,
+			FVector(FleeProjectionExtentXY, FleeProjectionExtentXY, FleeProjectionExtentZ), NavData) ||
+			FVector::DistSquared2D(Start, Goal.Location) <= FMath::Square(FleePointReachedDistance))
 		{
 			continue;
 		}
 
-		UNavigationPath* NavigationPath =
-			UNavigationSystemV1::FindPathToLocationSynchronously(
-				World,
-				RatLocation,
-				ProjectedLocation.Location,
-				Rat
-			);
-
-		if (!IsValid(NavigationPath) ||
-			!NavigationPath->IsValid() ||
-			NavigationPath->IsPartial())
+		const double ThreatDistanceSquared = FVector::DistSquared2D(Goal.Location, ThreatLocation);
+		if (ThreatDistanceSquared <= BestDistanceSquared)
 		{
 			continue;
 		}
 
-		const float CandidateThreatDistanceSquared =
-			FVector::DistSquared2D(
-				ProjectedLocation.Location,
-				ThreatLocation
-			);
-
-		const bool bCandidateIsFurtherFromThreat =
-			CandidateThreatDistanceSquared >
-			CurrentThreatDistanceSquared;
-
-		if (!bFoundFleePoint ||
-			(bCandidateIsFurtherFromThreat &&
-				!bFoundPointFurtherFromThreat) ||
-			(bCandidateIsFurtherFromThreat ==
-				bFoundPointFurtherFromThreat &&
-				CandidateThreatDistanceSquared >
-					BestThreatDistanceSquared))
+		FNavPathSharedPtr Path = FindCompletePath(Start, Goal.Location);
+		if (Path && Path->GetPathPoints().Num() > 1)
 		{
-			OutFleePoint = ProjectedLocation.Location;
-			BestThreatDistanceSquared =
-				CandidateThreatDistanceSquared;
-			bFoundFleePoint = true;
-			bFoundPointFurtherFromThreat =
-				bCandidateIsFurtherFromThreat;
+			const FVector FirstDirection = (Path->GetPathPoints()[1].Location - Start).GetSafeNormal2D();
+			if (FVector::DotProduct(FirstDirection, Away) >= -0.1)
+			{
+				BestPath = MoveTemp(Path);
+				OutFleePoint = Goal.Location;
+				BestDistanceSquared = ThreatDistanceSquared;
+			}
 		}
 	}
-
-	return bFoundFleePoint;
+	return BestPath;
 }
-
 
 bool AMouseRatAIController::DoesCurrentFleePointLeadAwayFromThreat(
 	const AMouseRatCharacter* Rat
@@ -834,73 +555,44 @@ bool AMouseRatAIController::DoesCurrentFleePointLeadAwayFromThreat(
 }
 
 
-bool AMouseRatAIController::SelectAndMoveToFleePoint(
-	AMouseRatCharacter* Rat
-)
+bool AMouseRatAIController::SelectAndMoveToFleePoint(AMouseRatCharacter* Rat)
 {
-	FVector NewFleePoint;
-
-	if (!FindFleePoint(Rat, NewFleePoint))
+	FVector Goal;
+	const FNavPathSharedPtr Path = FindFleePath(*Rat, Goal);
+	if (!Path || !RequestCheckedMove(Goal, FleePointAcceptanceRadius, Path))
 	{
-		CurrentFleePoint = FVector::ZeroVector;
-		bHasCurrentFleePoint = false;
-
+		// An old route pointing back toward the visible threat should no
+		// longer drive movement, even when every new candidate fails.
+		if (bHasCurrentFleePoint && !DoesCurrentFleePointLeadAwayFromThreat(Rat))
+		{
+			StopMovement();
+			bHasCurrentFleePoint = false;
+		}
 		if (!bHasLoggedFleeMoveFailure)
 		{
-			UE_LOG(
-				LogMouseMouse,
-				Warning,
-				TEXT("Rat '%s' Flee MoveTo failed: no reachable NavMesh flee point."),
-				*GetNameSafe(Rat)
-			);
-
+			UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' has no reachable flee destination."),
+				*GetNameSafe(Rat));
 			bHasLoggedFleeMoveFailure = true;
 		}
-
 		return false;
 	}
 
-	StopMovement();
-
-	if (!RequestMoveToFleePoint(NewFleePoint))
-	{
-		CurrentFleePoint = FVector::ZeroVector;
-		bHasCurrentFleePoint = false;
-
-		return false;
-	}
-
-	CurrentFleePoint = NewFleePoint;
+	CurrentFleePoint = Goal;
 	bHasCurrentFleePoint = true;
-
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Rat '%s' selected new flee target (%.0f, %.0f, %.0f)."),
-		*GetNameSafe(Rat),
-		CurrentFleePoint.X,
-		CurrentFleePoint.Y,
-		CurrentFleePoint.Z
-	);
-
+	bHasLoggedFleeMoveFailure = false;
+	UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' flees toward %s."), *GetNameSafe(Rat), *Goal.ToCompactString());
 	return true;
 }
-
 
 void AMouseRatAIController::UpdateFleeing(
 	AMouseRatCharacter* Rat
 )
 {
 	if (!IsValid(Rat) ||
-		!IsValid(CurrentThreat))
+		!IsValid(CurrentThreat) || ThreatSafeStartTime >= 0.0f)
 	{
 		return;
 	}
-
-	// UpdateThreatDetection deliberately keeps CurrentThreat during the safe
-	// delay after it leaves the loss radius. Continue choosing flee points for
-	// that period so reaching the previous point never turns Fleeing into a
-	// visible two-second pause.
 
 	const float CurrentTime = GetWorldTimeSeconds();
 	const bool bReachedCurrentFleePoint =
@@ -945,122 +637,60 @@ void AMouseRatAIController::UpdateFleeing(
 }
 
 
-void AMouseRatAIController::ResumeFromFleeing(
-	AMouseRatCharacter* Rat
-)
+void AMouseRatAIController::ResumeFromFleeing(AMouseRatCharacter* Rat)
 {
-	if (!IsValid(Rat))
-	{
-		return;
-	}
-
-	StopMovement();
-
-	CurrentFoodTarget = nullptr;
-	CurrentHomeMoveTarget = nullptr;
-	CurrentFleePoint = FVector::ZeroVector;
 	bHasCurrentFleePoint = false;
-	NextFleeMoveRetryTime = 0.0f;
-	NextFleeThreatRedirectTime = 0.0f;
 	bHasLoggedFleeMoveFailure = false;
-
 	if (IsValid(Rat->GetCarriedFood()))
 	{
-		NextHomeMoveRetryTime = 0.0f;
-
-		SetFoodBehaviorState(
-			ERatFoodBehaviorState::ReturningHome
-		);
-
-		UE_LOG(
-			LogMouseMouse,
-			Log,
-			TEXT("Rat '%s' resumed ReturningHome after fleeing."),
-			*GetNameSafe(Rat)
-		);
-
-		return;
+		StartReturningHome();
 	}
-
-	NextFoodSearchTime = GetWorldTimeSeconds();
-	NextFoodMoveRetryTime = 0.0f;
-
-	SetFoodBehaviorState(
-		ERatFoodBehaviorState::SeekingFood
-	);
-
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Rat '%s' resumed SeekingFood after fleeing."),
-		*GetNameSafe(Rat)
-	);
+	else
+	{
+		StartWandering();
+		NextFoodSearchTime = 0.0f;
+	}
 }
-
 
 void AMouseRatAIController::StartReturningHome()
 {
+	StopMovement();
 	CurrentFoodTarget = nullptr;
 	CurrentHomeMoveTarget = nullptr;
+	PlannedHomeSecondLeg.Reset();
 	NextHomeMoveRetryTime = 0.0f;
-
-	StopMovement();
-
-	SetFoodBehaviorState(
-		ERatFoodBehaviorState::ReturningHome
-	);
-
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Rat '%s' is returning home with food."),
-		*GetNameSafe(GetPawn())
-	);
+	bHasLoggedHomeMoveFailure = false;
+	SetFoodBehaviorState(ERatFoodBehaviorState::WaitingForSafeRoute);
 }
 
-
-void AMouseRatAIController::UpdateSeekingFood(
-	AMouseRatCharacter* Rat
-)
+void AMouseRatAIController::UpdateSeekingFood(AMouseRatCharacter* Rat)
 {
-	if (!IsValid(Rat))
+	const float Now = GetWorldTimeSeconds();
+	if (Now >= NextFoodSearchTime)
 	{
-		return;
+		NextFoodSearchTime = Now + FoodSearchRetryInterval;
+		if (AMouseFoodActor* Food = FindClosestAvailableFood())
+		{
+			const ERatFoodBehaviorState PreviousState = FoodBehaviorState;
+			if (SetFoodTarget(Food))
+			{
+				bWanderMoveActive = false;
+				if (PreviousState == ERatFoodBehaviorState::Wandering)
+				{
+					SetFoodBehaviorState(ERatFoodBehaviorState::SeekingFood);
+				}
+				SetFoodBehaviorState(ERatFoodBehaviorState::MovingToFood);
+				return;
+			}
+		}
 	}
 
-	const float CurrentTime = GetWorldTimeSeconds();
-
-	if (CurrentTime < NextFoodSearchTime)
+	if (FoodBehaviorState != ERatFoodBehaviorState::Wandering)
 	{
-		return;
+		StartWandering();
 	}
-
-	AMouseFoodActor* NewTarget =
-		FindClosestAvailableFood();
-
-	if (!IsValid(NewTarget))
-	{
-		NextFoodSearchTime =
-			CurrentTime + FoodSearchRetryInterval;
-
-		StopMovement();
-
-		return;
-	}
-
-	if (SetFoodTarget(NewTarget))
-	{
-		SetFoodBehaviorState(
-			ERatFoodBehaviorState::MovingToFood
-		);
-
-		return;
-	}
-
-	NextFoodSearchTime =
-		CurrentTime + FoodSearchRetryInterval;
+	UpdateWandering(Rat);
 }
-
 
 void AMouseRatAIController::UpdateMovingToFood(
 	AMouseRatCharacter* Rat
@@ -1137,184 +767,444 @@ void AMouseRatAIController::UpdateMovingToFood(
 }
 
 
-void AMouseRatAIController::UpdateReturningHome(
-	AMouseRatCharacter* Rat
-)
+void AMouseRatAIController::StartWandering()
 {
-	if (!IsValid(Rat))
+	StopMovement();
+	bWanderMoveActive = false;
+	NextWanderMoveTime = 0.0f;
+	SetFoodBehaviorState(ERatFoodBehaviorState::Wandering);
+}
+
+void AMouseRatAIController::UpdateWandering(AMouseRatCharacter* Rat)
+{
+	const float Now = GetWorldTimeSeconds();
+	const FVector Start = Rat->GetNavAgentLocation();
+	if (bWanderMoveActive)
 	{
-		return;
-	}
-
-	const float CurrentTime = GetWorldTimeSeconds();
-
-	if (!IsValid(Rat->GetCarriedFood()))
-	{
-		CurrentHomeMoveTarget = nullptr;
-		StopMovement();
-		NextFoodSearchTime = CurrentTime;
-
-		SetFoodBehaviorState(
-			ERatFoodBehaviorState::SeekingFood
-		);
-
-		return;
-	}
-
-	AMouseRatNest* HomeNest = ResolveHomeNest(Rat);
-
-	if (!IsValid(HomeNest))
-	{
-		StopMovement();
-
-		return;
-	}
-
-	if (Rat->IsWithinReachOfPoint(
-		HomeNest->GetDepositLocation(),
-		AMouseRatNest::DepositDistance
-	))
-	{
-		StopMovement();
-
-		if (Rat->TryDepositCarriedFood())
-		{
-			CurrentHomeMoveTarget = nullptr;
-			NextFoodSearchTime = CurrentTime;
-
-			SetFoodBehaviorState(
-				ERatFoodBehaviorState::SeekingFood
-			);
-		}
-
-		return;
-	}
-
-	if (CurrentHomeMoveTarget.Get() != HomeNest)
-	{
-		if (CurrentTime < NextHomeMoveRetryTime)
+		if (GetMoveStatus() != EPathFollowingStatus::Idle)
 		{
 			return;
 		}
 
-		CurrentHomeMoveTarget = HomeNest;
-
-		if (RequestMoveToHome(HomeNest))
-		{
-			NextHomeMoveRetryTime =
-				CurrentTime + MoveRetryInterval;
-		}
-		else
-		{
-			CurrentHomeMoveTarget = nullptr;
-			NextHomeMoveRetryTime =
-				CurrentTime + MoveRetryInterval;
-		}
-
+		bWanderMoveActive = false;
+		const bool bArrived = FVector::DistSquared2D(Start, CurrentWanderGoal) <=
+			FMath::Square(Rat->WanderAcceptanceRadius + 5.0f);
+		const float Pause = FMath::FRandRange(Rat->WanderPauseMin,
+			FMath::Max(Rat->WanderPauseMin, Rat->WanderPauseMax));
+		NextWanderMoveTime = Now + (bArrived ? Pause : Rat->WanderRetryInterval);
 		return;
 	}
 
-	// As with food, recover from an asynchronous path failure without losing food.
-	if (GetMoveStatus() == EPathFollowingStatus::Idle &&
-		CurrentTime >= NextHomeMoveRetryTime)
+	if (Now < NextWanderMoveTime || Rat->WanderRadius <= 0.0f)
 	{
-		if (RequestMoveToHome(HomeNest))
+		return;
+	}
+
+	NextWanderMoveTime = Now + Rat->WanderRetryInterval;
+	const AMouseRatNest* Nest = ResolveHomeNest(Rat);
+	const FVector Anchor = Nest ? Nest->GetDepositLocation() : Rat->SpawnLocation;
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(Rat->GetNavAgentPropertiesRef(), Start) : nullptr;
+	FNavLocation NavAnchor;
+	if (!NavData || !Nav->ProjectPointToNavigation(Anchor, NavAnchor, INVALID_NAVEXTENT, NavData))
+	{
+		return;
+	}
+
+	const double RadiusSquared = FMath::Square(Rat->WanderRadius);
+	// Rejoining the activity area can require a detour around level geometry.
+	// Once inside, keep both the destination and the entire path in bounds.
+	const bool bAlreadyInsideWanderArea = FVector::DistSquared2D(Anchor, Start) <= RadiusSquared;
+	for (int32 Attempt = 0; Attempt < 6; ++Attempt)
+	{
+		FNavLocation Candidate;
+		if (!Nav->GetRandomReachablePointInRadius(NavAnchor.Location, Rat->WanderRadius, Candidate, NavData) ||
+			FVector::DistSquared2D(Anchor, Candidate.Location) > RadiusSquared ||
+			FVector::DistSquared2D(Start, Candidate.Location) <= FMath::Square(2.0f * Rat->WanderAcceptanceRadius))
 		{
-			NextHomeMoveRetryTime =
-				CurrentTime + MoveRetryInterval;
+			continue;
 		}
-		else
+
+		const FNavPathSharedPtr Path = FindCompletePath(Start, Candidate.Location);
+		if (!Path || (bAlreadyInsideWanderArea && Path->GetPathPoints().ContainsByPredicate([&](const FNavPathPoint& Point)
+			{
+				return FVector::DistSquared2D(Anchor, Point.Location) > RadiusSquared + 1.0;
+			})))
 		{
-			CurrentHomeMoveTarget = nullptr;
-			NextHomeMoveRetryTime =
-				CurrentTime + MoveRetryInterval;
+			continue;
+		}
+
+		if (RequestCheckedMove(Candidate.Location, Rat->WanderAcceptanceRadius, Path))
+		{
+			CurrentWanderGoal = Candidate.Location;
+			bWanderMoveActive = true;
+			UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' wanders toward %s."),
+				*GetNameSafe(Rat), *Candidate.Location.ToCompactString());
+			return;
 		}
 	}
 }
 
-
-void AMouseRatAIController::UpdateFoodBehavior()
+FNavPathSharedPtr AMouseRatAIController::FindCompletePath(const FVector& Start, const FVector& Goal) const
 {
-	if (!HasAuthority())
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	const FNavAgentProperties& AgentProperties = GetNavAgentPropertiesRef();
+	const ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(AgentProperties, Start) : nullptr;
+	if (!NavData)
+	{
+		return nullptr;
+	}
+
+	FPathFindingQuery Query(this, *NavData, Start, Goal);
+	Query.SetAllowPartialPaths(false);
+	const FPathFindingResult Result = Nav->FindPathSync(Query);
+	if (!Result.IsSuccessful() || !Result.Path || Result.Path->IsPartial())
+	{
+		return nullptr;
+	}
+
+	// Replanning after an invalidation goes through our safety checks again.
+	Result.Path->EnableRecalculationOnInvalidation(false);
+	return Result.Path;
+}
+
+bool AMouseRatAIController::RequestCheckedMove(const FVector& Goal, float AcceptanceRadius,
+	const FNavPathSharedPtr& Path)
+{
+	FAIMoveRequest Move(Goal);
+	Move.SetAcceptanceRadius(AcceptanceRadius);
+	Move.SetReachTestIncludesAgentRadius(false);
+	Move.SetAllowPartialPath(false);
+	return RequestMove(Move, Path).IsValid();
+}
+
+bool AMouseRatAIController::IsHomeSegmentSafe(const FVector& Start, const FVector& End,
+	const AMouseRatCharacter& Rat) const
+{
+	const FVector EyeOffset = Rat.GetActorLocation() - Rat.GetNavAgentLocation();
+	const FVector EyeStart = Start + EyeOffset;
+	const FVector EyeEnd = End + EyeOffset;
+	const FVector Segment = EyeEnd - EyeStart;
+	const double Length = Segment.Size();
+	const FVector Direction = Segment.GetSafeNormal();
+	const double RadiusSquared = FMath::Square(Rat.GetThreatDetectionRadius() + 50.0f);
+
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* Controller = It->Get();
+		const AMouseMouseCharacter* Player = Controller ? Cast<AMouseMouseCharacter>(Controller->GetPawn()) : nullptr;
+		if (!IsValid(Player))
+		{
+			continue;
+		}
+
+		const FVector FromStart = Player->GetActorLocation() - EyeStart;
+		const double Along = FVector::DotProduct(FromStart, Direction);
+		const FVector Closest = EyeStart + FMath::Clamp(Along, 0.0, Length) * Direction;
+		if (FVector::DistSquared(Player->GetActorLocation(), Closest) > RadiusSquared)
+		{
+			continue;
+		}
+
+		if (HasThreatLineOfSight(Closest, *Player))
+		{
+			return false;
+		}
+
+		// The closest point can be behind a wall while another part of the
+		// segment is exposed. Sample only the portion inside the threat sphere.
+		const double HalfSpan = FMath::Sqrt(FMath::Max(0.0,
+			RadiusSquared - (FromStart - Along * Direction).SizeSquared()));
+		const double First = FMath::Clamp(Along - HalfSpan, 0.0, Length);
+		const double Last = FMath::Clamp(Along + HalfSpan, 0.0, Length);
+		const int32 Steps = FMath::Max(1, FMath::CeilToInt((Last - First) / 150.0));
+		for (int32 Step = 0; Step <= Steps; ++Step)
+		{
+			const FVector Sample = EyeStart + FMath::Lerp(First, Last, double(Step) / Steps) * Direction;
+			if (HasThreatLineOfSight(Sample, *Player))
+			{
+				return false;
+			}
+		}
+	}
+
+	return true;
+}
+
+bool AMouseRatAIController::IsHomePathSafe(const FNavPathSharedPtr& Path, int32 NextPoint,
+	const FVector& Start, const AMouseRatCharacter& Rat) const
+{
+	if (!Path || !Path->IsValid())
+	{
+		return false;
+	}
+
+	FVector SegmentStart = Start;
+	const TArray<FNavPathPoint>& Points = Path->GetPathPoints();
+	for (int32 Index = NextPoint; Index < Points.Num(); ++Index)
+	{
+		const FVector SegmentEnd = Points[Index].Location;
+		if (!IsHomeSegmentSafe(SegmentStart, SegmentEnd, Rat))
+		{
+			return false;
+		}
+		SegmentStart = SegmentEnd;
+	}
+	return true;
+}
+
+FNavPathSharedPtr AMouseRatAIController::FindSafeHomePath(const AMouseRatCharacter& Rat,
+	const FVector& Goal, FVector& OutMoveGoal, FNavPathSharedPtr& OutSecondLeg) const
+{
+	const FVector Start = Rat.GetNavAgentLocation();
+	FNavPathSharedPtr Direct = FindCompletePath(Start, Goal);
+	if (IsHomePathSafe(Direct, 1, Start, Rat))
+	{
+		OutMoveGoal = Goal;
+		return Direct;
+	}
+	if (Direct && Direct->IsValid() && !bHasLoggedHomeMoveFailure)
+	{
+		UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' found a player guarding the direct return path."),
+			*GetNameSafe(&Rat));
+	}
+
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	const ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(Rat.GetNavAgentPropertiesRef(), Start) : nullptr;
+	if (!NavData || Rat.ReturnApproachRadius <= 0.0f)
+	{
+		return nullptr;
+	}
+
+	FNavPathSharedPtr BestPath;
+	double BestLength = TNumericLimits<double>::Max();
+	for (int32 Index = 0; Index < 8; ++Index)
+	{
+		const double Angle = Index * UE_DOUBLE_PI / 4.0;
+		const FVector Offset = Rat.ReturnApproachRadius * FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0);
+		FNavLocation Approach;
+		if (!Nav->ProjectPointToNavigation(Goal + Offset, Approach, FVector(150.0, 150.0, 200.0), NavData) ||
+			FVector::DistSquared2D(Start, Approach.Location) <= FMath::Square(2.0f * HomeAcceptanceRadius))
+		{
+			continue;
+		}
+
+		FNavPathSharedPtr FirstLeg = FindCompletePath(Start, Approach.Location);
+		if (!IsHomePathSafe(FirstLeg, 1, Start, Rat))
+		{
+			continue;
+		}
+
+		FNavPathSharedPtr SecondLeg = FindCompletePath(Approach.Location, Goal);
+		if (!IsHomePathSafe(SecondLeg, 1, Approach.Location, Rat))
+		{
+			continue;
+		}
+
+		const double Length = FirstLeg->GetLength() + SecondLeg->GetLength();
+		if (Length < BestLength)
+		{
+			BestPath = MoveTemp(FirstLeg);
+			OutSecondLeg = MoveTemp(SecondLeg);
+			OutMoveGoal = Approach.Location;
+			BestLength = Length;
+		}
+	}
+	return BestPath;
+}
+
+void AMouseRatAIController::WaitForSafeRoute(const AMouseRatCharacter& Rat, const TCHAR* Reason)
+{
+	if (FoodBehaviorState != ERatFoodBehaviorState::WaitingForSafeRoute)
+	{
+		StopMovement();
+		CurrentHomeMoveTarget = nullptr;
+		PlannedHomeSecondLeg.Reset();
+		SetFoodBehaviorState(ERatFoodBehaviorState::WaitingForSafeRoute);
+	}
+
+	NextHomeMoveRetryTime = GetWorldTimeSeconds() + Rat.SafeRouteRetryInterval;
+	if (!bHasLoggedHomeMoveFailure)
+	{
+		UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' waits for a safe return route: %s."),
+			*GetNameSafe(&Rat), Reason);
+		bHasLoggedHomeMoveFailure = true;
+	}
+}
+
+bool AMouseRatAIController::TryDepositAtHome(AMouseRatCharacter& Rat)
+{
+	if (!Rat.IsWithinReachOfPoint(HomeDepositLocation, AMouseRatNest::DepositDistance))
+	{
+		return false;
+	}
+
+	const FVector Feet = Rat.GetNavAgentLocation();
+	const FVector DepositAtFeet(HomeDepositLocation.X, HomeDepositLocation.Y, Feet.Z);
+	if (!IsHomeSegmentSafe(Feet, DepositAtFeet, Rat) || !Rat.TryDepositCarriedFood())
+	{
+		return false;
+	}
+
+	CurrentHomeMoveTarget = nullptr;
+	PlannedHomeSecondLeg.Reset();
+	StartWandering();
+	NextFoodSearchTime = 0.0f;
+	return true;
+}
+
+void AMouseRatAIController::UpdateWaitingForSafeRoute(AMouseRatCharacter* Rat)
+{
+	if (GetWorldTimeSeconds() < NextHomeMoveRetryTime)
 	{
 		return;
 	}
 
-	AMouseRatCharacter* Rat =
-		Cast<AMouseRatCharacter>(GetPawn());
+	AMouseRatNest* HomeNest = ResolveHomeNest(Rat);
+	if (!HomeNest)
+	{
+		WaitForSafeRoute(*Rat, TEXT("no home nest"));
+		return;
+	}
 
-	if (!Rat)
+	HomeDepositLocation = HomeNest->GetDepositLocation();
+	if (TryDepositAtHome(*Rat))
+	{
+		return;
+	}
+
+	UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	const ANavigationData* NavData = Nav ? Nav->GetNavDataForProps(Rat->GetNavAgentPropertiesRef(),
+		Rat->GetNavAgentLocation()) : nullptr;
+	FNavLocation Deposit;
+	if (!NavData || !Nav->ProjectPointToNavigation(HomeDepositLocation, Deposit,
+		FVector(AMouseRatNest::DepositDistance, AMouseRatNest::DepositDistance, 200.0f), NavData))
+	{
+		WaitForSafeRoute(*Rat, TEXT("DepositPoint is off the NavMesh"));
+		return;
+	}
+
+	FVector MoveGoal = Deposit.Location;
+	FNavPathSharedPtr SecondLeg;
+	const FNavPathSharedPtr Path = FindSafeHomePath(*Rat, Deposit.Location, MoveGoal, SecondLeg);
+	if (!Path || !RequestCheckedMove(MoveGoal, HomeAcceptanceRadius, Path))
+	{
+		WaitForSafeRoute(*Rat, TEXT("no complete safe path to the nest"));
+		return;
+	}
+
+	CurrentHomeMoveTarget = HomeNest;
+	PlannedHomeSecondLeg = MoveTemp(SecondLeg);
+	NextHomeSafetyCheckTime = GetWorldTimeSeconds() + HomeSafetyCheckInterval;
+	bHasLoggedHomeMoveFailure = false;
+	SetFoodBehaviorState(ERatFoodBehaviorState::ReturningHome);
+	UE_LOG(LogMouseMouse, Verbose, TEXT("Rat '%s' starts returning to '%s' via %s."),
+		*GetNameSafe(Rat), *GetNameSafe(HomeNest), PlannedHomeSecondLeg ? TEXT("an alternate approach") : TEXT("a direct path"));
+}
+
+void AMouseRatAIController::UpdateReturningHome(AMouseRatCharacter* Rat)
+{
+	if (!IsValid(CurrentHomeMoveTarget) || CurrentHomeMoveTarget.Get() != Rat->GetHomeNest() ||
+		!CurrentHomeMoveTarget->GetDepositLocation().Equals(HomeDepositLocation, HomeAcceptanceRadius))
+	{
+		WaitForSafeRoute(*Rat, TEXT("home or DepositPoint changed"));
+		return;
+	}
+
+	if (TryDepositAtHome(*Rat))
+	{
+		return;
+	}
+
+	const UPathFollowingComponent* Following = GetPathFollowingComponent();
+	const FVector Start = Rat->GetNavAgentLocation();
+	if (GetMoveStatus() == EPathFollowingStatus::Idle)
+	{
+		if (PlannedHomeSecondLeg && PlannedHomeSecondLeg->IsValid())
+		{
+			const FVector Approach = PlannedHomeSecondLeg->GetStartLocation();
+			const FVector Goal = PlannedHomeSecondLeg->GetEndLocation();
+			if (FVector::DistSquared2D(Start, Approach) <= FMath::Square(HomeAcceptanceRadius + 5.0f) &&
+				IsHomeSegmentSafe(Start, Approach, *Rat) &&
+				IsHomePathSafe(PlannedHomeSecondLeg, 1, Approach, *Rat) &&
+				RequestCheckedMove(Goal, HomeAcceptanceRadius, PlannedHomeSecondLeg))
+			{
+				PlannedHomeSecondLeg.Reset();
+				return;
+			}
+		}
+		WaitForSafeRoute(*Rat, TEXT("movement ended before deposit or the approach is no longer safe"));
+		return;
+	}
+
+	const float Now = GetWorldTimeSeconds();
+	if (Now >= NextHomeSafetyCheckTime)
+	{
+		NextHomeSafetyCheckTime = Now + HomeSafetyCheckInterval;
+		const bool bSafeApproach = !PlannedHomeSecondLeg ||
+			IsHomePathSafe(PlannedHomeSecondLeg, 1, PlannedHomeSecondLeg->GetStartLocation(), *Rat);
+		if (!IsHomePathSafe(Following->GetPath(), Following->GetNextPathIndex(), Start, *Rat) || !bSafeApproach)
+		{
+			WaitForSafeRoute(*Rat, TEXT("remaining path is obstructed or exposed to a player"));
+		}
+	}
+}
+
+void AMouseRatAIController::UpdateFoodBehavior()
+{
+	AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(GetPawn());
+	if (!HasAuthority() || !IsValid(Rat))
 	{
 		return;
 	}
 
 	if (UpdateThreatDetection(Rat))
 	{
-		if (FoodBehaviorState !=
-			ERatFoodBehaviorState::Fleeing)
+		if (FoodBehaviorState != ERatFoodBehaviorState::Fleeing)
 		{
 			EnterFleeing();
 		}
-
 		UpdateFleeing(Rat);
-
 		return;
 	}
 
-	if (FoodBehaviorState ==
-		ERatFoodBehaviorState::Fleeing)
+	if (FoodBehaviorState == ERatFoodBehaviorState::Fleeing)
 	{
 		ResumeFromFleeing(Rat);
 	}
 
 	if (IsValid(Rat->GetCarriedFood()))
 	{
-		if (FoodBehaviorState !=
-			ERatFoodBehaviorState::ReturningHome)
+		if (FoodBehaviorState == ERatFoodBehaviorState::ReturningHome)
 		{
-			StartReturningHome();
+			UpdateReturningHome(Rat);
 		}
-
-		UpdateReturningHome(Rat);
-
+		else
+		{
+			if (FoodBehaviorState != ERatFoodBehaviorState::WaitingForSafeRoute)
+			{
+				StartReturningHome();
+			}
+			UpdateWaitingForSafeRoute(Rat);
+		}
 		return;
 	}
 
-	if (FoodBehaviorState ==
-		ERatFoodBehaviorState::ReturningHome)
+	if (FoodBehaviorState == ERatFoodBehaviorState::ReturningHome ||
+		FoodBehaviorState == ERatFoodBehaviorState::WaitingForSafeRoute)
 	{
 		CurrentHomeMoveTarget = nullptr;
-		StopMovement();
-		NextFoodSearchTime = GetWorldTimeSeconds();
-
-		SetFoodBehaviorState(
-			ERatFoodBehaviorState::SeekingFood
-		);
+		PlannedHomeSecondLeg.Reset();
+		StartWandering();
+		NextFoodSearchTime = 0.0f;
 	}
 
-	switch (FoodBehaviorState)
+	if (FoodBehaviorState == ERatFoodBehaviorState::MovingToFood)
 	{
-	case ERatFoodBehaviorState::SeekingFood:
-		UpdateSeekingFood(Rat);
-		break;
-
-	case ERatFoodBehaviorState::MovingToFood:
 		UpdateMovingToFood(Rat);
-		break;
-
-	case ERatFoodBehaviorState::ReturningHome:
-		// Handled above when a carried food is present.
-		break;
-
-	case ERatFoodBehaviorState::Fleeing:
-		// A lost threat is normally resumed above before this switch.
-		ResumeFromFleeing(Rat);
-		break;
-
-	default:
-		SetFoodBehaviorState(
-			ERatFoodBehaviorState::SeekingFood
-		);
-		break;
+	}
+	else
+	{
+		UpdateSeekingFood(Rat);
 	}
 }
