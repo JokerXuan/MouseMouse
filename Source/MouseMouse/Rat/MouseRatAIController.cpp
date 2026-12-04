@@ -26,6 +26,7 @@ void AMouseRatAIController::OnPossess(APawn* InPawn)
 
 	if (HasAuthority() && IsValid(Cast<AMouseRatCharacter>(InPawn)))
 	{
+		NextToolSearchTime = 0.0f;
 		ResetBehavior();
 		GetWorldTimerManager().SetTimer(
 			FoodBehaviorTimerHandle, this, &AMouseRatAIController::UpdateFoodBehavior,
@@ -37,11 +38,18 @@ void AMouseRatAIController::OnUnPossess()
 {
 	GetWorldTimerManager().ClearTimer(FoodBehaviorTimerHandle);
 	ResetBehavior();
+	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(GetPawn()))
+	{
+		Rat->DropCarriedTool();
+	}
 	Super::OnUnPossess();
 }
 
 void AMouseRatAIController::ResetBehavior()
 {
+	CancelToolTheft();
+	bHasToolEscapeGoal = false;
+	NextEscapeRetryTime = 0.0f;
 	FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
 	CurrentFoodTarget = nullptr;
 	CurrentHomeMoveTarget = nullptr;
@@ -170,7 +178,7 @@ void AMouseRatAIController::SetFoodBehaviorState(ERatFoodBehaviorState NewState)
 AMouseFoodActor*
 AMouseRatAIController::FindClosestAvailableFood() const
 {
-	const APawn* ControlledPawn = GetPawn();
+	const AMouseRatCharacter* ControlledPawn = Cast<AMouseRatCharacter>(GetPawn());
 
 	if (!ControlledPawn)
 	{
@@ -195,8 +203,8 @@ AMouseRatAIController::FindClosestAvailableFood() const
 
 	AMouseFoodActor* ClosestFood = nullptr;
 
-	float ClosestDistanceSquared =
-		TNumericLimits<float>::Max();
+	float ClosestDistanceSquared = ControlledPawn->FoodSearchRadius > 0.0f
+		? FMath::Square(ControlledPawn->FoodSearchRadius) : TNumericLimits<float>::Max();
 
 	for (AActor* Actor : FoodActors)
 	{
@@ -265,7 +273,7 @@ AMouseRatAIController::FindClosestRatNest() const
 		AMouseRatNest* Nest =
 			Cast<AMouseRatNest>(Actor);
 
-		if (!IsValid(Nest))
+		if (!IsValid(Nest) || !Nest->AllowsAutomaticAssignment())
 		{
 			continue;
 		}
@@ -1164,10 +1172,22 @@ void AMouseRatAIController::UpdateFoodBehavior()
 		return;
 	}
 
-	if (UpdateThreatDetection(Rat))
+	const bool bThreatened = UpdateThreatDetection(Rat);
+	if (IsValid(Rat->GetCarriedTool()))
+	{
+		UpdateEscapeWithTool(*Rat, bThreatened);
+		return;
+	}
+	if (FoodBehaviorState == ERatFoodBehaviorState::EscapingWithTool)
+	{
+		StartWandering();
+	}
+
+	if (bThreatened)
 	{
 		if (FoodBehaviorState != ERatFoodBehaviorState::Fleeing)
 		{
+			CancelToolTheft();
 			EnterFleeing();
 		}
 		UpdateFleeing(Rat);
@@ -1181,6 +1201,7 @@ void AMouseRatAIController::UpdateFoodBehavior()
 
 	if (IsValid(Rat->GetCarriedFood()))
 	{
+		CancelToolTheft();
 		if (FoodBehaviorState == ERatFoodBehaviorState::ReturningHome)
 		{
 			UpdateReturningHome(Rat);
@@ -1203,6 +1224,17 @@ void AMouseRatAIController::UpdateFoodBehavior()
 		PlannedHomeSecondLeg.Reset();
 		StartWandering();
 		NextFoodSearchTime = 0.0f;
+	}
+
+	if (FoodBehaviorState == ERatFoodBehaviorState::ApproachingTool || FoodBehaviorState == ERatFoodBehaviorState::StealingTool)
+	{
+		UpdateToolTheft(*Rat);
+		return;
+	}
+
+	if (SeekStealableTool(*Rat))
+	{
+		return;
 	}
 
 	if (FoodBehaviorState == ERatFoodBehaviorState::MovingToFood)

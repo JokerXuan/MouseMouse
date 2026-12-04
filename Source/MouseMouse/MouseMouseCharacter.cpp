@@ -1,4 +1,4 @@
-﻿// Copyright Epic Games, Inc. All Rights Reserved.
+// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MouseMouseCharacter.h"
 
@@ -76,141 +76,62 @@ bool AMouseMouseCharacter::TryPickupActor(
 	AActor* ActorToPickup
 )
 {
-	if (!HasAuthority())
+	if (!HasAuthority() || !HoldPoint || IsValid(HeldActor) || !IsValid(ActorToPickup))
 	{
 		return false;
 	}
 
-	if (!IsValid(ActorToPickup))
+	AMousePickupActor* Pickup = Cast<AMousePickupActor>(ActorToPickup);
+	if (!Pickup || Pickup->GetWorld() != GetWorld())
 	{
 		return false;
 	}
 
-	if (IsValid(HeldActor))
+	HeldActor = Pickup;
+	if (!Pickup->TryClaim(*this))
 	{
+		HeldActor = nullptr;
 		return false;
 	}
-
-	if (!HoldPoint)
-	{
-		return false;
-	}
-
-	if (ActorToPickup == this)
-	{
-		return false;
-	}
-
-	// Only MousePickupActor can use the pickup system
-	AMousePickupActor* PickupActor =
-		Cast<AMousePickupActor>(ActorToPickup);
-
-	if (!PickupActor || !PickupActor->CanBePickedUp() || PickupActor->GetWorld() != GetWorld())
-	{
-		return false;
-	}
-
-	// Prevent two characters from holding the same item
-	if (IsValid(PickupActor->GetHolder()))
-	{
-		return false;
-	}
-
-	// Character authoritative state
-	HeldActor = PickupActor;
-
-	// Gameplay / network ownership
-	PickupActor->SetOwner(this);
-
-	// PickupActor is responsible for physics,
-	// collision and attachment.
-	PickupActor->SetHolder(this);
 
 	ForceNetUpdate();
-	PickupActor->ForceNetUpdate();
-
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Server: '%s' picked up '%s'."),
-		*GetNameSafe(this),
-		*GetNameSafe(PickupActor)
-	);
-
+	UE_LOG(LogMouseMouse, Log, TEXT("Server: '%s' picked up '%s'."), *GetNameSafe(this), *GetNameSafe(Pickup));
 	return true;
 }
 
-bool AMouseMouseCharacter::ReleaseHeldPickup(
-	AMousePickupActor* ExpectedPickup
-)
+bool AMouseMouseCharacter::ReleaseHeldPickup(AMousePickupActor* ExpectedPickup)
 {
-	if (!HasAuthority() ||
-		!IsValid(ExpectedPickup) ||
-		HeldActor.Get() != ExpectedPickup ||
-		ExpectedPickup->GetHolder() != this)
+	return HasAuthority() && IsValid(ExpectedPickup) && HeldActor == ExpectedPickup &&
+		ExpectedPickup->TryRelease(*this);
+}
+
+void AMouseMouseCharacter::ForgetHeldPickup(const AMousePickupActor* Pickup)
+{
+	if (HeldActor == Pickup)
 	{
-		return false;
+		HeldActor = nullptr;
+		ForceNetUpdate();
 	}
-
-	HeldActor = nullptr;
-
-	// Keep the existing pickup release sequence. The caller decides the final
-	// transform and physics state after this generic holder cleanup.
-	ExpectedPickup->SetOwner(nullptr);
-	ExpectedPickup->SetHolder(nullptr);
-
-	ForceNetUpdate();
-	ExpectedPickup->ForceNetUpdate();
-
-	return true;
 }
 
 bool AMouseMouseCharacter::TryDropHeldActor()
 {
-	if (!HasAuthority())
+	return ReleaseHeldPickup(Cast<AMousePickupActor>(HeldActor));
+}
+
+void AMouseMouseCharacter::UnPossessed()
+{
+	TryDropHeldActor();
+	Super::UnPossessed();
+}
+
+void AMouseMouseCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (EndPlayReason == EEndPlayReason::Destroyed || EndPlayReason == EEndPlayReason::RemovedFromWorld)
 	{
-		return false;
+		TryDropHeldActor();
 	}
-
-	if (!IsValid(HeldActor))
-	{
-		return false;
-	}
-
-	AMousePickupActor* PickupActor =
-		Cast<AMousePickupActor>(HeldActor);
-
-	if (!PickupActor)
-	{
-		return false;
-	}
-
-	// Save before clearing Character state
-	AActor* ActorToDrop = HeldActor;
-
-	// Character no longer holds anything
-	HeldActor = nullptr;
-
-	// Remove Gameplay / network ownership
-	ActorToDrop->SetOwner(nullptr);
-
-	// nullptr means "dropped".
-	// MousePickupActor will detach itself,
-	// enable collision and enable physics.
-	PickupActor->SetHolder(nullptr);
-
-	ForceNetUpdate();
-	ActorToDrop->ForceNetUpdate();
-
-	UE_LOG(
-		LogMouseMouse,
-		Log,
-		TEXT("Server: '%s' dropped '%s'."),
-		*GetNameSafe(this),
-		*GetNameSafe(ActorToDrop)
-	);
-
-	return true;
+	Super::EndPlay(EndPlayReason);
 }
 
 void AMouseMouseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

@@ -42,6 +42,9 @@ class AMouseMouseCharacter : public ACharacter
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Interaction", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<AActor> HeldActor;
 
+	friend class AMousePickupActor;
+	void ForgetHeldPickup(const AMousePickupActor* Pickup);
+
 	/** Handles player interaction detection and execution */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	UMouseInteractionComponent* InteractionComponent;
@@ -80,6 +83,9 @@ public:
 	AMouseMouseCharacter();
 
 protected:
+
+	virtual void UnPossessed() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** Called from Input Actions for movement input */
 	void MoveInput(const FInputActionValue& Value);

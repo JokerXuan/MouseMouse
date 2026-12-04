@@ -34,6 +34,7 @@ public:
 
 	/** Returns the current world-space deposit location. */
 	FVector GetDepositLocation() const;
+	bool AllowsAutomaticAssignment() const { return bAllowAutomaticAssignment; }
 
 	float GetStoredFoodValue() const
 	{
@@ -55,6 +56,9 @@ public:
 	) const override;
 
 protected:
+	/** Disable for a nest intended only for rats explicitly assigned to it. */
+	UPROPERTY(EditInstanceOnly, Category = "Rat Nest")
+	bool bAllowAutomaticAssignment = true;
 
 	/** Root used by Blueprint children to add the nest's visual components. */
 	UPROPERTY(

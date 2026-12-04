@@ -5,6 +5,7 @@
 #include "MouseRatAIController.generated.h"
 
 class AMouseFoodActor;
+class AMouseDeployableCaptureTool;
 class AMouseMouseCharacter;
 class AMouseRatCharacter;
 class AMouseRatNest;
@@ -18,7 +19,10 @@ enum class ERatFoodBehaviorState : uint8
 	ReturningHome,
 	Fleeing,
 	Wandering,
-	WaitingForSafeRoute
+	WaitingForSafeRoute,
+	ApproachingTool,
+	StealingTool,
+	EscapingWithTool
 };
 
 UCLASS()
@@ -59,6 +63,14 @@ private:
 	bool SetFoodTarget(AMouseFoodActor* NewTarget);
 	bool RequestMoveToFood(AMouseFoodActor* Food);
 
+	bool SeekStealableTool(AMouseRatCharacter& Rat);
+	bool FindToolApproach(const AMouseRatCharacter& Rat, const AMouseDeployableCaptureTool& Tool,
+		FVector& OutGoal, FNavPathSharedPtr& OutPath) const;
+	void UpdateToolTheft(AMouseRatCharacter& Rat);
+	void CancelToolTheft();
+	void UpdateEscapeWithTool(AMouseRatCharacter& Rat, bool bThreatened);
+	bool IsPlayerInterruptingTheft(const AMouseRatCharacter& Rat, const AMouseDeployableCaptureTool& Tool) const;
+
 	void StartReturningHome();
 	void WaitForSafeRoute(const AMouseRatCharacter& Rat, const TCHAR* Reason);
 	void UpdateWaitingForSafeRoute(AMouseRatCharacter* Rat);
@@ -84,6 +96,17 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<AMouseMouseCharacter> CurrentThreat;
+
+	TWeakObjectPtr<AMouseDeployableCaptureTool> CurrentToolTarget;
+	uint32 ToolTargetRevision = 0;
+	FTransform ToolTargetTransform;
+	FVector ToolApproachGoal = FVector::ZeroVector;
+	FVector ToolEscapeGoal = FVector::ZeroVector;
+	float NextToolSearchTime = 0.0f;
+	float DismantleEndTime = 0.0f;
+	float ToolCarryEndTime = 0.0f;
+	float NextEscapeRetryTime = 0.0f;
+	bool bHasToolEscapeGoal = false;
 
 	ERatFoodBehaviorState FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
 	FTimerHandle FoodBehaviorTimerHandle;

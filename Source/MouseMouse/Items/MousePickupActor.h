@@ -24,12 +24,6 @@ public:
 		AActor* Interactor
 	) override;
 
-	/**
-	 * Server sets who currently holds this item.
-	 * nullptr means the item is dropped.
-	 */
-	void SetHolder(ACharacter* NewHolder);
-
 	ACharacter* GetHolder() const
 	{
 		return HolderCharacter;
@@ -51,6 +45,7 @@ public:
 	) const override;
 
 protected:
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UPROPERTY(
 		VisibleAnywhere,
@@ -92,6 +87,11 @@ protected:
 
 private:
 	friend class AMouseRatCharacter;
+	friend class AMouseMouseCharacter;
+
+	bool TryClaim(ACharacter& NewHolder);
+	bool TryRelease(const ACharacter& ExpectedHolder);
+	void ClearHolder();
 
 	UFUNCTION()
 	void OnRep_CapturePending();

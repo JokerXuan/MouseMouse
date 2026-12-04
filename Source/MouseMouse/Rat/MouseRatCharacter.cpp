@@ -1,9 +1,11 @@
 ﻿#include "Rat/MouseRatCharacter.h"
 
 #include "AIController.h"
+#include "Capture/MouseDeployableCaptureTool.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Core/MouseMouseGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -190,6 +192,14 @@ AMouseRatCharacter::AMouseRatCharacter(const FObjectInitializer& ObjectInitializ
 		FVector(15.0f, 0.0f, 0.0f)
 	);
 
+	DismantleIndicator = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Dismantle Indicator"));
+	DismantleIndicator->SetupAttachment(GetRootComponent());
+	DismantleIndicator->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	DismantleIndicator->SetGenerateOverlapEvents(false);
+	DismantleIndicator->SetCanEverAffectNavigation(false);
+	DismantleIndicator->SetCastShadow(false);
+	DismantleIndicator->SetHiddenInGame(true);
+
 	AIControllerClass =
 		AMouseRatAIController::StaticClass();
 
@@ -221,6 +231,8 @@ void AMouseRatCharacter::GetLifetimeReplicatedProps(
 		AMouseRatCharacter,
 		HomeNest
 	);
+	DOREPLIFETIME(AMouseRatCharacter, CarriedTool);
+	DOREPLIFETIME(AMouseRatCharacter, bDismantlingTool);
 }
 
 
@@ -366,7 +378,7 @@ bool AMouseRatCharacter::TryPickupFood(
 		return false;
 	}
 
-	if (IsValid(CarriedFood))
+	if (bCaptureInProgress || IsValid(CarriedFood) || IsValid(CarriedTool))
 	{
 		return false;
 	}
@@ -387,9 +399,11 @@ bool AMouseRatCharacter::TryPickupFood(
 	}
 
 	CarriedFood = Food;
-
-	Food->SetOwner(this);
-	Food->SetHolder(this);
+	if (!Food->TryClaim(*this))
+	{
+		CarriedFood = nullptr;
+		return false;
+	}
 
 	ForceNetUpdate();
 	Food->ForceNetUpdate();
@@ -403,6 +417,85 @@ bool AMouseRatCharacter::TryPickupFood(
 	);
 
 	return true;
+}
+
+bool AMouseRatCharacter::TryStealTool(AMouseDeployableCaptureTool& Tool, uint32 ExpectedRevision)
+{
+	if (!HasAuthority() || bCaptureInProgress || !bDismantlingTool || IsExternalMovementActive() ||
+		!RatDefinition || !RatDefinition->ToolTheft.bEnabled || GetWorld()->GetTimeSeconds() < ToolTheftCooldownEnd ||
+		IsValid(CarriedFood) || IsValid(CarriedTool) || !CarryPoint || Tool.GetWorld() != GetWorld() ||
+		Tool.GetStateRevision() != ExpectedRevision || !Tool.IsStealableByRat() || !Tool.CanRatOperateAt(*this, GetActorLocation()))
+	{
+		return false;
+	}
+
+	CarriedTool = &Tool;
+	if (!Tool.TryClaim(*this))
+	{
+		CarriedTool = nullptr;
+		return false;
+	}
+	SetDismantlingTool(false);
+	ForceNetUpdate();
+	UE_LOG(LogMouseMouse, Log, TEXT("Rat '%s' stole trap '%s'."), *GetNameSafe(this), *GetNameSafe(&Tool));
+	return true;
+}
+
+void AMouseRatCharacter::SetDismantlingTool(bool bDismantling)
+{
+	if (HasAuthority() && bDismantlingTool != bDismantling)
+	{
+		bDismantlingTool = bDismantling;
+		OnRep_DismantlingTool();
+		ForceNetUpdate();
+	}
+}
+
+void AMouseRatCharacter::OnRep_DismantlingTool()
+{
+	DismantleIndicator->SetHiddenInGame(!bDismantlingTool);
+}
+
+void AMouseRatCharacter::DropCarriedTool()
+{
+	if (IsValid(CarriedTool))
+	{
+		CarriedTool->TryRelease(*this);
+	}
+}
+
+void AMouseRatCharacter::DropCarriedPickups()
+{
+	DropCarriedTool();
+	if (IsValid(CarriedFood))
+	{
+		CarriedFood->TryRelease(*this);
+	}
+}
+
+void AMouseRatCharacter::ForgetCarriedPickup(const AMousePickupActor* Pickup)
+{
+	if (CarriedTool == Pickup)
+	{
+		CarriedTool = nullptr;
+		const float Cooldown = RatDefinition ? RatDefinition->ToolTheft.Cooldown : 0.0f;
+		ToolTheftCooldownEnd = GetWorld()->GetTimeSeconds() + Cooldown;
+		ForceNetUpdate();
+	}
+	else if (CarriedFood == Pickup)
+	{
+		CarriedFood = nullptr;
+		ForceNetUpdate();
+	}
+}
+
+void AMouseRatCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (HasAuthority() && (EndPlayReason == EEndPlayReason::Destroyed || EndPlayReason == EEndPlayReason::RemovedFromWorld))
+	{
+		DropCarriedPickups();
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 
@@ -486,6 +579,7 @@ bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& Ve
 	ExternalMovementEndTime = FMath::Max(ExternalMovementEndTime, GetWorld()->GetTimeSeconds() + RecoverySeconds);
 	if (!bWasExternallyControlled)
 	{
+		DropCarriedTool();
 		if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
 		{
 			AI->InterruptForExternalMovement();
@@ -614,17 +708,7 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 	RatCard->ForceNetUpdate();
 	Body->ForceNetUpdate();
 
-	AMouseFoodActor* FoodToDrop = CarriedFood;
-
-	if (IsValid(FoodToDrop))
-	{
-		FoodToDrop->SetOwner(nullptr);
-		FoodToDrop->SetHolder(nullptr);
-		FoodToDrop->ForceNetUpdate();
-	}
-
-	CarriedFood = nullptr;
-	ForceNetUpdate();
+	DropCarriedPickups();
 
 	if (AAIController* AIController =
 		Cast<AAIController>(GetController()))

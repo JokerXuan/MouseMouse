@@ -9,6 +9,7 @@
 
 class URatCaptureAreaComponent;
 class AMouseMouseCharacter;
+class AMouseRatCharacter;
 class UMaterialInterface;
 class UStaticMeshComponent;
 
@@ -45,6 +46,11 @@ public:
 	{
 		return ToolState == ECaptureToolState::Armed;
 	}
+
+	bool IsStealableByRat() const;
+	uint32 GetStateRevision() const { return StateRevision; }
+	const URatCaptureAreaComponent* GetCaptureArea() const { return CaptureArea; }
+	bool CanRatOperateAt(const AMouseRatCharacter& Rat, const FVector& CapsuleCenter) const;
 
 	virtual void PrimaryUseStarted() override;
 	virtual void PrimaryUseTriggered() override;
@@ -216,6 +222,7 @@ private:
 	void ClearArmingTimer();
 
 	FTimerHandle ArmingTimerHandle;
+	uint32 StateRevision = 0;
 
 	/** Runtime-only component created exclusively by the locally owning player. */
 	UPROPERTY(Transient)

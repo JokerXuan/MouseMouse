@@ -13,6 +13,9 @@ class AMouseRatCardActor;
 class AMouseCapturedRatActor;
 class AMouseRatNest;
 class AMouseRatAIController;
+class AMouseDeployableCaptureTool;
+class AMousePickupActor;
+class UStaticMeshComponent;
 class URatDefinition;
 
 UCLASS()
@@ -40,6 +43,12 @@ public:
 	{
 		return CarriedFood;
 	}
+
+	UFUNCTION(BlueprintPure, Category = "Rat|Carry")
+	AMouseDeployableCaptureTool* GetCarriedTool() const { return CarriedTool; }
+
+	UFUNCTION(BlueprintPure, Category = "Rat|Tool Theft")
+	bool IsDismantlingTool() const { return bDismantlingTool; }
 
 	/** Returns the persistent home nest assigned to this rat. */
 	AMouseRatNest* GetHomeNest() const
@@ -130,6 +139,7 @@ public:
 
 protected:
 	virtual void PostInitializeComponents() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	/** Point where carried items are attached */
 	UPROPERTY(
@@ -160,6 +170,12 @@ protected:
 	)
 	TObjectPtr<AMouseFoodActor> CarriedFood;
 
+	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat|Carry")
+	TObjectPtr<AMouseDeployableCaptureTool> CarriedTool;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> DismantleIndicator;
+
 	/** Pickup class spawned at this rat's location after a successful capture. */
 	UPROPERTY(
 		EditDefaultsOnly,
@@ -185,6 +201,10 @@ protected:
 		Category = "Rat|Identity"
 	)
 	TObjectPtr<URatDefinition> RatDefinition;
+
+	/** Local forage radius. Zero keeps the unrestricted food search. */
+	UPROPERTY(EditAnywhere, Category = "Rat|Food", meta = (ClampMin = "0"))
+	float FoodSearchRadius = 0.0f;
 
 	/** Radius around the nest's DepositPoint, or this rat's spawn location. */
 	UPROPERTY(EditDefaultsOnly, Category = "Rat|Wandering", meta = (ClampMin = "0.0"))
@@ -249,6 +269,21 @@ protected:
 
 private:
 	friend class AMouseRatAIController;
+	friend class AMousePickupActor;
+
+	bool TryStealTool(AMouseDeployableCaptureTool& Tool, uint32 ExpectedRevision);
+	void DropCarriedTool();
+	void DropCarriedPickups();
+	void ForgetCarriedPickup(const AMousePickupActor* Pickup);
+	void SetDismantlingTool(bool bDismantling);
+
+	UFUNCTION()
+	void OnRep_DismantlingTool();
+
+	UPROPERTY(ReplicatedUsing = OnRep_DismantlingTool)
+	bool bDismantlingTool = false;
+
+	double ToolTheftCooldownEnd = 0.0;
 	FVector SpawnLocation = FVector::ZeroVector;
 	double ExternalMovementEndTime = -1.0;
 

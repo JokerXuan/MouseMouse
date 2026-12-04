@@ -1,18 +1,31 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Capture/MouseDeployableCaptureTool.h"
+#include "Capture/RatCaptureAreaComponent.h"
+#include "Core/MouseMouseGameState.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Items/Food/MouseFoodActor.h"
+#include "Items/RatBody/MouseCapturedRatActor.h"
+#include "Items/RatCard/MouseRatCardActor.h"
+#include "Items/Tools/MouseRatBlowerActor.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "MouseMouseCharacter.h"
+#include "MouseMouseGameMode.h"
 #include "NavigationSystem.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Rat/MouseRatNest.h"
+#include "Rat/RatDefinition.h"
+#include "Processing/MouseRatPressActor.h"
 #include "Tests/AutomationCommon.h"
+#include "UObject/UnrealType.h"
 
 namespace MouseRatAITests
 {
@@ -341,6 +354,325 @@ bool FMouseRatAlternateHomeTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The rat crosses behind the wall on the alternative side"), bPassedOnOtherSide);
 	TestFalse(TEXT("Safe detour avoids fleeing from the guard"), bFled);
 	TestTrue(TEXT("The rat deposits food without waiting for the guard to leave"), Nest->GetStoredFoodValue() > 0.0f);
+	return true;
+}
+
+
+namespace MouseThiefTests
+{
+struct FFixture : MouseRatAITests::FFixture
+{
+	template<typename T>
+	T* SpawnBlueprint(const TCHAR* ClassPath, const FVector& Location, float Scale = 1.0f)
+	{
+		UClass* Class = LoadClass<T>(nullptr, ClassPath);
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		return Class ? World->SpawnActor<T>(Class, FTransform(FRotator::ZeroRotator, Location, FVector(Scale)), Params) : nullptr;
+	}
+
+	AMouseRatCharacter* Thief(const FVector& Location)
+	{
+		return SpawnBlueprint<AMouseRatCharacter>(TEXT("/Game/MouseGame/Blueprints/BP_Rat_Thief.BP_Rat_Thief_C"),
+			Location, 0.42f);
+	}
+
+	AMouseDeployableCaptureTool* Tool(const FVector& Location, bool bLethal = true)
+	{
+		return SpawnBlueprint<AMouseDeployableCaptureTool>(bLethal ?
+			TEXT("/Game/MouseGame/Blueprints/BP_RatLethalTrap.BP_RatLethalTrap_C") :
+			TEXT("/Game/MouseGame/Blueprints/BP_RatCage.BP_RatCage_C"), Location, 0.42f);
+	}
+
+	void Arm(AMouseDeployableCaptureTool& Tool)
+	{
+		// Seed an already deployed tool in server-rule tests. PIE separately drives deploy input.
+		FEnumProperty* State = FindFProperty<FEnumProperty>(Tool.GetClass(), TEXT("ToolState"));
+		State->GetUnderlyingProperty()->SetIntPropertyValue(State->ContainerPtrToValuePtr<void>(&Tool),
+			static_cast<uint64>(ECaptureToolState::Armed));
+		Tool.ProcessEvent(Tool.FindFunctionChecked(TEXT("OnRep_ToolState")), nullptr);
+	}
+
+	bool Until(float Seconds, TFunctionRef<bool()> Condition)
+	{
+		for (float Duration = 0.0f; Duration < Seconds && !Condition(); Duration += 0.05f)
+		{
+			TestWorld.TickTestWorld(0.05f);
+		}
+		return Condition();
+	}
+};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefAIWindTest, "MouseMouse.P3A2.NavigationDismantleWindAndRecovery",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseThiefAIWindTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	FFixture F;
+	if (!F.Initialize(*this) || !F.BuildNavigation(*this, 1100.0f) || !F.BeginPlay(*this)) { return false; }
+	AMouseRatCharacter* Thief = F.Thief(FVector(0, 360, 39));
+	AMouseRatCharacter* Ordinary = F.SpawnBlueprint<AMouseRatCharacter>(
+		TEXT("/Game/MouseGame/Blueprints/BP_MouseRat.BP_MouseRat_C"), FVector(450, -280, 39), 0.42f);
+	AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 0, 65));
+	AMouseDeployableCaptureTool* Cage = F.Tool(FVector(650, -850, 65), false);
+	if (!Thief || !Ordinary || !Trap || !Cage) { AddError(TEXT("Thief and tools must load from Blueprint")); return false; }
+	FindFProperty<FFloatProperty>(Thief->GetClass(), TEXT("WanderRadius"))->SetPropertyValue_InContainer(Thief, 0.0f);
+	AMouseRatNest* Nest = F.Spawn<AMouseRatNest>(FVector(0, 800, 0));
+	Thief->SetHomeNest(Nest);
+	F.Arm(*Cage);
+	F.Tick(0.5f);
+	TestFalse(TEXT("An armed cage is excluded"), Cage->IsStealableByRat());
+	TestFalse(TEXT("An inactive lethal trap is excluded"), Trap->IsStealableByRat());
+	F.Arm(*Trap);
+	const FVector Start = Thief->GetActorLocation();
+	bool bOrdinaryTriedToSteal = false;
+	if (!TestTrue(TEXT("Thief walks to a legal side position and begins dismantling"), F.Until(6.0f, [&]
+		{
+			const auto State = CastChecked<AMouseRatAIController>(Ordinary->GetController())->GetFoodBehaviorState();
+			bOrdinaryTriedToSteal |= State == ERatFoodBehaviorState::ApproachingTool || Ordinary->IsDismantlingTool();
+			return Thief->IsDismantlingTool();
+		})))
+	{
+		AddInfo(FString::Printf(TEXT("Start %s / current %s"), *Start.ToCompactString(), *Thief->GetActorLocation().ToCompactString()));
+		return false;
+	}
+	TestTrue(TEXT("Thief moved toward trap"), FVector::Dist2D(Start, Thief->GetActorLocation()) > 150.0f);
+	TestTrue(TEXT("Server verifies side and reach"), Trap->CanRatOperateAt(*Thief, Thief->GetActorLocation()));
+	TestFalse(TEXT("Ordinary rat never tries to steal"), bOrdinaryTriedToSteal);
+	TestTrue(TEXT("Capture area stays armed during the tell"), Trap->GetCaptureArea()->IsCaptureEnabled());
+	F.Tick(0.35f);
+	TestTrue(TEXT("Dismantling takes visible time"), Thief->IsDismantlingTool() && !Trap->GetHolder());
+	if (!TestTrue(TEXT("Theft commits after preparation"), F.Until(1.0f, [&] { return Thief->GetCarriedTool() == Trap; })))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Trap moves to the Held state"), Trap->GetToolState(), ECaptureToolState::Held);
+	TestFalse(TEXT("Capture area shuts off"), Trap->GetCaptureArea()->IsCaptureEnabled());
+	TestTrue(TEXT("Holder, Owner and attachment agree"), Trap->GetHolder() == Thief && Trap->GetOwner() == Thief &&
+		Trap->GetAttachParentActor() == Thief);
+	TestFalse(TEXT("Food and trap slots are exclusive"), Thief->TryPickupFood(F.Spawn<AMouseFoodActor>(Thief->GetActorLocation())));
+
+	AMouseMouseCharacter* Player = F.SpawnPlayer(Thief->GetActorLocation() + FVector(-350, 0, 60));
+	AMouseRatBlowerActor* Blower = F.Spawn<AMouseRatBlowerActor>(Player->GetActorLocation());
+	Player->GetController()->SetControlRotation((Thief->GetActorLocation() - Player->GetPawnViewLocation()).Rotation());
+	TestTrue(TEXT("Player equips blower"), Player->TryPickupActor(Blower));
+	Blower->PrimaryUseStarted();
+	TestTrue(TEXT("Valid blower drops stolen trap"), F.Until(0.6f, [&] { return Thief->IsExternalMovementActive() && !Trap->GetHolder(); }));
+	Blower->PrimaryUseCompleted();
+	TestEqual(TEXT("Dropped trap is inactive"), Trap->GetToolState(), ECaptureToolState::Inactive);
+	TestTrue(TEXT("Dropped trap is detached and has no owner"), !Trap->GetOwner() && !Trap->GetAttachParentActor());
+	Player->ReleaseHeldPickup(Blower);
+	TestTrue(TEXT("The player can recover the same trap"), Player->TryPickupActor(Trap));
+	F.Tick(0.75f);
+	TestFalse(TEXT("External movement expires"), Thief->IsExternalMovementActive());
+	TestEqual(TEXT("Recovered AI reevaluates players"), CastChecked<AMouseRatAIController>(Thief->GetController())->GetFoodBehaviorState(),
+		ERatFoodBehaviorState::Fleeing);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefContentionTest, "MouseMouse.P3A2.DismantleInterruptionsAndContention",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseThiefContentionTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	FFixture F;
+	if (!F.Initialize(*this) || !F.BuildNavigation(*this, 1100.0f) || !F.BeginPlay(*this)) { return false; }
+	AMouseRatCharacter* A = F.Thief(FVector(0, 340, 39));
+	AMouseRatCharacter* B = F.Thief(FVector(0, -340, 39));
+	AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 0, 65));
+	if (!A || !B || !Trap) { return false; }
+	F.Arm(*Trap);
+	if (!TestTrue(TEXT("Both thieves can work on opposite sides"), F.Until(4.0f, [&]
+		{ return A->IsDismantlingTool() && B->IsDismantlingTool(); }))) { return false; }
+
+	TestTrue(TEXT("External motion interrupts without disarming"), A->ApplyExternalHorizontalVelocityChange(FVector(0, 220, 0), 500, 0.5f));
+	TestFalse(TEXT("Wind immediately clears dismantling tell"), A->IsDismantlingTool());
+	TestTrue(TEXT("Trap remains armed after interruption"), Trap->IsArmed());
+	AMouseMouseCharacter* Player = F.SpawnPlayer(FVector(1200, 0, 96));
+	TestTrue(TEXT("Player wins a pickup before dismantling commits"), Player->TryPickupActor(Trap));
+	F.Tick(0.3f);
+	TestFalse(TEXT("Dismantling stops on player pickup"), B->IsDismantlingTool());
+	TestTrue(TEXT("Player is still sole owner"), Trap->GetHolder() == Player && !A->GetCarriedTool() && !B->GetCarriedTool());
+
+	Player->ReleaseHeldPickup(Trap);
+	Trap->SetActorLocation(FVector(0, 0, 65), false, nullptr, ETeleportType::TeleportPhysics);
+	F.Arm(*Trap);
+	A->SetActorLocation(FVector(0, 340, 39), false, nullptr, ETeleportType::TeleportPhysics);
+	B->SetActorLocation(FVector(0, -340, 39), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!TestTrue(TEXT("At least one rat completes theft"), F.Until(5.0f, [&] { return Trap->GetHolder() != nullptr; })))
+	{
+		return false;
+	}
+	F.Tick(0.25f);
+	TestTrue(TEXT("Exactly one rat keeps both sides of the relationship"), (A->GetCarriedTool() == Trap) != (B->GetCarriedTool() == Trap));
+	TestTrue(TEXT("The rat that lost the race stops dismantling"), !A->IsDismantlingTool() && !B->IsDismantlingTool());
+	AMouseRatCharacter* Winner = CastChecked<AMouseRatCharacter>(Trap->GetHolder());
+	Winner->Destroy();
+	TestTrue(TEXT("Destroyed rat releases surviving trap"), !Trap->GetHolder() && !Trap->GetOwner() &&
+		!Trap->GetAttachParentActor() && Trap->GetToolState() == ECaptureToolState::Inactive);
+	TestTrue(TEXT("Player can recover the released trap"), Player->TryPickupActor(Trap));
+	Trap->Destroy();
+	TestNull(TEXT("Destroying a held tool clears player slot"), Player->GetHeldActor());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefHolderCleanupTest, "MouseMouse.P3A2.GenericHolderCleanupAndHandoff",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseThiefHolderCleanupTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	FFixture F;
+	if (!F.Initialize(*this) || !F.BeginPlay(*this)) { return false; }
+	AMouseMouseCharacter* A = F.SpawnPlayer(FVector(0, 0, 96));
+	AMouseMouseCharacter* B = F.SpawnPlayer(FVector(200, 0, 96));
+	AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 300, 65));
+	AMouseRatBlowerActor* Blower = F.Spawn<AMouseRatBlowerActor>(FVector(0, 400, 65));
+	if (!A || !B || !Trap || !Blower) { return false; }
+
+	TestTrue(TEXT("Player holds blower"), A->TryPickupActor(Blower));
+	Blower->PrimaryUseStarted();
+	A->GetController()->UnPossess();
+	TestFalse(TEXT("Unpossession stops blowing"), Blower->IsBlowing());
+	TestTrue(TEXT("Unpossession detaches the blower"), !Blower->GetHolder() && !Blower->GetOwner() && !Blower->GetAttachParentActor());
+	TestTrue(TEXT("Remaining player can pick up blower"), B->TryPickupActor(Blower));
+	B->ReleaseHeldPickup(Blower);
+
+	TestTrue(TEXT("Player holds capture tool"), A->TryPickupActor(Trap));
+	A->Destroy();
+	TestEqual(TEXT("Destroying holder makes trap inactive"), Trap->GetToolState(), ECaptureToolState::Inactive);
+	TestTrue(TEXT("Destroyed player leaves a detached pickup"), !Trap->GetHolder() && !Trap->GetOwner() && !Trap->GetAttachParentActor());
+	TestTrue(TEXT("Remaining player can pick up capture tool"), B->TryPickupActor(Trap));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefSafeDropTest, "MouseMouse.P3A2.SafeDropCooldownAndToolDestruction",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseThiefSafeDropTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	FFixture F;
+	if (!F.Initialize(*this) || !F.BuildNavigation(*this, 1100.0f) || !F.BeginPlay(*this)) { return false; }
+	AMouseRatCharacter* Thief = F.Thief(FVector(0, 330, 39));
+	AMouseRatNest* Nest = F.Spawn<AMouseRatNest>(FVector(0, 775, 0));
+	AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 0, 65));
+	if (!Thief || !Nest || !Trap) { return false; }
+	FindFProperty<FFloatProperty>(Thief->GetClass(), TEXT("WanderRadius"))->SetPropertyValue_InContainer(Thief, 0.0f);
+	Thief->SetHomeNest(Nest);
+	F.Arm(*Trap);
+	if (!TestTrue(TEXT("Thief carries the deployed trap away"), F.Until(4.0f, [&]
+		{ return Thief->GetCarriedTool() == Trap; }))) { return false; }
+	if (!TestTrue(TEXT("Trap is dropped near the assigned nest"), F.Until(5.0f, [&]
+		{ return !Trap->GetHolder() && FVector::Dist2D(Trap->GetActorLocation(), Nest->GetDepositLocation()) < 120.0f; }))) { return false; }
+	TestTrue(TEXT("Safe drop leaves a free, physical, inactive trap"), !Trap->GetOwner() && !Trap->GetAttachParentActor() &&
+		Trap->GetToolState() == ECaptureToolState::Inactive && Trap->FindComponentByClass<UStaticMeshComponent>()->IsSimulatingPhysics());
+	TestEqual(TEXT("A trap does not become stored food"), Nest->GetStoredFoodValue(), 0.0f);
+
+	Trap->SetActorLocationAndRotation(FVector(0, 0, 65), FRotator(0, 90, 0), false, nullptr, ETeleportType::TeleportPhysics);
+	F.Arm(*Trap);
+	Thief->SetActorLocation(FVector(0, 310, 39), false, nullptr, ETeleportType::TeleportPhysics);
+	TestFalse(TEXT("Cooldown prevents another attempt for the first two seconds"), F.Until(2.0f, [&]
+		{ return Thief->IsDismantlingTool() || Thief->GetCarriedTool(); }));
+	Thief->SetActorLocation(FVector(0, 310, 39), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!TestTrue(TEXT("The same actor can be stolen after cooldown and rearming"), F.Until(9.0f, [&]
+		{ return Thief->GetCarriedTool() == Trap; }))) { return false; }
+	Trap->Destroy();
+	TestNull(TEXT("Destroying trap clears the rat's carry reference"), Thief->GetCarriedTool());
+	F.Tick(0.35f);
+	TestFalse(TEXT("AI leaves the carry state"), CastChecked<AMouseRatAIController>(Thief->GetController())->GetFoodBehaviorState() ==
+		ERatFoodBehaviorState::EscapingWithTool);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefCapturePersistenceTest, "MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseThiefCapturePersistenceTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	const FString Slot = TEXT("P3A2_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	TGuardValue<FString> SaveSlot(AMouseMouseGameMode::AutomationTeamSaveSlot, Slot);
+	FGuid InstanceId;
+	const FName ThiefId(TEXT("Rat.Thief"));
+	{
+		FFixture F;
+		if (!F.Initialize(*this) || !F.BuildNavigation(*this, 1100.0f)) { return false; }
+		F.World->SetGameMode(FURL());
+		if (!F.BeginPlay(*this)) { return false; }
+		AMouseMouseGameState* State = F.World->GetGameState<AMouseMouseGameState>();
+		AMouseRatCharacter* Thief = F.Thief(FVector(0, 310, 39));
+		AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 0, 65));
+		AMouseDeployableCaptureTool* Cage = F.Tool(FVector(670, 0, 65), false);
+		if (!State || !Thief || !Trap || !Cage) { return false; }
+		F.Arm(*Trap);
+		F.Arm(*Cage);
+		if (!TestTrue(TEXT("Thief is caught while already holding trap"), F.Until(5.0f, [&]
+			{ return Thief->GetCarriedTool() == Trap; }))) { return false; }
+
+		FRatCaptureContext InvalidContext;
+		InvalidContext.CaptureMethod = FGameplayTag();
+		AddExpectedError(TEXT("invalid body class or capture context"), EAutomationExpectedErrorFlags::Contains, 1);
+		TestFalse(TEXT("Rejected capture leaves rat active"), Thief->TryCapture(InvalidContext));
+		TestTrue(TEXT("Rejected capture retains both holder sides"), Thief->GetCarriedTool() == Trap && Trap->GetHolder() == Thief);
+
+		Thief->SetActorLocation(Cage->GetCaptureArea()->GetComponentLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+		TestEqual(TEXT("The live cage can convert a thief"), Cage->GetToolState(), ECaptureToolState::Triggered);
+		TestTrue(TEXT("Capture frees the carried trap before destruction"), !IsValid(Thief) && !Trap->GetHolder() &&
+			!Trap->GetOwner() && Trap->GetToolState() == ECaptureToolState::Inactive);
+		const TActorIterator<AMouseRatCardActor> Cards(F.World);
+		const TActorIterator<AMouseCapturedRatActor> Bodies(F.World);
+		AMouseRatCardActor* Card = Cards ? *Cards : nullptr;
+		AMouseCapturedRatActor* Body = Bodies ? *Bodies : nullptr;
+		if (!TestNotNull(TEXT("Capture creates a card"), Card) || !TestNotNull(TEXT("Capture creates a body"), Body)) { return false; }
+		InstanceId = Card->GetCardInstance().InstanceId;
+		TestTrue(TEXT("Body and card share the Thief species and GUID"), Card->GetCardInstance().RatId == ThiefId &&
+			Body->GetBodyData().RatId == ThiefId && Body->GetBodyData().SourceCardInstanceId == InstanceId);
+		TestTrue(TEXT("Body retains the theft trait"), Body->GetBodyData().TraitTags.HasTagExact(
+			FGameplayTag::RequestGameplayTag(FName(TEXT("Rat.Trait.TrapThief")))));
+		TestEqual(TEXT("The cage preserves live state"), Body->GetLifeState(), ERatCapturedLifeState::Alive);
+		AMouseMouseCharacter* Player = F.SpawnPlayer(FVector(-1250, 0, 95));
+		TestTrue(TEXT("Freed trap is pickable"), Player->TryPickupActor(Trap));
+		Player->ReleaseHeldPickup(Trap);
+		TestTrue(TEXT("First pickup registers the thief card"), Player->TryPickupActor(Card));
+		TestEqual(TEXT("One card enters shared inventory"), State->GetTeamRatCardInventory().Num(), 1);
+		Player->ReleaseHeldPickup(Card);
+		TestTrue(TEXT("Captured thief body can be picked up"), Player->TryPickupActor(Body));
+		Body->PrimaryUseStarted();
+		TestNull(TEXT("Throw releases body"), Body->GetHolder());
+		F.Tick(0.25f);
+
+		const FVector Station(-700, -350, 0);
+		AMouseRatPressActor* Press = F.SpawnBlueprint<AMouseRatPressActor>(
+			TEXT("/Game/MouseGame/Blueprints/BP_RatPress.BP_RatPress_C"), Station);
+		if (!TestNotNull(TEXT("Real press blueprint"), Press)) { return false; }
+		Body->SetActorLocation(Station + FVector(0, 0, 50), false, nullptr, ETeleportType::TeleportPhysics);
+		Body->FindComponentByClass<UStaticMeshComponent>()->SetPhysicsLinearVelocity(FVector::ZeroVector);
+		Body->FindComponentByClass<UStaticMeshComponent>()->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+		if (!TestTrue(TEXT("Thief body credits the standard single chip"), F.Until(3.0f, [&]
+			{ return State->GetTeamRatChips() == 1 && Press->GetPressState().CompletedBatches == 1; })))
+		{
+			AddInfo(FString::Printf(TEXT("Body %s; press intake %s; chips %d"),
+				IsValid(Body) ? *Body->GetActorLocation().ToCompactString() : TEXT("consumed"),
+				*Press->FindComponentByClass<UBoxComponent>()->GetComponentLocation().ToCompactString(), State->GetTeamRatChips()));
+		}
+	}
+
+	FFixture Next;
+	if (!Next.Initialize(*this)) { return false; }
+	Next.World->SetGameMode(FURL());
+	if (!Next.BeginPlay(*this)) { return false; }
+	const AMouseMouseGameState* Restored = Next.World->GetGameState<AMouseMouseGameState>();
+	if (!Restored) { return false; }
+	const auto& Cards = Restored->GetTeamRatCardInventory();
+	TestTrue(TEXT("New round loads the same thief card"), Cards.Num() == 1 && Cards[0].InstanceId == InstanceId && Cards[0].RatId == ThiefId);
+	TestTrue(TEXT("New round loads the thief codex entry"), Restored->TeamRatCodex.ContainsByPredicate([&](const FRatCodexEntry& Entry)
+		{ return Entry.RatDefinition && Entry.RatDefinition->RatId == ThiefId && Entry.FormalCapturedCount == 1; }));
+	TestEqual(TEXT("New round restores the chip"), Restored->GetTeamRatChips(), 1);
+	UGameplayStatics::DeleteGameInSlot(Slot, 0);
 	return true;
 }
 

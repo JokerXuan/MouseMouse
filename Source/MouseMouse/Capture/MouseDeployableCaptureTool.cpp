@@ -5,12 +5,14 @@
 #include "Camera/CameraComponent.h"
 #include "Capture/RatCaptureAreaComponent.h"
 #include "CollisionShape.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "Materials/MaterialInterface.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
+#include "Rat/MouseRatCharacter.h"
 
 
 namespace
@@ -233,7 +235,7 @@ void AMouseDeployableCaptureTool::OnHolderChanged(
 		return;
 	}
 
-	if (IsValid(OldHolder) &&
+	if (OldHolder &&
 		NewHolder == nullptr)
 	{
 		ClearArmingTimer();
@@ -255,12 +257,53 @@ void AMouseDeployableCaptureTool::SetToolState(
 		return;
 	}
 
-	ToolState = NewState;
+	if (ToolState != NewState)
+	{
+		++StateRevision;
+		ToolState = NewState;
+	}
 
 	// OnRep normally runs on clients, so the server applies it manually.
 	ApplyToolState();
 
 	ForceNetUpdate();
+}
+
+bool AMouseDeployableCaptureTool::IsStealableByRat() const
+{
+	return HasAuthority() && !IsActorBeingDestroyed() && IsArmed() && !GetHolder() && !GetOwner() &&
+		CanBePickedUp() && CaptureArea->IsCaptureEnabled() &&
+		CaptureArea->CaptureContext.LifeState == ERatCapturedLifeState::Dead &&
+		CaptureArea->CaptureContext.CaptureMethod.MatchesTagExact(
+			FGameplayTag::RequestGameplayTag(FName(TEXT("Capture.Method.Trap"))));
+}
+
+bool AMouseDeployableCaptureTool::CanRatOperateAt(const AMouseRatCharacter& Rat, const FVector& CapsuleCenter) const
+{
+	const FVector Local = CaptureArea->GetComponentQuat().UnrotateVector(CapsuleCenter - CaptureArea->GetComponentLocation());
+	const FVector Extent = CaptureArea->GetScaledBoxExtent();
+	const float Radius = Rat.GetCapsuleComponent()->GetScaledCapsuleRadius();
+	constexpr float SafetyClearance = 6.0f;
+	if (FMath::Abs(Local.Y) <= Extent.Y + Radius + SafetyClearance &&
+		Local.X >= -Extent.X - Radius - SafetyClearance)
+	{
+		return false;
+	}
+
+	const FBox Bounds = Mesh->Bounds.GetBox();
+	const FVector Closest = Bounds.GetClosestPointTo(CapsuleCenter);
+	// Leave room for the path follower's stopping tolerance at diagonal positions.
+	constexpr float OperateReach = 85.0f;
+	const float HalfHeight = Rat.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (FVector::DistSquared2D(Closest, CapsuleCenter) > FMath::Square(Radius + OperateReach) ||
+		FMath::Abs(Closest.Z - CapsuleCenter.Z) > HalfHeight + 25.0f)
+	{
+		return false;
+	}
+
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(RatDismantleReach), false, this);
+	Params.AddIgnoredActor(&Rat);
+	return !GetWorld()->LineTraceTestByChannel(CapsuleCenter, Closest, ECC_Visibility, Params);
 }
 
 void AMouseDeployableCaptureTool::StartArming()

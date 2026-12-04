@@ -18,6 +18,33 @@ enum class ERatRarity : uint8
 	Mutant UMETA(DisplayName = "变异种")
 };
 
+USTRUCT(BlueprintType)
+struct MOUSEMOUSE_API FRatToolTheftSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft")
+	bool bEnabled = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "0"))
+	float SearchRadius = 1050.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "0.5"))
+	float SearchInterval = 1.25f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "0.5", ClampMax = "1.0"))
+	float DismantleSeconds = 0.75f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "0"))
+	float PlayerInterruptRadius = 260.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "1"))
+	float Cooldown = 6.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tool Theft", meta = (ClampMin = "1"))
+	float MaxCarrySeconds = 12.0f;
+};
+
 /** Immutable identity data shared by a rat and its captured card. */
 UCLASS(BlueprintType)
 class MOUSEMOUSE_API URatDefinition : public UDataAsset
@@ -39,6 +66,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition")
 	int32 BaseCaptureValue = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Behavior")
+	FRatToolTheftSettings ToolTheft;
 
 	/** Gameplay weight for captured-body processing. Physics mass is independent. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Processing", meta = (ClampMin = "0.01"))

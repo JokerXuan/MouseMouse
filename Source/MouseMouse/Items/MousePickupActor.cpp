@@ -35,28 +35,61 @@ void AMousePickupActor::GetLifetimeReplicatedProps(
 	DOREPLIFETIME(AMousePickupActor, bCapturePending);
 }
 
-void AMousePickupActor::SetHolder(
-	ACharacter* NewHolder
-)
+bool AMousePickupActor::TryClaim(ACharacter& NewHolder)
 {
-	if (!HasAuthority() || (NewHolder && !CanBePickedUp()))
+	if (!HasAuthority() || IsActorBeingDestroyed() || !IsValid(&NewHolder) || NewHolder.IsActorBeingDestroyed() ||
+		NewHolder.GetWorld() != GetWorld() || HolderCharacter || GetOwner() || !CanBePickedUp())
 	{
-		return;
+		return false;
+	}
+
+	HolderCharacter = &NewHolder;
+	SetOwner(&NewHolder);
+	ApplyHolderState();
+	OnHolderChanged(nullptr, &NewHolder);
+	ForceNetUpdate();
+	return true;
+}
+
+bool AMousePickupActor::TryRelease(const ACharacter& ExpectedHolder)
+{
+	if (!HasAuthority() || HolderCharacter != &ExpectedHolder)
+	{
+		return false;
 	}
 
 	ACharacter* OldHolder = HolderCharacter;
-
-	HolderCharacter = NewHolder;
-
-	// OnRep normally runs on clients, so the server applies it manually.
+	ClearHolder();
 	ApplyHolderState();
-
-	OnHolderChanged(
-		OldHolder,
-		NewHolder
-	);
-
+	OnHolderChanged(OldHolder, nullptr);
 	ForceNetUpdate();
+	return true;
+}
+
+void AMousePickupActor::ClearHolder()
+{
+	ACharacter* OldHolder = HolderCharacter;
+	HolderCharacter = nullptr;
+	SetOwner(nullptr);
+	if (AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(OldHolder))
+	{
+		Player->ForgetHeldPickup(this);
+	}
+	else if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(OldHolder))
+	{
+		Rat->ForgetCarriedPickup(this);
+	}
+}
+
+void AMousePickupActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (HasAuthority() && HolderCharacter &&
+		(EndPlayReason == EEndPlayReason::Destroyed || EndPlayReason == EEndPlayReason::RemovedFromWorld))
+	{
+		ClearHolder();
+		DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void AMousePickupActor::PrimaryUseStarted()
