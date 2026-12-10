@@ -213,7 +213,7 @@ void AMouseMouseCharacter::InteractInput()
 		return;
 	}
 
-	AActor* TargetActor = InteractionComponent->FindInteractable();
+	AActor* TargetActor = InteractionComponent->FindInteractable(true);
 
 	if (!TargetActor)
 	{
@@ -361,16 +361,28 @@ void AMouseMouseCharacter::TryExecuteInteraction(
 		return;
 	}
 
-	// A physics pickup can expose part of its collision while its pivot is behind
-	// the floor or cage. Check the authoritative crosshair first, with the
-	// existing pivot trace as tolerance for a remote view update in flight.
+	// Use server-side geometry for all interaction traces. A physics pickup's
+	// visible collision may extend above the floor even if its pivot does not.
 	bool bHasClearInteraction = InteractionComponent->FindInteractable() == TargetActor;
 	if (!bHasClearInteraction)
 	{
-		FHitResult HitResult;
 		const FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ServerInteractionTrace), false, this);
-		bHasClearInteraction = World->LineTraceSingleByChannel(HitResult, ViewLocation,
-			TargetActor->GetActorLocation(), ECC_Visibility, QueryParams) && HitResult.GetActor() == TargetActor;
+		const auto HitsTarget = [&](const FVector& End)
+		{
+			FHitResult Hit;
+			return World->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, QueryParams) &&
+				Hit.GetActor() == TargetActor;
+		};
+		bHasClearInteraction = HitsTarget(TargetActor->GetActorLocation());
+		if (!bHasClearInteraction && TargetActor->IsA<AMousePickupActor>())
+		{
+			const UPrimitiveComponent* Collision = Cast<UPrimitiveComponent>(TargetActor->GetRootComponent());
+			FVector SurfacePoint;
+			if (Collision && Collision->GetClosestPointOnCollision(ViewLocation, SurfacePoint) > 0.0f)
+			{
+				bHasClearInteraction = HitsTarget(SurfacePoint + (SurfacePoint - ViewLocation).GetSafeNormal() * 2.0f);
+			}
+		}
 	}
 
 	if (!bHasClearInteraction)

@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Items/Tools/MouseBubbleProjectile.h"
 #include "Kismet/GameplayStatics.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
@@ -355,7 +356,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 	const FVector& Direction, float Range, float HalfAngle, float PulseSeconds, bool bPull)
 {
 	const FVector HorizontalDirection = Direction.GetSafeNormal2D();
-	if (HorizontalDirection.IsNearlyZero() || Range <= 0.0f || PulseSeconds <= 0.0f)
+	if (Direction.IsNearlyZero() || Range <= 0.0f || PulseSeconds <= 0.0f)
 	{
 		return;
 	}
@@ -379,6 +380,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		}
 
 		AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Target);
+		AMouseBubbleProjectile* Bubble = Cast<AMouseBubbleProjectile>(Target);
 		AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Target);
 		AMouseDeployableCaptureTool* Tool = Cast<AMouseDeployableCaptureTool>(Target);
 		if (Tool && !Tool->CanSlideFromWind())
@@ -387,7 +389,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		}
 
 		UPrimitiveComponent* Prop = nullptr;
-		if (!Rat && !Player && !Tool)
+		if (!Rat && !Bubble && !Player && !Tool)
 		{
 			const AMousePickupActor* Pickup = Cast<AMousePickupActor>(Target);
 			if (Pickup && (Pickup->GetHolder() || !Pickup->CanBePickedUp()))
@@ -421,12 +423,27 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 			continue;
 		}
 
+		const bool bAirborneTarget = Bubble || (Rat && Rat->IsBubbleWrapped());
+		if (HorizontalDirection.IsNearlyZero() && !bAirborneTarget)
+		{
+			continue;
+		}
+
 		Checked.Add(Target);
 		const double Strength = FMath::Lerp(1.0, double(EdgeStrength), Distance / Range);
 		const FVector TravelDirection = bPull ? -Offset.GetSafeNormal2D() : HorizontalDirection;
+		const FVector FlightDirection = bPull ? -Offset.GetSafeNormal() : Direction;
 		const double StepSeconds = Strength * PulseSeconds;
 		const FVector Step = TravelDirection * StepSeconds;
-		if (Rat)
+		if (Bubble)
+		{
+			Bubble->ApplyWind(FlightDirection * (StepSeconds * BubbleFlightAcceleration));
+		}
+		else if (Rat && Rat->IsBubbleWrapped())
+		{
+			Rat->ApplyBubbleWind(FlightDirection * (StepSeconds * RatAcceleration));
+		}
+		else if (Rat)
 		{
 			Rat->ApplyExternalHorizontalVelocityChange(Step * RatAcceleration, MaxRatSpeed, RatRecoveryTime);
 		}

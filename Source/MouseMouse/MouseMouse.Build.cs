@@ -24,7 +24,8 @@ public class MouseMouse : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] {
 			"AssetRegistry",
-			"NavigationSystem"
+			"NavigationSystem",
+			"SlateCore"
 		});
 
 		PublicIncludePaths.AddRange(new string[] {
@@ -36,9 +37,6 @@ public class MouseMouse : ModuleRules
 			"MouseMouse/Variant_Shooter/UI",
 			"MouseMouse/Variant_Shooter/Weapons"
 		});
-
-		// Uncomment if you are using Slate UI
-		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 
 		// Uncomment if you are using online features
 		// PrivateDependencyModuleNames.Add("OnlineSubsystem");

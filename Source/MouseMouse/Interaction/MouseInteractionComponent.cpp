@@ -18,7 +18,7 @@ UMouseInteractionComponent::UMouseInteractionComponent()
 	// ...
 }
 
-AActor* UMouseInteractionComponent::FindInteractable() const
+AActor* UMouseInteractionComponent::FindInteractable(bool bAllowDebugDraw) const
 {
 	UWorld* World = GetWorld();
 
@@ -71,7 +71,7 @@ AActor* UMouseInteractionComponent::FindInteractable() const
 	);
 
 	// 8. 开发阶段绘制 Debug 射线
-	if (bDrawDebugTrace)
+	if (bAllowDebugDraw && bDrawDebugTrace)
 	{
 		const FColor TraceColor = bHit ? FColor::Green : FColor::Red;
 

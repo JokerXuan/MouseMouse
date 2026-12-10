@@ -44,11 +44,15 @@ protected:
 
 	/** Gameplay initialization */
 	virtual void BeginPlay() override;
+	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
 
 	/** Input mapping context setup */
 	virtual void SetupInputComponent() override;
 
 private:
+	void UpdateTargetStatus();
+	FTimerHandle TargetStatusTimer;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Round|UI")
 	TSubclassOf<UMouseRoundHUD> RoundHUDClass;
 

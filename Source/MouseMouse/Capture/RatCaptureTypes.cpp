@@ -5,6 +5,8 @@
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureUnspecified, "Capture.Method.Unspecified");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureCage, "Capture.Method.Cage");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureTrap, "Capture.Method.Trap");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubble, "Capture.Method.Bubble");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubbleImpact, "Capture.Method.BubbleImpact");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitHeavy, "Rat.Trait.Heavy");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitTrapThief, "Rat.Trait.TrapThief");
 
@@ -16,5 +18,25 @@ FRatCaptureContext::FRatCaptureContext()
 bool FRatCaptureContext::IsValid() const
 {
 	return CaptureMethod.IsValid() &&
-		(LifeState == ERatCapturedLifeState::Alive || LifeState == ERatCapturedLifeState::Dead);
+		(LifeState == ERatCapturedLifeState::Alive || LifeState == ERatCapturedLifeState::Dead) &&
+		RewardMultiplier >= 1 && RewardMultiplier <= 10 &&
+		(DefeatMethod == ERatDefeatMethod::None ? RewardMultiplier == 1 :
+			LifeState == ERatCapturedLifeState::Dead && CaptureMethod == TAG_CaptureBubbleImpact);
+}
+
+FRatCaptureContext FRatCaptureContext::BubbleCatch()
+{
+	FRatCaptureContext Context;
+	Context.CaptureMethod = TAG_CaptureBubble;
+	return Context;
+}
+
+FRatCaptureContext FRatCaptureContext::BubbleImpact(ERatDefeatMethod Method, int32 Multiplier)
+{
+	FRatCaptureContext Context;
+	Context.LifeState = ERatCapturedLifeState::Dead;
+	Context.CaptureMethod = TAG_CaptureBubbleImpact;
+	Context.DefeatMethod = Method;
+	Context.RewardMultiplier = FMath::Clamp(Multiplier, 1, 10);
+	return Context;
 }

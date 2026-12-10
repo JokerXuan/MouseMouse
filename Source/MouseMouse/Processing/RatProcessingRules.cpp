@@ -7,5 +7,6 @@ int32 URatProcessingRules::CalculateRatChipYield(const FCapturedRatBodyData& Bod
 		return 0;
 	}
 
-	return FMath::Max(1, FixedChipYield);
+	return static_cast<int32>(FMath::Min<int64>(MAX_int32,
+		static_cast<int64>(FMath::Max(1, FixedChipYield)) * Body.GetRewardMultiplier()));
 }

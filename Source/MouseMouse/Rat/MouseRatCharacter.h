@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "Capture/RatCaptureTypes.h"
 #include "GameFramework/Character.h"
+#include "Interaction/MouseInteractable.h"
+#include "Rat/RatBubbleImpactSettings.h"
 #include "MouseRatCharacter.generated.h"
 
 class USceneComponent;
@@ -16,10 +18,12 @@ class AMouseRatAIController;
 class AMouseDeployableCaptureTool;
 class AMousePickupActor;
 class UStaticMeshComponent;
+class UMouseBubbleVisualComponent;
+class UMouseWorldStatusComponent;
 class URatDefinition;
 
 UCLASS()
-class MOUSEMOUSE_API AMouseRatCharacter : public ACharacter
+class MOUSEMOUSE_API AMouseRatCharacter : public ACharacter, public IMouseInteractable
 {
 	GENERATED_BODY()
 
@@ -125,6 +129,20 @@ public:
 	bool ApplyExternalHorizontalVelocityChange(const FVector& VelocityChange, float MaxSpeed, float RecoverySeconds);
 	bool IsExternalMovementActive() const;
 
+	UFUNCTION(BlueprintPure, Category = "Rat|Health")
+	float GetHealth() const { return Health; }
+
+	UFUNCTION(BlueprintPure, Category = "Rat|Health")
+	float GetMaxHealth() const { return MaxHealth; }
+
+	UFUNCTION(BlueprintPure, Category = "Rat|Bubble")
+	bool IsBubbleWrapped() const { return bBubbleWrapped; }
+
+	bool TryWrapInBubble();
+	bool ApplyBubbleWind(const FVector& VelocityChange);
+	void ShowHealthBar(float Seconds);
+	virtual void Interact_Implementation(AActor* Interactor) override;
+
 	/**
 	 * Converts this rat into a body and a card on the authoritative server.
 	 * This is a server-only, one-way gameplay operation.
@@ -138,6 +156,7 @@ public:
 	) const override;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void PostInitializeComponents() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -175,6 +194,36 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> DismantleIndicator;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UMouseBubbleVisualComponent> BubbleVisual;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UMouseWorldStatusComponent> HealthBar;
+
+	UPROPERTY(EditAnywhere, Replicated, BlueprintReadOnly, Category = "Rat|Health", meta = (ClampMin = "1"))
+	float MaxHealth = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble")
+	bool bCanBeBubbleWrapped = true;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0.25"))
+	float BubbleDuration = 6.5f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0"))
+	float BubbleLiftSpeed = 365.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "1"))
+	float BubbleMaxWindSpeed = 1650.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0.0"))
+	float BubbleWindResponse = 1.15f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0.0"))
+	float BubbleStaggerSeconds = 0.75f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble")
+	FRatBubbleImpactSettings BubbleImpactSettings;
 
 	/** Pickup class spawned at this rat's location after a successful capture. */
 	UPROPERTY(
@@ -270,6 +319,35 @@ protected:
 private:
 	friend class AMouseRatAIController;
 	friend class AMousePickupActor;
+	friend class UMouseRatMovementComponent;
+
+	bool CanBeginBubbleCapture() const;
+	bool CommitCapture(const FRatCaptureContext& Context, int32 LockedImpactRoundId = INDEX_NONE);
+	void ResolveBubbleDefeat();
+	void ExpireBubble();
+	void ClearBubble();
+	void RecordBubbleImpact(const FHitResult& Hit, const FVector& IncomingVelocity, bool bLanding);
+	void TrackBubbleHeight(double LocationZ);
+	void ResetBubbleHeight();
+
+	UFUNCTION()
+	void OnRep_BubbleWrapped();
+
+	UFUNCTION()
+	void OnRep_Health(float PreviousHealth);
+
+	UPROPERTY(ReplicatedUsing = OnRep_Health)
+	float Health = 100.0f;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BubbleWrapped)
+	bool bBubbleWrapped = false;
+
+	ECollisionResponse UnwrappedVisibility = ECR_Ignore;
+	double BubblePeakZ = 0.0;
+	FTimerHandle BubbleExpiryTimer;
+	FTimerHandle BubbleDefeatTimer;
+	TOptional<FRatCaptureContext> PendingBubbleDefeat;
+	int32 PendingBubbleDefeatRoundId = INDEX_NONE;
 
 	bool TryStealTool(AMouseDeployableCaptureTool& Tool, uint32 ExpectedRevision);
 	void DropCarriedTool();

@@ -17,7 +17,7 @@ public:
 	UMouseInteractionComponent();
 
 	//如果找到实现 MouseInteractable 接口的 Actor，则返回该 Actor；
-	AActor* FindInteractable() const;
+	AActor* FindInteractable(bool bAllowDebugDraw = false) const;
 
 	float GetInteractionDistance() const
 	{
@@ -33,5 +33,5 @@ protected:
 
 	/** 开发阶段是否绘制交互检测射线 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction|Debug")
-	bool bDrawDebugTrace = true;
+	bool bDrawDebugTrace = false;
 };

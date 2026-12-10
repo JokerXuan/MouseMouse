@@ -11,6 +11,15 @@ enum class ERatCapturedLifeState : uint8
 	Dead
 };
 
+UENUM(BlueprintType)
+enum class ERatDefeatMethod : uint8
+{
+	None,
+	Fall,
+	WallImpact,
+	HighFall
+};
+
 USTRUCT(BlueprintType)
 struct MOUSEMOUSE_API FRatCaptureContext
 {
@@ -24,5 +33,13 @@ struct MOUSEMOUSE_API FRatCaptureContext
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Capture", meta = (Categories = "Capture.Method"))
 	FGameplayTag CaptureMethod;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Capture")
+	ERatDefeatMethod DefeatMethod = ERatDefeatMethod::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Capture")
+	int32 RewardMultiplier = 1;
+
+	static FRatCaptureContext BubbleCatch();
+	static FRatCaptureContext BubbleImpact(ERatDefeatMethod Method, int32 Multiplier);
 	bool IsValid() const;
 };

@@ -12,6 +12,7 @@
 #include "Items/Food/MouseFoodActor.h"
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
+#include "Items/Tools/MouseBubbleVisualComponent.h"
 #include "MouseMouse.h"
 #include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
@@ -19,6 +20,8 @@
 #include "Rat/MouseRatMovementComponent.h"
 #include "Rat/RatDefinition.h"
 #include "Rat/MouseRatNest.h"
+#include "TimerManager.h"
+#include "UI/MouseWorldStatusComponent.h"
 
 
 namespace
@@ -200,6 +203,12 @@ AMouseRatCharacter::AMouseRatCharacter(const FObjectInitializer& ObjectInitializ
 	DismantleIndicator->SetCastShadow(false);
 	DismantleIndicator->SetHiddenInGame(true);
 
+	BubbleVisual = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Bubble Shell"));
+	BubbleVisual->SetupAttachment(GetRootComponent());
+	BubbleVisual->SetVisibility(false);
+	HealthBar = CreateDefaultSubobject<UMouseWorldStatusComponent>(TEXT("Rat Health"));
+	HealthBar->SetupAttachment(GetRootComponent());
+
 	AIControllerClass =
 		AMouseRatAIController::StaticClass();
 
@@ -233,6 +242,9 @@ void AMouseRatCharacter::GetLifetimeReplicatedProps(
 	);
 	DOREPLIFETIME(AMouseRatCharacter, CarriedTool);
 	DOREPLIFETIME(AMouseRatCharacter, bDismantlingTool);
+	DOREPLIFETIME_CONDITION(AMouseRatCharacter, MaxHealth, COND_InitialOnly);
+	DOREPLIFETIME(AMouseRatCharacter, Health);
+	DOREPLIFETIME(AMouseRatCharacter, bBubbleWrapped);
 }
 
 
@@ -491,6 +503,8 @@ void AMouseRatCharacter::ForgetCarriedPickup(const AMousePickupActor* Pickup)
 
 void AMouseRatCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	GetWorldTimerManager().ClearTimer(BubbleExpiryTimer);
+	GetWorldTimerManager().ClearTimer(BubbleDefeatTimer);
 	if (HasAuthority() && (EndPlayReason == EEndPlayReason::Destroyed || EndPlayReason == EEndPlayReason::RemovedFromWorld))
 	{
 		DropCarriedPickups();
@@ -567,7 +581,7 @@ bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& Ve
 {
 	const FVector HorizontalChange(VelocityChange.X, VelocityChange.Y, 0.0);
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!HasAuthority() || bCaptureInProgress || IsActorBeingDestroyed() || HorizontalChange.ContainsNaN() ||
+	if (!HasAuthority() || bCaptureInProgress || Health <= 0.0f || IsActorBeingDestroyed() || HorizontalChange.ContainsNaN() ||
 		HorizontalChange.IsNearlyZero() || !FMath::IsFinite(MaxSpeed) || MaxSpeed <= 0.0f ||
 		!FMath::IsFinite(RecoverySeconds) || RecoverySeconds <= 0.0f || !Movement->IsActive() ||
 		Movement->MovementMode == MOVE_None)
@@ -594,7 +608,7 @@ bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& Ve
 
 bool AMouseRatCharacter::IsExternalMovementActive() const
 {
-	return GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
+	return bBubbleWrapped || PendingBubbleDefeat.IsSet() || GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
 }
 
 bool AMouseRatCharacter::TryCapture()
@@ -603,6 +617,11 @@ bool AMouseRatCharacter::TryCapture()
 }
 
 bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
+{
+	return Health > 0.0f && !PendingBubbleDefeat.IsSet() && CommitCapture(Context);
+}
+
+bool AMouseRatCharacter::CommitCapture(const FRatCaptureContext& Context, int32 LockedImpactRoundId)
 {
 	if (!HasAuthority() ||
 		bCaptureInProgress ||
@@ -638,8 +657,22 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 	}
 
 	AMouseMouseGameState* MouseGameState = World->GetGameState<AMouseMouseGameState>();
-	if (!IsValid(World->GetAuthGameMode<AMouseMouseGameMode>()) || !IsValid(MouseGameState) ||
-		MouseGameState->GetRoundState().Phase != ERoundPhase::InProgress)
+	const auto CanCommitInRound = [MouseGameState, LockedImpactRoundId]()
+	{
+		if (!IsValid(MouseGameState))
+		{
+			return false;
+		}
+		const FMouseRoundState Round = MouseGameState->GetRoundState();
+		// A lethal contact was accepted before the last card ended the round.
+		if (LockedImpactRoundId != INDEX_NONE)
+		{
+			return Round.RoundId == LockedImpactRoundId &&
+				(Round.Phase == ERoundPhase::InProgress || Round.Phase == ERoundPhase::Succeeded);
+		}
+		return Round.Phase == ERoundPhase::InProgress;
+	};
+	if (!IsValid(World->GetAuthGameMode<AMouseMouseGameMode>()) || !CanCommitInRound())
 	{
 		return false;
 	}
@@ -680,6 +713,8 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 	BodyData.RatId = CardInstance.RatId;
 	BodyData.VariationSeed = CardInstance.VariationSeed;
 	BodyData.CaptureMethod = Context.CaptureMethod;
+	BodyData.DefeatMethod = Context.DefeatMethod;
+	BodyData.RewardMultiplier = Context.RewardMultiplier;
 	BodyData.BodyMassKg = RatDefinition->DefaultBodyMassKg;
 	BodyData.TraitTags = RatDefinition->DefaultBodyTraitTags;
 	if (!Body->InitializeCaptureBody(BodyData, Context.LifeState))
@@ -693,8 +728,7 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 		return Abort();
 	}
 	Body->FinishSpawning(BodyTransform, false, nullptr, Spawn.TransformScaleMethod);
-	if (!IsValid(RatCard) || !IsValid(Body) || !IsValid(MouseGameState) ||
-		MouseGameState->GetRoundState().Phase != ERoundPhase::InProgress ||
+	if (!IsValid(RatCard) || !IsValid(Body) || !CanCommitInRound() ||
 		MouseGameState->GetRoundState().RoundId != CaptureRoundId)
 	{
 		return Abort();
@@ -708,6 +742,11 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 	RatCard->ForceNetUpdate();
 	Body->ForceNetUpdate();
 
+	ClearBubble();
+	if (Context.DefeatMethod != ERatDefeatMethod::None)
+	{
+		Body->ShowBubbleResidue();
+	}
 	DropCarriedPickups();
 
 	if (AAIController* AIController =

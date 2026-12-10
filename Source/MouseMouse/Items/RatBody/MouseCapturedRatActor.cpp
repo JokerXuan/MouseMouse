@@ -1,10 +1,15 @@
 #include "Items/RatBody/MouseCapturedRatActor.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Items/Tools/MouseBubbleVisualComponent.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "Processing/MouseRatPressActor.h"
+#include "TimerManager.h"
+#include "UI/MouseWorldStatusComponent.h"
 #include "UObject/ConstructorHelpers.h"
+
+#define LOCTEXT_NAMESPACE "MouseCapturedRatActor"
 
 AMouseCapturedRatActor::AMouseCapturedRatActor()
 {
@@ -13,6 +18,12 @@ AMouseCapturedRatActor::AMouseCapturedRatActor()
 	Mesh->SetRelativeScale3D(FVector(0.63, 0.37, 0.32));
 	Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
 	Mesh->SetGenerateOverlapEvents(true);
+
+	BubbleResidue = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Bubble Residue"));
+	BubbleResidue->SetupAttachment(Mesh);
+	BubbleResidue->SetVisibility(false);
+	DefeatStatus = CreateDefaultSubobject<UMouseWorldStatusComponent>(TEXT("Defeat Status"));
+	DefeatStatus->SetupAttachment(Mesh);
 }
 
 void AMouseCapturedRatActor::BeginPlay()
@@ -20,6 +31,7 @@ void AMouseCapturedRatActor::BeginPlay()
 	Super::BeginPlay();
 	ApplyHolderState();
 	OnRep_LifeState();
+	OnRep_BubbleResidue();
 }
 
 void AMouseCapturedRatActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -28,6 +40,64 @@ void AMouseCapturedRatActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME_CONDITION(AMouseCapturedRatActor, BodyData, COND_InitialOnly);
 	DOREPLIFETIME(AMouseCapturedRatActor, LifeState);
 	DOREPLIFETIME(AMouseCapturedRatActor, ProcessingState);
+	DOREPLIFETIME(AMouseCapturedRatActor, bBubbleResidue);
+}
+
+FText AMouseCapturedRatActor::GetDefeatLabel() const
+{
+	FText Method;
+	switch (BodyData.DefeatMethod)
+	{
+	case ERatDefeatMethod::Fall:
+		Method = LOCTEXT("Fall", "Landing impact");
+		break;
+	case ERatDefeatMethod::WallImpact:
+		Method = LOCTEXT("Wall", "Wall impact");
+		break;
+	case ERatDefeatMethod::HighFall:
+		Method = LOCTEXT("HighFall", "High fall");
+		break;
+	default:
+		return FText::GetEmpty();
+	}
+	return FText::Format(LOCTEXT("DefeatReward", "{0}  ×{1}"), Method, FText::AsNumber(BodyData.GetRewardMultiplier()));
+}
+
+void AMouseCapturedRatActor::ShowDefeatStatus(float Seconds)
+{
+	if (CanBePickedUp() && BodyData.DefeatMethod != ERatDefeatMethod::None)
+	{
+		DefeatStatus->SetWorldLocation(Mesh->Bounds.Origin + FVector(0.0, 0.0, 48.0));
+		DefeatStatus->ShowStatus(GetDefeatLabel(), -1.0f, Seconds);
+	}
+}
+
+void AMouseCapturedRatActor::ShowBubbleResidue()
+{
+	if (HasAuthority() && CanBePickedUp())
+	{
+		bBubbleResidue = true;
+		OnRep_BubbleResidue();
+		GetWorldTimerManager().SetTimer(BubbleResidueTimer, this, &ThisClass::ClearBubbleResidue, 1.6f);
+		ForceNetUpdate();
+	}
+}
+
+void AMouseCapturedRatActor::ClearBubbleResidue()
+{
+	if (bBubbleResidue)
+	{
+		GetWorldTimerManager().ClearTimer(BubbleResidueTimer);
+		bBubbleResidue = false;
+		OnRep_BubbleResidue();
+		ForceNetUpdate();
+	}
+}
+
+void AMouseCapturedRatActor::OnRep_BubbleResidue()
+{
+	BubbleResidue->Resize(FMath::Max(22.0, Mesh->Bounds.SphereRadius));
+	BubbleResidue->SetVisibility(bBubbleResidue);
 }
 
 bool AMouseCapturedRatActor::InitializeCaptureBody(const FCapturedRatBodyData& Data, ERatCapturedLifeState InLifeState)
@@ -82,6 +152,7 @@ bool AMouseCapturedRatActor::TryBeginProcessing(AMouseRatPressActor& Press)
 
 	ProcessingPress = &Press;
 	ProcessingState = ERatBodyProcessingState::Processing;
+	ClearBubbleResidue();
 	ApplyHolderState();
 	ForceNetUpdate();
 	return true;
@@ -119,3 +190,5 @@ void AMouseCapturedRatActor::OnRep_LifeState()
 {
 	BP_OnLifeStateChanged(LifeState);
 }
+
+#undef LOCTEXT_NAMESPACE

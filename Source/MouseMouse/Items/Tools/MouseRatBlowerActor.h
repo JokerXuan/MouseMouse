@@ -104,6 +104,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Wind", meta = (ClampMin = "1.0"))
 	float MaxRatSpeed = 700.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Wind", meta = (ClampMin = "0"))
+	float BubbleFlightAcceleration = 2600.0f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Players", meta = (ClampMin = "0.0"))
 	float PlayerAcceleration = 1750.0f;
 

@@ -7,6 +7,8 @@
 
 class AMouseMouseGameState;
 class AMouseRatPressActor;
+class UMouseBubbleVisualComponent;
+class UMouseWorldStatusComponent;
 
 UENUM(BlueprintType)
 enum class ERatBodyProcessingState : uint8
@@ -37,6 +39,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rat Body")
 	ERatBodyProcessingState GetProcessingState() const { return ProcessingState; }
 
+	UFUNCTION(BlueprintPure, Category = "Rat Body")
+	FText GetDefeatLabel() const;
+
+	void ShowDefeatStatus(float Seconds);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -55,6 +62,11 @@ private:
 	bool TryBeginProcessing(AMouseRatPressActor& Press);
 	void CancelProcessing(const AMouseRatPressActor& Press);
 	bool MarkConsumed(const AMouseRatPressActor& Press);
+	void ShowBubbleResidue();
+	void ClearBubbleResidue();
+
+	UFUNCTION()
+	void OnRep_BubbleResidue();
 
 	UFUNCTION(Server, Reliable)
 	void ServerThrow();
@@ -74,5 +86,15 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_BodyState)
 	ERatBodyProcessingState ProcessingState = ERatBodyProcessingState::Available;
 
+	UPROPERTY(VisibleAnywhere, Category = "Rat Body")
+	TObjectPtr<UMouseBubbleVisualComponent> BubbleResidue;
+
+	UPROPERTY(VisibleAnywhere, Category = "Rat Body")
+	TObjectPtr<UMouseWorldStatusComponent> DefeatStatus;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BubbleResidue)
+	bool bBubbleResidue = false;
+
+	FTimerHandle BubbleResidueTimer;
 	TWeakObjectPtr<AMouseRatPressActor> ProcessingPress;
 };
