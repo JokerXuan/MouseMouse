@@ -2,7 +2,11 @@
 
 #include "MouseMouseGameMode.h"
 #include "Algo/AnyOf.h"
+#include "Core/MouseBlowerUpgradeStation.h"
 #include "Core/MouseMouseGameState.h"
+#include "Core/MouseRoundExit.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
@@ -10,7 +14,9 @@
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "MouseMouseCharacter.h"
 #include "Persistence/MouseTeamSaveGame.h"
+#include "Processing/MouseRatPressActor.h"
 #include "Rat/RatDefinition.h"
+#include "TimerManager.h"
 
 namespace
 {
@@ -31,8 +37,8 @@ FAutoConsoleCommandWithWorld DumpTeamSaveCommand(
 
 void LogTeamSnapshot(const TCHAR* Label, const UMouseTeamSaveGame& Save)
 {
-	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s version=%d cards=%d chips=%d"),
-		Label, Save.SaveVersion, Save.RatCards.Num(), Save.TeamRatChips);
+	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s version=%d cards=%d chips=%d belchUnlocked=%d"),
+		Label, Save.SaveVersion, Save.RatCards.Num(), Save.TeamRatChips, Save.bBelchBlowerUnlocked);
 	for (const FRatCardInstance& Card : Save.RatCards)
 	{
 		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s card guid=%s rat=%s seed=%d"),
@@ -118,34 +124,139 @@ void AMouseMouseGameMode::InitGameState()
 	}
 
 	bTeamSaveWritable = true;
-	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' restored: cards=%d codex=%d chips=%d"),
-		*TeamSaveSlot, Save->RatCards.Num(), Save->FormalCodexCounts.Num(), Save->TeamRatChips);
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' restored: cards=%d codex=%d chips=%d belchUnlocked=%d"),
+		*TeamSaveSlot, Save->RatCards.Num(), Save->FormalCodexCounts.Num(), Save->TeamRatChips, Save->bBelchBlowerUnlocked);
 }
 
-void AMouseMouseGameMode::SaveTeamAssets()
+bool AMouseMouseGameMode::SaveTeamAssets()
 {
 	const AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
-	if (!HasAuthority() || !bTeamSaveWritable || !IsValid(State) || LoadedTeamSaveState.Get() != State)
+	if (!HasAuthority() || !bTeamSaveWritable || !IsValid(State))
 	{
-		return;
+		return false;
 	}
 
 	UMouseTeamSaveGame* Snapshot = NewObject<UMouseTeamSaveGame>();
 	State->ExportTeamAssets(*Snapshot);
-	FString Error;
-	if (!Snapshot->Validate(Error))
+	return WriteTeamAssets(*Snapshot);
+}
+
+bool AMouseMouseGameMode::WriteTeamAssets(UMouseTeamSaveGame& Snapshot)
+{
+	if (!HasAuthority() || !bTeamSaveWritable || !LoadedTeamSaveState.IsValid() || LoadedTeamSaveState.Get() != GetGameState<AMouseMouseGameState>())
 	{
-		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' skipped: %s"), *TeamSaveSlot, *Error);
-		return;
-	}
-	if (!Snapshot->WriteToSlot(TeamSaveSlot))
-	{
-		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' could not be written."), *TeamSaveSlot);
-		return;
+		return false;
 	}
 
-	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' written: cards=%d codex=%d chips=%d"),
-		*TeamSaveSlot, Snapshot->RatCards.Num(), Snapshot->FormalCodexCounts.Num(), Snapshot->TeamRatChips);
+	FString Error;
+	if (!Snapshot.Validate(Error))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' skipped: %s"), *TeamSaveSlot, *Error);
+		return false;
+	}
+	if (!Snapshot.WriteToSlot(TeamSaveSlot))
+	{
+		UE_LOG(LogMouseMouse, Warning, TEXT("Team save '%s' could not be written."), *TeamSaveSlot);
+		return false;
+	}
+
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' written: cards=%d codex=%d chips=%d belchUnlocked=%d"),
+		*TeamSaveSlot, Snapshot.RatCards.Num(), Snapshot.FormalCodexCounts.Num(), Snapshot.TeamRatChips, Snapshot.bBelchBlowerUnlocked);
+	return true;
+}
+
+EMouseBlowerPurchaseResult AMouseMouseGameMode::TryBuyBlowerUpgrade(const AMouseBlowerUpgradeStation& Station,
+	const AMouseMouseCharacter& Buyer)
+{
+	AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
+	const APlayerController* Controller = Cast<APlayerController>(Buyer.GetController());
+	if (!HasAuthority() || !IsValid(State) || !Controller || Controller->GetPawn() != &Buyer ||
+		Buyer.GetWorld() != GetWorld() || Station.GetWorld() != GetWorld() ||
+		!State->IsRoundSucceeded() || bNextRoundRequested || !GetWorld()->NextURL.IsEmpty() || GetWorld()->IsInSeamlessTravel())
+	{
+		return EMouseBlowerPurchaseResult::Unavailable;
+	}
+	if (State->HasBelchBlowerUnlock())
+	{
+		return EMouseBlowerPurchaseResult::Purchased;
+	}
+
+	const int32 Price = Station.GetUpgradePrice();
+	if (State->GetTeamRatChips() < Price)
+	{
+		return EMouseBlowerPurchaseResult::InsufficientChips;
+	}
+
+	UMouseTeamSaveGame* Snapshot = NewObject<UMouseTeamSaveGame>();
+	State->ExportTeamAssets(*Snapshot);
+	Snapshot->TeamRatChips -= Price;
+	Snapshot->bBelchBlowerUnlocked = true;
+	// Complete the synchronous save before publishing either half of the purchase.
+	if (!WriteTeamAssets(*Snapshot))
+	{
+		return EMouseBlowerPurchaseResult::SaveFailed;
+	}
+
+	State->ApplySavedBlowerPurchase(Snapshot->TeamRatChips);
+	UE_LOG(LogMouseMouse, Display, TEXT("Team purchased belch blower for %d chips (balance %d)"),
+		Price, Snapshot->TeamRatChips);
+	return EMouseBlowerPurchaseResult::Purchased;
+}
+
+bool AMouseMouseGameMode::RequestNextRound(APlayerController& Requester, AMouseRoundExit& Exit)
+{
+	const AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
+	if (!HasAuthority() || !Requester.IsLocalController() || Requester.GetWorld() != GetWorld() ||
+		Exit.GetWorld() != GetWorld() || !IsValid(State) || !State->IsRoundSucceeded() || bNextRoundRequested ||
+		!GetWorld()->NextURL.IsEmpty() || GetWorld()->IsInSeamlessTravel())
+	{
+		return false;
+	}
+
+	bNextRoundRequested = true;
+	PendingRoundExit = &Exit;
+	Exit.SetStatus(EMouseRoundExitStatus::WaitingForPress);
+	// Let this frame's accepted interactions finish before taking the snapshot.
+	NextRoundTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::ContinueNextRound);
+	return true;
+}
+
+void AMouseMouseGameMode::ContinueNextRound()
+{
+	for (TActorIterator<AMouseRatPressActor> It(GetWorld()); It; ++It)
+	{
+		if (It->GetPressState().bProcessing)
+		{
+			GetWorldTimerManager().SetTimer(NextRoundTimer, this, &ThisClass::ContinueNextRound, 0.1f);
+			return;
+		}
+	}
+
+	AMouseRoundExit* Exit = PendingRoundExit.Get();
+	const FString Map = UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName());
+	if (SaveTeamAssets())
+	{
+		if (Exit)
+		{
+			Exit->SetStatus(EMouseRoundExitStatus::Travelling);
+		}
+		if (GetWorld()->ServerTravel(Map + TEXT("?NoSeamlessTravel")))
+		{
+			UE_LOG(LogMouseMouse, Display, TEXT("Next round requested after press settlement: %s"), *Map);
+			return;
+		}
+	}
+
+	bNextRoundRequested = false;
+	PendingRoundExit.Reset();
+	for (TActorIterator<AMouseRatPressActor> It(GetWorld()); It; ++It)
+	{
+		It->QueueIntakeScan();
+	}
+	if (Exit)
+	{
+		Exit->SetStatus(EMouseRoundExitStatus::Failed);
+	}
 }
 
 #if !UE_BUILD_SHIPPING

@@ -48,6 +48,8 @@ public:
 	}
 
 	bool IsStealableByRat() const;
+	bool CanSlideFromWind() const;
+	void ApplyWindSlide(const FVector& VelocityChange, float MaxSpeed);
 	uint32 GetStateRevision() const { return StateRevision; }
 	const URatCaptureAreaComponent* GetCaptureArea() const { return CaptureArea; }
 	bool CanRatOperateAt(const AMouseRatCharacter& Rat, const FVector& CapsuleCenter) const;
@@ -62,6 +64,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	virtual void EndPlay(
 		const EEndPlayReason::Type EndPlayReason
@@ -116,6 +119,15 @@ protected:
 		meta = (ClampMin = "0.0", ClampMax = "89.0", UIMin = "0.0", UIMax = "89.0")
 	)
 	float MaxGroundSlopeAngle = 45.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Capture|Wind")
+	bool bAllowWindSlide = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Capture|Wind", meta = (ClampMin = "0.0"))
+	float WindSlideResponse = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Capture|Wind", meta = (ClampMin = "1.0"))
+	float WindSlideBraking = 525.0f;
 
 	/** Optional material for a locally valid placement preview. */
 	UPROPERTY(
@@ -220,8 +232,10 @@ private:
 	);
 
 	void ClearArmingTimer();
+	void StopWindSlide();
 
 	FTimerHandle ArmingTimerHandle;
+	FVector WindSlideVelocity = FVector::ZeroVector;
 	uint32 StateRevision = 0;
 
 	/** Runtime-only component created exclusively by the locally owning player. */

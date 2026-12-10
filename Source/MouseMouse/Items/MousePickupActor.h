@@ -39,6 +39,8 @@ public:
 	virtual void PrimaryUseStarted();
 	virtual void PrimaryUseTriggered();
 	virtual void PrimaryUseCompleted();
+	virtual void SecondaryUseStarted();
+	virtual void SecondaryUseCompleted();
 
 	virtual void GetLifetimeReplicatedProps(
 		TArray<FLifetimeProperty>& OutLifetimeProps

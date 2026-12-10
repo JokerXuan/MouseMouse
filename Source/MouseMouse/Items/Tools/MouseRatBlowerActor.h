@@ -11,6 +11,16 @@ class UMaterialInterface;
 class USoundBase;
 class UStaticMeshComponent;
 
+UENUM(BlueprintType)
+enum class ERatBlowerMode : uint8
+{
+	Idle,
+	Blowing,
+	Suction,
+	OverloadWarning,
+	Cooldown
+};
+
 UCLASS()
 class MOUSEMOUSE_API AMouseRatBlowerActor : public AMousePickupActor
 {
@@ -21,10 +31,18 @@ public:
 
 	virtual void PrimaryUseStarted() override;
 	virtual void PrimaryUseCompleted() override;
+	virtual void SecondaryUseStarted() override;
+	virtual void SecondaryUseCompleted() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintPure, Category = "Blower")
-	bool IsBlowing() const { return bBlowing; }
+	bool IsBlowing() const { return WindMode == ERatBlowerMode::Blowing; }
+
+	UFUNCTION(BlueprintPure, Category = "Blower")
+	ERatBlowerMode GetWindMode() const { return WindMode; }
+
+	UFUNCTION(BlueprintPure, Category = "Blower|Upgrade")
+	bool IsSuctionUnlocked() const;
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -49,6 +67,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UAudioComponent> WindAudio;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UAudioComponent> WarningAudio;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Blower|Presentation")
 	TObjectPtr<UMaterialInterface> BodyMaterial;
 
@@ -60,6 +81,12 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Blower|Presentation")
 	TObjectPtr<USoundBase> WindLoopSound;
+
+	UPROPERTY(EditAnywhere, Category = "Blower|Presentation")
+	TObjectPtr<USoundBase> GurgleSound;
+
+	UPROPERTY(EditAnywhere, Category = "Blower|Presentation")
+	TObjectPtr<USoundBase> BackfireSound;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Wind", meta = (ClampMin = "1.0", Units = "cm"))
 	float WindRange = 1000.0f;
@@ -77,6 +104,12 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Wind", meta = (ClampMin = "1.0"))
 	float MaxRatSpeed = 700.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Players", meta = (ClampMin = "0.0"))
+	float PlayerAcceleration = 1750.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Players", meta = (ClampMin = "0.0"))
+	float MaxPlayerWindSpeed = 250.0f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Wind", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float EdgeStrength = 0.35f;
 
@@ -89,29 +122,94 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Props", meta = (ClampMin = "1.0"))
 	float MaxPropSpeed = 510.0f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Capture Tools", meta = (ClampMin = "0.0"))
+	float ToolSlideAcceleration = 2600.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Capture Tools", meta = (ClampMin = "0.0"))
+	float MaxToolSlideSpeed = 380.0f;
+
+	/** Enables the team upgrade for this tool placement. The team still needs a saved unlock. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade")
+	bool bAllowSuctionUpgrade = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "1.0", Units = "cm"))
+	float SuctionRange = 750.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "1.0", ClampMax = "80.0", Units = "deg"))
+	float SuctionHalfAngle = 32.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "0.1"))
+	float SuctionStrength = 0.72f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "0.2", Units = "s"))
+	float OverloadTime = 2.1f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "0.05", Units = "s"))
+	float OverloadWarningTime = 1.45f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "0.05", Units = "s"))
+	float BackfireCooldown = 1.15f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "1.0", Units = "cm"))
+	float BackfireRange = 1050.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "1.0", ClampMax = "80.0", Units = "deg"))
+	float BackfireHalfAngle = 30.0f;
+
+	/** Strength of the single backfire in seconds of full-strength wind. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Blower|Upgrade", meta = (ClampMin = "0.01", Units = "s"))
+	float BackfireStrength = 0.30f;
+
 	UFUNCTION(BlueprintImplementableEvent, Category = "Blower")
 	void BP_OnBlowingChanged(bool bIsBlowing);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Blower")
+	void BP_OnWindModeChanged(ERatBlowerMode Mode);
 
 private:
 	UFUNCTION(Server, Reliable)
 	void ServerSetBlowing(bool bWantsWind);
 
+	UFUNCTION(Server, Reliable)
+	void ServerSetSuction(bool bPressed);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastBackfire(FVector_NetQuantize Location, FVector_NetQuantizeNormal Direction);
+
 	UFUNCTION()
-	void OnRep_Blowing();
+	void OnRep_WindMode(ERatBlowerMode Previous);
 
 	const AMouseMouseCharacter* GetValidHolder() const;
+	FVector GetSuctionOrigin(const AMouseMouseCharacter& Holder) const;
+	bool IsSuctionActive() const;
 	void ApplyPresentationAssets();
-	void StopBlowing();
+	void SetWindMode(ERatBlowerMode NewMode);
+	void StartWindTimer();
+	void ClearAirflowTimers();
+	void StopWind();
+	void BeginOverloadWarning();
+	void TriggerBackfire();
+	void FinishCooldown();
 	void ApplyWind();
-	void UpdateAirflow(const AMouseMouseCharacter* Holder) const;
+	void ApplyWindPulse(const AMouseMouseCharacter& Holder, const FVector& Origin, const FVector& Direction,
+		float Range, float HalfAngle, float PulseSeconds, bool bPull);
+	void UpdateAirflow(const AMouseMouseCharacter& Holder, bool bBurst);
 
-	UPROPERTY(ReplicatedUsing = OnRep_Blowing)
-	bool bBlowing = false;
+	UPROPERTY(ReplicatedUsing = OnRep_WindMode)
+	ERatBlowerMode WindMode = ERatBlowerMode::Idle;
 
 	UPROPERTY(Replicated)
 	FVector_NetQuantizeNormal WindDirection = FVector::ForwardVector;
 
 	FTimerHandle WindTimer;
+	FTimerHandle WarningTimer;
+	FTimerHandle OverloadTimer;
+	FTimerHandle CooldownTimer;
+	FRotator NozzleRestRotation = FRotator(90, 0, 0);
+	FVector BackfireVisualOrigin = FVector::ZeroVector;
+	FVector BackfireVisualDirection = FVector::ForwardVector;
+	double BackfireVisualEnd = 0.0;
+	bool bSuctionInputDown = false;
 	float ActiveWindInterval = 0.10f;
 	static constexpr int32 AirflowStreakCount = 16;
 };

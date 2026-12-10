@@ -34,7 +34,8 @@ FVector GetAbsoluteScale(const FVector& Scale)
 
 AMouseDeployableCaptureTool::AMouseDeployableCaptureTool()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	CaptureArea = CreateDefaultSubobject<URatCaptureAreaComponent>(
 		TEXT("Capture Area")
@@ -51,6 +52,69 @@ AMouseDeployableCaptureTool::AMouseDeployableCaptureTool()
 		this,
 		&AMouseDeployableCaptureTool::HandleRatCaptured
 	);
+}
+
+bool AMouseDeployableCaptureTool::CanSlideFromWind() const
+{
+	return HasAuthority() && bAllowWindSlide && WindSlideResponse > 0.0f && !GetHolder() &&
+		CanBePickedUp() && Mesh && Mesh->GetMobility() == EComponentMobility::Movable &&
+		(ToolState == ECaptureToolState::Arming || ToolState == ECaptureToolState::Armed ||
+		 ToolState == ECaptureToolState::Triggered);
+}
+
+void AMouseDeployableCaptureTool::ApplyWindSlide(const FVector& VelocityChange, float MaxSpeed)
+{
+	if (!CanSlideFromWind() || MaxSpeed <= 0.0f || VelocityChange.IsNearlyZero())
+	{
+		return;
+	}
+	const FVector HorizontalChange(VelocityChange.X, VelocityChange.Y, 0.0f);
+	WindSlideVelocity = (WindSlideVelocity + HorizontalChange * WindSlideResponse).GetClampedToMaxSize(MaxSpeed);
+	SetActorTickEnabled(true);
+}
+
+void AMouseDeployableCaptureTool::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!CanSlideFromWind() || WindSlideVelocity.IsNearlyZero())
+	{
+		StopWindSlide();
+		return;
+	}
+
+	const FVector Start = GetActorLocation();
+	const FVector Destination = Start + WindSlideVelocity * FMath::Min(DeltaSeconds, 0.05f);
+	const float GroundOffset = GetPlacementGroundOffset();
+	FCollisionObjectQueryParams GroundTypes;
+	GroundTypes.AddObjectTypesToQuery(ECC_WorldStatic);
+	GroundTypes.AddObjectTypesToQuery(ECC_WorldDynamic);
+	const FCollisionQueryParams FloorQuery(SCENE_QUERY_STAT(WindToolFloor), false, this);
+	FHitResult Floor;
+	const FVector ExpectedFloor = Destination - FVector::UpVector * GroundOffset;
+	if (!GetWorld()->LineTraceSingleByObjectType(Floor, ExpectedFloor + FVector(0, 0, 18),
+		ExpectedFloor - FVector(0, 0, 28), GroundTypes, FloorQuery) ||
+		Floor.ImpactNormal.Z < FMath::Cos(FMath::DegreesToRadians(MaxGroundSlopeAngle)))
+	{
+		StopWindSlide();
+		return;
+	}
+
+	FHitResult Hit;
+	SetActorLocation(FVector(Destination.X, Destination.Y, Floor.ImpactPoint.Z + GroundOffset), true, &Hit);
+	if (Hit.IsValidBlockingHit() || !CanSlideFromWind())
+	{
+		StopWindSlide();
+		return;
+	}
+
+	WindSlideVelocity = WindSlideVelocity.GetSafeNormal() *
+		FMath::Max(0.0, WindSlideVelocity.Size() - FMath::Max(1.0f, WindSlideBraking) * DeltaSeconds);
+}
+
+void AMouseDeployableCaptureTool::StopWindSlide()
+{
+	WindSlideVelocity = FVector::ZeroVector;
+	SetActorTickEnabled(false);
 }
 
 void AMouseDeployableCaptureTool::BeginPlay()
@@ -261,6 +325,10 @@ void AMouseDeployableCaptureTool::SetToolState(
 	{
 		++StateRevision;
 		ToolState = NewState;
+		if (!CanSlideFromWind())
+		{
+			StopWindSlide();
+		}
 	}
 
 	// OnRep normally runs on clients, so the server applies it manually.

@@ -18,6 +18,7 @@
 - **P3-A2 偷夹鼠鼠**已接入。 `DA_Rat_Thief` 的种类键为 `Rat.Thief`， `BP_Rat_Thief` 共用现有角色和 AI。服务器检查捕获盒外的侧向或后向路径，确认拆除后关闭致死夹并附着，受风或到安全位置时释放为 Inactive。通用拾取接口同步清理 Holder、Owner、附着和角色持有引用。 `Lvl_FirstPerson` 的 `P3A2_Graybox` 提供鼠鼠、夹、笼、鼓风机、鼠窝、压片机和部署标记。2026-12-04 UE5.6.1 编译通过，29 项自动化全通过。有渲染双人 Listen Server PIE 跑通实际布置、AI 偷夹、风力追回、入笼、拾卡和压片，并复测鼓风机和致死夹断线交接。独立新进程恢复了 `Rat.Thief` 的同 GUID 卡片、图鉴和鼠片。见 [P3-A2 实施报告](P3A2_ThiefRat_ImplementationReport.md)。
 
 - **P3-A3 偷夹鼠围捕**保存为独立关卡 `/Game/MouseGame/Maps/Lvl_P3A3_ThiefRat`。绿色前区教学，橙色主路试夹追鼠，蓝色侧路绕行布笼。两只普通鼠与一只偷夹鼠提供 3 张本局目标卡。2026-12-08 验证单人误布回收通关、双人侧路与主路分工、Client 吹落及重布并拾第 3 张卡、晚加入、断线后接手及跨进程恢复。本局重开为 0/3，长期库存、图鉴和鼠片从隔离槽恢复。29 项自动化通过。见 [P3-A3 实施报告](P3A3_ThiefRat_PlaytestReport.md)。
+- **P3-A4 两局连玩与鼓风机物理互动**使用独立入口 `/Game/MouseGame/Maps/Lvl_P3A4_TwoRoundPlaytest`。胜利后仍能压片，Host 用 E 确认下一局，服务器等待已受理批次并保存团队资产，Client 自动随行。普通风能推动角色、可移动物品和部署夹笼。局末蓝台默认 2 鼠片解锁打嗝吸鼠器，团队从下局起可右键吸风，持续按住则预警并反喷一次。2026-12-10 单人及双人 Listen Server PIE 通过。覆盖同帧购买只扣一次、普通风吹偏后重试、提前松开吸风、偏喷、调整后反喷入笼和晚加入。真实 P3-A3 旧存档恢复及原关偷夹链通过。UE 5.6.1 Win64 Editor 编译成功，最终关卡检查 0 错误、0 警告，32 项自动化通过。见 [P3-A4 实施报告](P3A4_TwoRoundPlaytest_ImplementationReport.md)。
 
 ## 团队共享决定
 

@@ -67,6 +67,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* PrimaryUseAction;
 
+	/** Secondary-use Input Action for the currently held pickup. */
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* SecondaryUseAction;
+
 	/** Move Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	UInputAction* MoveAction;
@@ -103,6 +107,8 @@ protected:
 	void PrimaryUseStartedInput();
 	void PrimaryUseTriggeredInput();
 	void PrimaryUseCompletedInput();
+	void SecondaryUseStartedInput();
+	void SecondaryUseCompletedInput();
 
 	/** Sends an interaction request to the server */
 	UFUNCTION(Server, Reliable)

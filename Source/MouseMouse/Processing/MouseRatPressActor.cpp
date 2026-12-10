@@ -107,7 +107,8 @@ void AMouseRatPressActor::ScanIntake()
 {
 	ScanTimer.Invalidate();
 	AMouseMouseGameState* State = GetWorld()->GetGameState<AMouseMouseGameState>();
-	if (bEndingPlay || PressState.bProcessing || !IsValid(State))
+	const AMouseMouseGameMode* Mode = GetWorld()->GetAuthGameMode<AMouseMouseGameMode>();
+	if (bEndingPlay || PressState.bProcessing || !IsValid(State) || (Mode && Mode->bNextRoundRequested))
 	{
 		return;
 	}
@@ -178,7 +179,7 @@ void AMouseRatPressActor::FinishProcessing()
 		Mode->SaveTeamAssets();
 	}
 	Body->Destroy();
-	State->OnRep_TeamRatChips();
+	State->NotifyTeamRatChips();
 	PublishPressState();
 	QueueIntakeScan();
 }

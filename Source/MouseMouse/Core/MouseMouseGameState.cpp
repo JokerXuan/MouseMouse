@@ -33,13 +33,13 @@ void AMouseMouseGameState::GetLifetimeReplicatedProps(
 	DOREPLIFETIME(AMouseMouseGameState, RoundState);
 	DOREPLIFETIME(AMouseMouseGameState, CollectionProgress);
 	DOREPLIFETIME(AMouseMouseGameState, TeamRatCardInventory);
-	DOREPLIFETIME(AMouseMouseGameState, TeamRatChips);
+	DOREPLIFETIME(AMouseMouseGameState, TeamEconomy);
 }
 
 bool AMouseMouseGameState::CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const
 {
 	return HasAuthority() && SourceCardId.IsValid() && Yield > 0 &&
-		Yield <= MAX_int32 - TeamRatChips && !ProcessedRatBodyIds.Contains(SourceCardId);
+		Yield <= MAX_int32 - TeamEconomy.RatChips && !ProcessedRatBodyIds.Contains(SourceCardId);
 }
 
 bool AMouseMouseGameState::TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body,
@@ -52,21 +52,44 @@ bool AMouseMouseGameState::TryCommitRatChips(const AMouseRatPressActor& Press, A
 	}
 
 	ProcessedRatBodyIds.Add(SourceCardId);
-	TeamRatChips += Yield;
+	TeamEconomy.RatChips += Yield;
 	ForceNetUpdate();
 	return true;
 }
 
-void AMouseMouseGameState::OnRep_TeamRatChips()
+void AMouseMouseGameState::NotifyTeamRatChips()
 {
-	OnTeamRatChipsChanged.Broadcast(TeamRatChips);
+	OnTeamRatChipsChanged.Broadcast(TeamEconomy.RatChips);
+}
+
+void AMouseMouseGameState::OnRep_TeamEconomy(const FMouseTeamEconomy& Previous)
+{
+	if (Previous.RatChips != TeamEconomy.RatChips)
+	{
+		NotifyTeamRatChips();
+	}
+	if (Previous.bBelchBlowerUnlocked != TeamEconomy.bBelchBlowerUnlocked ||
+		Previous.bBelchBlowerAvailable != TeamEconomy.bBelchBlowerAvailable)
+	{
+		OnTeamBlowerUpgradeChanged.Broadcast();
+	}
+}
+
+void AMouseMouseGameState::ApplySavedBlowerPurchase(int32 NewBalance)
+{
+	const FMouseTeamEconomy Previous = TeamEconomy;
+	TeamEconomy.RatChips = NewBalance;
+	TeamEconomy.bBelchBlowerUnlocked = true;
+	ForceNetUpdate();
+	OnRep_TeamEconomy(Previous);
 }
 
 void AMouseMouseGameState::ExportTeamAssets(UMouseTeamSaveGame& Save) const
 {
 	Save.SaveVersion = UMouseTeamSaveGame::CurrentVersion;
 	Save.RatCards = TeamRatCardInventory;
-	Save.TeamRatChips = TeamRatChips;
+	Save.TeamRatChips = TeamEconomy.RatChips;
+	Save.bBelchBlowerUnlocked = TeamEconomy.bBelchBlowerUnlocked;
 	Save.FormalCodexCounts.Reset();
 	for (const FRatCodexEntry& Entry : TeamRatCodex)
 	{
@@ -143,10 +166,13 @@ bool AMouseMouseGameState::RestoreTeamAssets(const UMouseTeamSaveGame& Save, FSt
 
 	TeamRatCardInventory = Save.RatCards;
 	TeamRatCodex = MoveTemp(RestoredCodex);
-	TeamRatChips = Save.TeamRatChips;
+	const FMouseTeamEconomy Previous = TeamEconomy;
+	TeamEconomy.RatChips = Save.TeamRatChips;
+	TeamEconomy.bBelchBlowerUnlocked = Save.bBelchBlowerUnlocked;
+	TeamEconomy.bBelchBlowerAvailable = Save.bBelchBlowerUnlocked;
 	ForceNetUpdate();
 	OnRep_TeamRatCardInventory();
-	OnRep_TeamRatChips();
+	OnRep_TeamEconomy(Previous);
 	return true;
 }
 

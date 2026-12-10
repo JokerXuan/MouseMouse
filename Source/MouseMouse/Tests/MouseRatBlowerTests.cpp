@@ -1,8 +1,11 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Camera/CameraComponent.h"
+#include "Capture/MouseDeployableCaptureTool.h"
 #include "Capture/RatCaptureAreaComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -11,16 +14,31 @@
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
 #include "Items/Tools/MouseRatBlowerActor.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
 #include "MouseMouseCharacter.h"
+#include "MouseMouseGameMode.h"
 #include "NavigationData.h"
 #include "Navigation/PathFollowingComponent.h"
+#include "Persistence/MouseTeamSaveGame.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Tests/AutomationCommon.h"
+#include "UObject/UnrealType.h"
 
 namespace MouseRatBlowerTests
 {
+struct FScopedUnlockedBlowerSlot
+{
+	const FString Name = TEXT("P3A4_Wind_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	TGuardValue<FString> Override{AMouseMouseGameMode::AutomationTeamSaveSlot, Name};
+
+	~FScopedUnlockedBlowerSlot()
+	{
+		UGameplayStatics::DeleteGameInSlot(Name, 0);
+	}
+};
+
 struct FFixture
 {
 	FTestWorldWrapper TestWorld;
@@ -99,7 +117,193 @@ struct FFixture
 		}
 	}
 	void Tick(float Seconds) { Tick(Seconds, [] {}); }
+
+	AStaticMeshActor* SpawnCrate(const FVector& Location, float Mass)
+	{
+		AStaticMeshActor* Crate = Spawn<AStaticMeshActor>(Location);
+		UStaticMeshComponent* Mesh = Crate->GetStaticMeshComponent();
+		Mesh->SetMobility(EComponentMobility::Movable);
+		Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
+		Crate->SetActorScale3D(FVector(0.30));
+		Mesh->SetMassOverrideInKg(NAME_None, Mass);
+		Mesh->SetSimulatePhysics(true);
+		return Crate;
+	}
 };
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRatBlowerBackfireTest, "MouseMouse.P3A4.SuctionReleaseAndOneBackfire",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRatBlowerBackfireTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRatBlowerTests;
+	FScopedUnlockedBlowerSlot Slot;
+	UMouseTeamSaveGame* Save = NewObject<UMouseTeamSaveGame>();
+	Save->SaveVersion = UMouseTeamSaveGame::CurrentVersion;
+	Save->bBelchBlowerUnlocked = true;
+	FFixture F;
+	if (!TestTrue(TEXT("Save an upgrade for this world"), Save->WriteToSlot(Slot.Name)) || !F.Initialize(*this))
+	{
+		return false;
+	}
+
+	AMouseMouseCharacter* Operator = F.SpawnPlayer(FVector(0, 0, 98));
+	APlayerController* Controller = CastChecked<APlayerController>(Operator->GetController());
+	AMouseRatBlowerActor* Blower = F.Spawn<AMouseRatBlowerActor>(FVector(-100, 0, 45));
+	FindFProperty<FBoolProperty>(Blower->GetClass(), TEXT("bAllowSuctionUpgrade"))->SetPropertyValue_InContainer(Blower, true);
+	if (!TestTrue(TEXT("The saved upgrade can be used on this placement"), Blower->IsSuctionUnlocked()) ||
+		!TestTrue(TEXT("Operator holds blower"), Operator->TryPickupActor(Blower)))
+	{
+		return false;
+	}
+
+	AMouseRatCharacter* Rat = F.SpawnRat(FVector(430, -30, 50));
+	AStaticMeshActor* BackfireTarget = F.SpawnCrate(FVector(10, 465, 18), 8.0f);
+	F.Tick(0.25f);
+	Blower->SecondaryUseStarted();
+	TestEqual(TEXT("Secondary input starts suction"), Blower->GetWindMode(), ERatBlowerMode::Suction);
+	F.Tick(0.36f);
+	TestTrue(TEXT("Suction draws the rat toward the holder"), Rat->GetActorLocation().X < 405.0);
+	Blower->SecondaryUseCompleted();
+	TestEqual(TEXT("Early release stops immediately"), Blower->GetWindMode(), ERatBlowerMode::Idle);
+	bool bBackfiredAfterRelease = false;
+	F.Tick(2.3f, [&]
+	{
+		bBackfiredAfterRelease |= Blower->GetWindMode() == ERatBlowerMode::Cooldown;
+	});
+	TestFalse(TEXT("Early release clears the overload timer"), bBackfiredAfterRelease);
+
+	Blower->SecondaryUseStarted();
+	F.Tick(1.60f);
+	TestEqual(TEXT("A warning precedes backfire"), Blower->GetWindMode(), ERatBlowerMode::OverloadWarning);
+	F.Tick(0.42f);
+	const FVector Start = BackfireTarget->GetActorLocation();
+	Controller->SetControlRotation(FRotator(-14, 90, 0));
+	F.Tick(0.32f);
+	TestEqual(TEXT("Overload switches to cooldown"), Blower->GetWindMode(), ERatBlowerMode::Cooldown);
+	AddInfo(FString::Printf(TEXT("Backfire target travelled %.1f cm along the new aim"), BackfireTarget->GetActorLocation().Y - Start.Y));
+	TestTrue(TEXT("The backfire follows the aim at the threshold"), BackfireTarget->GetActorLocation().Y > Start.Y + 18.0);
+
+	F.Tick(1.3f);
+	TestEqual(TEXT("Cooldown finishes while the input is still down"), Blower->GetWindMode(), ERatBlowerMode::Idle);
+	Blower->SecondaryUseStarted();
+	F.Tick(0.24f);
+	TestEqual(TEXT("The same hold cannot start another cycle"), Blower->GetWindMode(), ERatBlowerMode::Idle);
+	Blower->SecondaryUseCompleted();
+	Blower->SecondaryUseStarted();
+	TestEqual(TEXT("A new press after release can start suction"), Blower->GetWindMode(), ERatBlowerMode::Suction);
+	TestTrue(TEXT("Dropping the upgraded tool uses the usual release"), Operator->ReleaseHeldPickup(Blower));
+	F.Tick(2.25f);
+	TestEqual(TEXT("Dropping clears active suction and its timers"), Blower->GetWindMode(), ERatBlowerMode::Idle);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRatBlowerWorldObjectsTest, "MouseMouse.P3A4.WindMovesWorldObjects",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRatBlowerWorldObjectsTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRatBlowerTests;
+	FFixture F;
+	if (!F.Initialize(*this))
+	{
+		return false;
+	}
+
+	UClass* CageClass = LoadClass<AMouseDeployableCaptureTool>(nullptr,
+		TEXT("/Game/MouseGame/Blueprints/BP_RatCage.BP_RatCage_C"));
+	if (!TestNotNull(TEXT("Configured capture cage"), CageClass))
+	{
+		return false;
+	}
+
+	AMouseMouseCharacter* Operator = F.SpawnPlayer(FVector(0, 0, 98));
+	AMouseDeployableCaptureTool* Cage = F.Spawn<AMouseDeployableCaptureTool>(FVector(35, 0, 70), CageClass);
+	Cage->SetActorScale3D(FVector(0.57));
+	AMouseRatBlowerActor* Blower = F.Spawn<AMouseRatBlowerActor>(FVector(-110, 0, 40));
+
+	if (!TestTrue(TEXT("Operator can hold cage"), Operator->TryPickupActor(Cage)))
+	{
+		return false;
+	}
+	APlayerController* Controller = CastChecked<APlayerController>(Operator->GetController());
+	UCameraComponent* Camera = Operator->GetFirstPersonCameraComponent();
+	Controller->SetControlRotation((FVector(395, 0, 0) - Camera->GetComponentLocation()).Rotation());
+	Cage->PrimaryUseStarted();
+	F.Tick(0.55f);
+	Camera->SetWorldRotation(Controller->GetControlRotation());
+	Cage->PrimaryUseTriggered();
+	Cage->PrimaryUseCompleted();
+	F.Tick(1.4f);
+	if (!TestTrue(TEXT("Cage armed through the normal use path"), Cage->IsArmed()) ||
+		!TestTrue(TEXT("Operator can hold blower"), Operator->TryPickupActor(Blower)))
+	{
+		return false;
+	}
+
+	AMouseMouseCharacter* Teammate = F.SpawnPlayer(FVector(275, -80, 98));
+	AStaticMeshActor* Light = F.SpawnCrate(FVector(320, 60, 18), 7.0f);
+	AStaticMeshActor* Heavy = F.SpawnCrate(FVector(390, 153, 18), 55.0f);
+	AStaticMeshActor* Shielded = F.SpawnCrate(FVector(485, -235, 18), 7.0f);
+	F.AddBox(FVector(310, -151, 80), FVector(16, 26, 80));
+	F.Tick(0.3f);
+
+	const FVector CageStart = Cage->GetActorLocation();
+	const FVector PlayerStart = Teammate->GetActorLocation();
+	const FVector LightStart = Light->GetActorLocation();
+	const FVector HeavyStart = Heavy->GetActorLocation();
+	const FVector ShieldedStart = Shielded->GetActorLocation();
+	Controller->SetControlRotation(FRotator(-15, 0, 0));
+	Blower->PrimaryUseStarted();
+	F.Tick(0.65f);
+	Blower->PrimaryUseCompleted();
+	F.Tick(0.75f);
+
+	const double LightTravel = FVector::Dist2D(LightStart, Light->GetActorLocation());
+	const double HeavyTravel = FVector::Dist2D(HeavyStart, Heavy->GetActorLocation());
+	AddInfo(FString::Printf(TEXT("Travel: cage %.1f, teammate %.1f, light %.1f, heavy %.1f"),
+		Cage->GetActorLocation().X - CageStart.X, Teammate->GetActorLocation().X - PlayerStart.X, LightTravel, HeavyTravel));
+	TestTrue(TEXT("Deployed cage slides on the floor"), Cage->GetActorLocation().X > CageStart.X + 60.0);
+	TestTrue(TEXT("Cage remains armed and its child capture area remains enabled"), Cage->IsArmed() &&
+		Cage->GetCaptureArea()->IsCaptureEnabled());
+	TestTrue(TEXT("Teammate is pushed through CharacterMovement"), Teammate->GetActorLocation().X > PlayerStart.X + 3.0);
+	TestTrue(TEXT("A light crate travels farther than a heavy crate"), LightTravel > HeavyTravel + 25.0 && HeavyTravel > 10.0);
+	TestTrue(TEXT("The wall protects a movable crate"), FVector::Dist2D(ShieldedStart, Shielded->GetActorLocation()) < 3.0);
+
+	const FVector Stopped = Cage->GetActorLocation();
+	F.Tick(0.35f);
+	TestTrue(TEXT("Deployed cage comes to a stop after release"), Cage->GetActorLocation().Equals(Stopped, 2.0));
+
+	UClass* WildRatClass = LoadClass<AMouseRatCharacter>(nullptr,
+		TEXT("/Game/MouseGame/Blueprints/BP_MouseRat.BP_MouseRat_C"));
+	if (!TestNotNull(TEXT("Wild rat used for the moving volume"), WildRatClass)) { return false; }
+	const URatCaptureAreaComponent* Area = Cage->GetCaptureArea();
+	const FVector AreaCenter = Area->GetComponentLocation();
+	const FVector RatLocation(AreaCenter.X + Area->Bounds.BoxExtent.X + 55.0, AreaCenter.Y, 39.0);
+	const FTransform RatTransform(FRotator::ZeroRotator, RatLocation, FVector(0.42));
+	AMouseRatCharacter* Rat = F.World->SpawnActorDeferred<AMouseRatCharacter>(WildRatClass, RatTransform,
+		nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	Rat->AutoPossessAI = EAutoPossessAI::Disabled;
+	Rat->FinishSpawning(RatTransform);
+	F.Tick(0.1f);
+	TestTrue(TEXT("Rat stays outside the stationary capture volume"), IsValid(Rat) && Cage->IsArmed());
+	Cage->ApplyWindSlide(FVector(380, 0, 0), 380.0f);
+	F.Tick(0.95f);
+	TestTrue(TEXT("The moving cage captured the unforced rat"), !IsValid(Rat) && Cage->GetToolState() == ECaptureToolState::Triggered);
+	int32 Cards = 0;
+	int32 Bodies = 0;
+	for (TActorIterator<AMouseRatCardActor> It(F.World); It; ++It) { ++Cards; }
+	for (TActorIterator<AMouseCapturedRatActor> It(F.World); It; ++It) { ++Bodies; }
+	TestEqual(TEXT("Cage movement produced exactly one card"), Cards, 1);
+	TestEqual(TEXT("Cage movement produced exactly one body"), Bodies, 1);
+
+	TestTrue(TEXT("Holder can put away blower"), Operator->ReleaseHeldPickup(Blower));
+	TestTrue(TEXT("The same cage remains available for pickup"), Operator->TryPickupActor(Cage));
+	TestTrue(TEXT("Pickup clears deployment and attaches the actual cage"), Cage->GetHolder() == Operator &&
+		Cage->GetToolState() == ECaptureToolState::Held && !Cage->GetCaptureArea()->IsCaptureEnabled());
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRatBlowerConeTest, "MouseMouse.P3A1.WindConeAndAIRecovery",

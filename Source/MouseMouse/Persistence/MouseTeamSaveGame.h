@@ -21,6 +21,10 @@ public:
 	UPROPERTY(SaveGame)
 	int32 TeamRatChips = 0;
 
+	/** Optional tagged property. Existing version 1 saves default to locked. */
+	UPROPERTY(SaveGame)
+	bool bBelchBlowerUnlocked = false;
+
 	UPROPERTY(SaveGame)
 	TMap<FName, int32> FormalCodexCounts;
 

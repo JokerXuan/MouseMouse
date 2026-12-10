@@ -165,6 +165,13 @@ void AMouseMouseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 			EnhancedInputComponent->BindAction(PrimaryUseAction, ETriggerEvent::Canceled, this, &AMouseMouseCharacter::PrimaryUseCompletedInput);
 		}
 
+		if (SecondaryUseAction)
+		{
+			EnhancedInputComponent->BindAction(SecondaryUseAction, ETriggerEvent::Started, this, &AMouseMouseCharacter::SecondaryUseStartedInput);
+			EnhancedInputComponent->BindAction(SecondaryUseAction, ETriggerEvent::Completed, this, &AMouseMouseCharacter::SecondaryUseCompletedInput);
+			EnhancedInputComponent->BindAction(SecondaryUseAction, ETriggerEvent::Canceled, this, &AMouseMouseCharacter::SecondaryUseCompletedInput);
+		}
+
 		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AMouseMouseCharacter::MoveInput);
 
@@ -262,6 +269,22 @@ void AMouseMouseCharacter::PrimaryUseCompletedInput()
 	}
 }
 
+void AMouseMouseCharacter::SecondaryUseStartedInput()
+{
+	if (AMousePickupActor* Pickup = Cast<AMousePickupActor>(HeldActor))
+	{
+		Pickup->SecondaryUseStarted();
+	}
+}
+
+void AMouseMouseCharacter::SecondaryUseCompletedInput()
+{
+	if (AMousePickupActor* Pickup = Cast<AMousePickupActor>(HeldActor))
+	{
+		Pickup->SecondaryUseCompleted();
+	}
+}
+
 void AMouseMouseCharacter::ServerInteract_Implementation(AActor* TargetActor)
 {
 	TryExecuteInteraction(TargetActor);
@@ -338,25 +361,19 @@ void AMouseMouseCharacter::TryExecuteInteraction(
 		return;
 	}
 
-	// 再检查玩家和目标之间有没有墙或其他阻挡物
-	FHitResult HitResult;
+	// A physics pickup can expose part of its collision while its pivot is behind
+	// the floor or cage. Check the authoritative crosshair first, with the
+	// existing pivot trace as tolerance for a remote view update in flight.
+	bool bHasClearInteraction = InteractionComponent->FindInteractable() == TargetActor;
+	if (!bHasClearInteraction)
+	{
+		FHitResult HitResult;
+		const FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ServerInteractionTrace), false, this);
+		bHasClearInteraction = World->LineTraceSingleByChannel(HitResult, ViewLocation,
+			TargetActor->GetActorLocation(), ECC_Visibility, QueryParams) && HitResult.GetActor() == TargetActor;
+	}
 
-	FCollisionQueryParams QueryParams(
-		SCENE_QUERY_STAT(ServerInteractionTrace),
-		false,
-		this
-	);
-
-	const bool bHit =
-		World->LineTraceSingleByChannel(
-			HitResult,
-			ViewLocation,
-			TargetActor->GetActorLocation(),
-			ECC_Visibility,
-			QueryParams
-		);
-
-	if (!bHit || HitResult.GetActor() != TargetActor)
+	if (!bHasClearInteraction)
 	{
 		UE_LOG(
 			LogMouseMouse,

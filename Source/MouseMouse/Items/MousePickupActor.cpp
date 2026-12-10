@@ -104,6 +104,14 @@ void AMousePickupActor::PrimaryUseCompleted()
 {
 }
 
+void AMousePickupActor::SecondaryUseStarted()
+{
+}
+
+void AMousePickupActor::SecondaryUseCompleted()
+{
+}
+
 void AMousePickupActor::OnRep_HolderCharacter()
 {
 	ApplyHolderState();

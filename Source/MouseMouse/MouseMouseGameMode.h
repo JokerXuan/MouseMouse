@@ -9,6 +9,11 @@
 class AMouseRatCardActor;
 class AMouseRatPressActor;
 class AMouseMouseGameState;
+class AMouseMouseCharacter;
+class AMouseBlowerUpgradeStation;
+class AMouseRoundExit;
+class UMouseTeamSaveGame;
+enum class EMouseBlowerPurchaseResult : uint8;
 
 /**
  * Server-authoritative control of an objective-driven round.
@@ -37,7 +42,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Round")
 	bool StartRound();
 
-	/** Ends only an InProgress round. The first result is final; there is no restart. */
+	/** Ends only an InProgress round. The first result is final for this world. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Round")
 	bool FinishRound(bool bSucceeded);
 
@@ -54,9 +59,19 @@ protected:
 private:
 	friend class AMouseRatCardActor;
 	friend class AMouseRatPressActor;
+	friend class AMouseRoundExit;
+	friend class AMouseBlowerUpgradeStation;
 
-	void SaveTeamAssets();
+	bool SaveTeamAssets();
+	bool WriteTeamAssets(UMouseTeamSaveGame& Snapshot);
+	EMouseBlowerPurchaseResult TryBuyBlowerUpgrade(const AMouseBlowerUpgradeStation& Station,
+		const AMouseMouseCharacter& Buyer);
+	bool RequestNextRound(APlayerController& Requester, AMouseRoundExit& Exit);
+	void ContinueNextRound();
 
+	TWeakObjectPtr<AMouseRoundExit> PendingRoundExit;
+	FTimerHandle NextRoundTimer;
+	bool bNextRoundRequested = false;
 	TWeakObjectPtr<AMouseMouseGameState> LoadedTeamSaveState;
 	FString TeamSaveSlot;
 	bool bTeamSaveWritable = false;

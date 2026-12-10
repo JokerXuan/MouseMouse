@@ -85,6 +85,8 @@ protected:
 	void BP_OnPressStateChanged(const FRatPressState& NewState);
 
 private:
+	friend class AMouseMouseGameMode;
+
 	UFUNCTION()
 	void OnIntakeOverlap(UPrimitiveComponent* Component, AActor* OtherActor, UPrimitiveComponent* OtherComponent,
 		int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);

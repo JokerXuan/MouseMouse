@@ -1,14 +1,17 @@
 #include "Items/Tools/MouseRatBlowerActor.h"
 
+#include "Capture/MouseDeployableCaptureTool.h"
 #include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/MouseMouseGameState.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
-#include "Items/Food/MouseFoodActor.h"
-#include "Items/RatBody/MouseCapturedRatActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "Rat/MouseRatCharacter.h"
@@ -74,6 +77,12 @@ AMouseRatBlowerActor::AMouseRatBlowerActor()
 	WindAudio->bOverrideAttenuation = true;
 	WindAudio->AttenuationOverrides.AttenuationShapeExtents.X = 180.0f;
 	WindAudio->AttenuationOverrides.FalloffDistance = 1900.0f;
+
+	WarningAudio = CreateDefaultSubobject<UAudioComponent>(TEXT("Overload Audio"));
+	WarningAudio->SetupAttachment(Nozzle);
+	WarningAudio->bAutoActivate = false;
+	WarningAudio->bOverrideAttenuation = true;
+	WarningAudio->AttenuationOverrides = WindAudio->AttenuationOverrides;
 }
 
 void AMouseRatBlowerActor::OnConstruction(const FTransform& Transform)
@@ -90,6 +99,7 @@ void AMouseRatBlowerActor::ApplyPresentationAssets()
 	NozzleRim->SetMaterial(0, BodyMaterial);
 	Airflow->SetMaterial(0, AirflowMaterial);
 	WindAudio->SetSound(WindLoopSound);
+	WarningAudio->SetSound(GurgleSound);
 }
 
 void AMouseRatBlowerActor::BeginPlay()
@@ -97,16 +107,14 @@ void AMouseRatBlowerActor::BeginPlay()
 	Super::BeginPlay();
 	ApplyPresentationAssets();
 	ApplyHolderState();
-	if (bBlowing && !IsActorTickEnabled())
-	{
-		OnRep_Blowing();
-	}
+	NozzleRestRotation = Nozzle->GetRelativeRotation();
+	OnRep_WindMode(ERatBlowerMode::Idle);
 }
 
 void AMouseRatBlowerActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AMouseRatBlowerActor, bBlowing);
+	DOREPLIFETIME(AMouseRatBlowerActor, WindMode);
 	DOREPLIFETIME(AMouseRatBlowerActor, WindDirection);
 }
 
@@ -139,6 +147,35 @@ void AMouseRatBlowerActor::PrimaryUseCompleted()
 	}
 }
 
+void AMouseRatBlowerActor::SecondaryUseStarted()
+{
+	const AMouseMouseCharacter* Holder = GetValidHolder();
+	if (Holder && Holder->IsLocallyControlled() && IsSuctionUnlocked())
+	{
+		ServerSetSuction(true);
+	}
+}
+
+void AMouseRatBlowerActor::SecondaryUseCompleted()
+{
+	const AMouseMouseCharacter* Holder = GetValidHolder();
+	if (Holder && Holder->IsLocallyControlled() && IsSuctionUnlocked())
+	{
+		ServerSetSuction(false);
+	}
+}
+
+bool AMouseRatBlowerActor::IsSuctionUnlocked() const
+{
+	const AMouseMouseGameState* State = GetWorld() ? GetWorld()->GetGameState<AMouseMouseGameState>() : nullptr;
+	return bAllowSuctionUpgrade && State && State->IsBelchBlowerAvailable();
+}
+
+bool AMouseRatBlowerActor::IsSuctionActive() const
+{
+	return WindMode == ERatBlowerMode::Suction || WindMode == ERatBlowerMode::OverloadWarning;
+}
+
 void AMouseRatBlowerActor::ServerSetBlowing_Implementation(bool bWantsWind)
 {
 	const AMouseMouseCharacter* Holder = GetValidHolder();
@@ -148,34 +185,118 @@ void AMouseRatBlowerActor::ServerSetBlowing_Implementation(bool bWantsWind)
 	}
 	if (!bWantsWind)
 	{
-		StopBlowing();
+		if (IsBlowing()) { StopWind(); }
 		return;
 	}
-	if (bBlowing)
+	if (WindMode != ERatBlowerMode::Idle)
 	{
 		return;
 	}
 
-	bBlowing = true;
 	WindDirection = Holder->GetBaseAimRotation().Vector();
+	SetWindMode(ERatBlowerMode::Blowing);
+	StartWindTimer();
+}
+
+void AMouseRatBlowerActor::ServerSetSuction_Implementation(bool bPressed)
+{
+	const AMouseMouseCharacter* Holder = GetValidHolder();
+	if (!Holder || !CanBePickedUp())
+	{
+		return;
+	}
+	if (!bPressed)
+	{
+		bSuctionInputDown = false;
+		if (IsSuctionActive()) { StopWind(); }
+		return;
+	}
+	if (bSuctionInputDown || !IsSuctionUnlocked())
+	{
+		return;
+	}
+	bSuctionInputDown = true;
+	if (WindMode != ERatBlowerMode::Idle)
+	{
+		return;
+	}
+
+	WindDirection = Holder->GetBaseAimRotation().Vector();
+	SetWindMode(ERatBlowerMode::Suction);
+	StartWindTimer();
+	const float TimeToBackfire = FMath::Max(OverloadTime, 0.2f);
+	const float TimeToWarn = FMath::Clamp(OverloadWarningTime, 0.05f, TimeToBackfire - 0.05f);
+	GetWorldTimerManager().SetTimer(WarningTimer, this, &ThisClass::BeginOverloadWarning, TimeToWarn);
+	GetWorldTimerManager().SetTimer(OverloadTimer, this, &ThisClass::TriggerBackfire, TimeToBackfire);
+}
+
+void AMouseRatBlowerActor::StartWindTimer()
+{
 	ActiveWindInterval = FMath::Clamp(WindInterval, 0.05f, 0.25f);
 	FTimerManagerTimerParameters Params;
 	Params.bLoop = true;
 	Params.bMaxOncePerFrame = true;
 	GetWorldTimerManager().SetTimer(WindTimer, this, &ThisClass::ApplyWind, ActiveWindInterval, Params);
-	OnRep_Blowing();
-	ForceNetUpdate();
 }
 
-void AMouseRatBlowerActor::StopBlowing()
+void AMouseRatBlowerActor::SetWindMode(ERatBlowerMode NewMode)
 {
-	GetWorldTimerManager().ClearTimer(WindTimer);
-	if (bBlowing)
+	if (NewMode != WindMode)
 	{
-		bBlowing = false;
-		OnRep_Blowing();
+		const ERatBlowerMode Previous = WindMode;
+		WindMode = NewMode;
+		OnRep_WindMode(Previous);
 		ForceNetUpdate();
 	}
+}
+
+void AMouseRatBlowerActor::ClearAirflowTimers()
+{
+	FTimerManager& Timers = GetWorldTimerManager();
+	Timers.ClearTimer(WindTimer);
+	Timers.ClearTimer(WarningTimer);
+	Timers.ClearTimer(OverloadTimer);
+}
+
+void AMouseRatBlowerActor::StopWind()
+{
+	ClearAirflowTimers();
+	GetWorldTimerManager().ClearTimer(CooldownTimer);
+	SetWindMode(ERatBlowerMode::Idle);
+}
+
+void AMouseRatBlowerActor::BeginOverloadWarning()
+{
+	if (WindMode == ERatBlowerMode::Suction && GetValidHolder())
+	{
+		SetWindMode(ERatBlowerMode::OverloadWarning);
+	}
+}
+
+void AMouseRatBlowerActor::TriggerBackfire()
+{
+	const AMouseMouseCharacter* Holder = GetValidHolder();
+	if (!Holder || !CanBePickedUp() || !IsSuctionActive())
+	{
+		StopWind();
+		return;
+	}
+
+	ClearAirflowTimers();
+	const FVector Direction = Holder->GetControlRotation().Vector();
+	const FVector Origin = GetSuctionOrigin(*Holder);
+	WindDirection = Direction;
+	SetWindMode(ERatBlowerMode::Cooldown);
+	GetWorldTimerManager().SetTimer(CooldownTimer, this, &ThisClass::FinishCooldown, FMath::Max(BackfireCooldown, 0.05f));
+	ApplyWindPulse(*Holder, Origin, Direction, BackfireRange, BackfireHalfAngle, BackfireStrength, false);
+	MulticastBackfire(Origin, Direction);
+	UE_LOG(LogMouseMouse, Verbose, TEXT("Belch blower backfire from %s aimed %s"),
+		*Origin.ToCompactString(), *Direction.ToCompactString());
+}
+
+void AMouseRatBlowerActor::FinishCooldown()
+{
+	SetWindMode(ERatBlowerMode::Idle);
 }
 
 void AMouseRatBlowerActor::OnHolderChanged(ACharacter* OldHolder, ACharacter* NewHolder)
@@ -183,14 +304,18 @@ void AMouseRatBlowerActor::OnHolderChanged(ACharacter* OldHolder, ACharacter* Ne
 	Super::OnHolderChanged(OldHolder, NewHolder);
 	if (OldHolder != NewHolder)
 	{
-		StopBlowing();
+		bSuctionInputDown = false;
+		StopWind();
 	}
 }
 
 void AMouseRatBlowerActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	GetWorldTimerManager().ClearTimer(WindTimer);
-	bBlowing = false;
+	ClearAirflowTimers();
+	GetWorldTimerManager().ClearTimer(CooldownTimer);
+	WindMode = ERatBlowerMode::Idle;
+	WarningAudio->Stop();
+	WindAudio->Stop();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -199,101 +324,154 @@ void AMouseRatBlowerActor::ApplyWind()
 	const AMouseMouseCharacter* Holder = GetValidHolder();
 	if (!Holder || !CanBePickedUp())
 	{
-		StopBlowing();
+		bSuctionInputDown = false;
+		StopWind();
 		return;
 	}
 
-	const FVector Origin = Holder->GetPawnViewLocation();
 	const FVector Direction = Holder->GetBaseAimRotation().Vector();
-	const FVector HorizontalDirection = Direction.GetSafeNormal2D();
 	WindDirection = Direction;
-	if (HorizontalDirection.IsNearlyZero() || WindRange <= 0.0f)
+	if (IsSuctionActive())
+	{
+		ApplyWindPulse(*Holder, GetSuctionOrigin(*Holder), Direction,
+			SuctionRange, SuctionHalfAngle, ActiveWindInterval * SuctionStrength, true);
+	}
+	else if (IsBlowing())
+	{
+		ApplyWindPulse(*Holder, Holder->GetPawnViewLocation(), Direction, WindRange, WindHalfAngle, ActiveWindInterval, false);
+	}
+}
+
+FVector AMouseRatBlowerActor::GetSuctionOrigin(const AMouseMouseCharacter& Holder) const
+{
+	const FVector View = Holder.GetPawnViewLocation();
+	const FVector NozzleTip = NozzleRim->GetComponentLocation();
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(RatBlowerNozzle), false, this);
+	Query.AddIgnoredActor(&Holder);
+	return GetWorld()->LineTraceTestByChannel(View, NozzleTip, ECC_Visibility, Query) ? View : NozzleTip;
+}
+
+void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, const FVector& Origin,
+	const FVector& Direction, float Range, float HalfAngle, float PulseSeconds, bool bPull)
+{
+	const FVector HorizontalDirection = Direction.GetSafeNormal2D();
+	if (HorizontalDirection.IsNearlyZero() || Range <= 0.0f || PulseSeconds <= 0.0f)
 	{
 		return;
 	}
 
-	FCollisionObjectQueryParams Types;
-	Types.AddObjectTypesToQuery(ECC_Pawn);
-	Types.AddObjectTypesToQuery(ECC_PhysicsBody);
-	Types.AddObjectTypesToQuery(ECC_WorldDynamic);
+	const FCollisionObjectQueryParams Types(FCollisionObjectQueryParams::AllDynamicObjects);
 	FCollisionQueryParams Query(SCENE_QUERY_STAT(RatBlower), false, this);
-	Query.AddIgnoredActor(Holder);
+	Query.AddIgnoredActor(&Holder);
 	TArray<FOverlapResult> Overlaps;
 	GetWorld()->OverlapMultiByObjectType(Overlaps, Origin, FQuat::Identity, Types,
-		FCollisionShape::MakeSphere(WindRange), Query);
+		FCollisionShape::MakeSphere(Range), Query);
 
-	const float MinDot = FMath::Cos(FMath::DegreesToRadians(WindHalfAngle));
+	const float MinDot = FMath::Cos(FMath::DegreesToRadians(HalfAngle));
 	TSet<AActor*> Checked;
+	TSet<const FBodyInstance*> AffectedBodies;
 	for (const FOverlapResult& Overlap : Overlaps)
 	{
 		AActor* Target = Overlap.GetActor();
-		if (!IsValid(Target) || Checked.Contains(Target))
+		if (!IsValid(Target) || Checked.Contains(Target) || Target->GetAttachParentActor())
 		{
 			continue;
 		}
-		Checked.Add(Target);
 
 		AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Target);
-		AMousePickupActor* Pickup = Cast<AMousePickupActor>(Target);
-		UPrimitiveComponent* Prop = nullptr;
-		if (!Rat)
+		AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Target);
+		AMouseDeployableCaptureTool* Tool = Cast<AMouseDeployableCaptureTool>(Target);
+		if (Tool && !Tool->CanSlideFromWind())
 		{
-			if (!Pickup || (!Target->IsA<AMouseFoodActor>() && !Target->IsA<AMouseCapturedRatActor>()) ||
-				IsValid(Pickup->GetHolder()) || !Pickup->CanBePickedUp())
+			Tool = nullptr;
+		}
+
+		UPrimitiveComponent* Prop = nullptr;
+		if (!Rat && !Player && !Tool)
+		{
+			const AMousePickupActor* Pickup = Cast<AMousePickupActor>(Target);
+			if (Pickup && (Pickup->GetHolder() || !Pickup->CanBePickedUp()))
 			{
 				continue;
 			}
-			Prop = Cast<UPrimitiveComponent>(Pickup->GetRootComponent());
+			Prop = Cast<UPrimitiveComponent>(Target->GetRootComponent());
 			if (!Prop || !Prop->IsSimulatingPhysics())
+			{
+				Prop = Overlap.GetComponent();
+			}
+			if (!Prop || !Prop->IsSimulatingPhysics() || Prop->GetMobility() != EComponentMobility::Movable)
 			{
 				continue;
 			}
 		}
 
-		const FVector Offset = Target->GetActorLocation() - Origin;
+		// A mesh's pivot can differ from the part of the object exposed to the wind.
+		const FVector TargetPoint = Prop ? Prop->Bounds.Origin : Target->GetActorLocation();
+		const FVector Offset = TargetPoint - Origin;
 		const double Distance = Offset.Size();
-		if (Distance <= UE_SMALL_NUMBER || Distance > WindRange || FVector::DotProduct(Direction, Offset) < MinDot * Distance)
+		if (Distance <= UE_SMALL_NUMBER || Distance > Range || FVector::DotProduct(Direction, Offset) < MinDot * Distance)
 		{
 			continue;
 		}
 
 		FCollisionQueryParams SightQuery(Query);
 		SightQuery.AddIgnoredActor(Target);
-		if (GetWorld()->LineTraceTestByChannel(Origin, Target->GetActorLocation(), ECC_Visibility, SightQuery))
+		if (GetWorld()->LineTraceTestByChannel(Origin, TargetPoint, ECC_Visibility, SightQuery))
 		{
 			continue;
 		}
 
-		const double Strength = FMath::Lerp(1.0, double(EdgeStrength), Distance / WindRange);
-		const FVector Step = HorizontalDirection * (Strength * ActiveWindInterval);
+		Checked.Add(Target);
+		const double Strength = FMath::Lerp(1.0, double(EdgeStrength), Distance / Range);
+		const FVector TravelDirection = bPull ? -Offset.GetSafeNormal2D() : HorizontalDirection;
+		const double StepSeconds = Strength * PulseSeconds;
+		const FVector Step = TravelDirection * StepSeconds;
 		if (Rat)
 		{
 			Rat->ApplyExternalHorizontalVelocityChange(Step * RatAcceleration, MaxRatSpeed, RatRecoveryTime);
 		}
-		else if (PropAcceleration > 0.0f)
+		else if (Player)
 		{
+			UCharacterMovementComponent* Movement = Player->GetCharacterMovement();
+			const double SpeedAlongWind = FVector::DotProduct(Movement->Velocity, TravelDirection);
+			const double Available = FMath::Max(0.0, MaxPlayerWindSpeed - SpeedAlongWind);
+			Movement->AddImpulse(TravelDirection * FMath::Min(Available, PlayerAcceleration * StepSeconds), true);
+		}
+		else if (Tool)
+		{
+			Tool->ApplyWindSlide(Step * ToolSlideAcceleration, MaxToolSlideSpeed);
+		}
+		else if (Prop && PropAcceleration > 0.0f)
+		{
+			const FBodyInstance* Body = Prop->GetBodyInstance();
+			if (!Body || AffectedBodies.Contains(Body))
+			{
+				continue;
+			}
+			AffectedBodies.Add(Body);
 			const FVector Velocity = Prop->GetPhysicsLinearVelocity();
 			const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0);
-			const FVector Result = (HorizontalVelocity + Step * PropAcceleration).GetClampedToMaxSize(MaxPropSpeed);
+			const double MassScale = FMath::Clamp(FMath::Sqrt(12.0 / FMath::Max(Prop->GetMass(), 1.0f)), 0.18, 1.75);
+			const FVector Result = (HorizontalVelocity + Step * PropAcceleration * MassScale).GetClampedToMaxSize(MaxPropSpeed);
 			Prop->SetPhysicsLinearVelocity(FVector(Result.X, Result.Y, Velocity.Z));
 		}
 	}
 }
 
-void AMouseRatBlowerActor::OnRep_Blowing()
+void AMouseRatBlowerActor::OnRep_WindMode(ERatBlowerMode Previous)
 {
 	if (GetNetMode() == NM_DedicatedServer)
 	{
 		return;
 	}
 
-	if (bBlowing)
+	const bool bContinuousFlow = IsBlowing() || IsSuctionActive();
+	const bool bWasFlowing = Previous == ERatBlowerMode::Blowing || Previous == ERatBlowerMode::Suction ||
+		Previous == ERatBlowerMode::OverloadWarning;
+	if (bContinuousFlow)
 	{
-		while (Airflow->GetInstanceCount() < AirflowStreakCount)
-		{
-			Airflow->AddInstance(FTransform::Identity);
-		}
-		if (!WindAudio->IsPlaying())
+		WindAudio->SetPitchMultiplier(IsBlowing() ? 1.0f : 0.78f);
+		if (!bWasFlowing || !WindAudio->IsPlaying())
 		{
 			WindAudio->FadeIn(0.10f);
 		}
@@ -303,55 +481,110 @@ void AMouseRatBlowerActor::OnRep_Blowing()
 		Airflow->SetVisibility(false);
 		WindAudio->FadeOut(0.14f, 0.0f);
 	}
-	SetActorTickEnabled(bBlowing);
-	BP_OnBlowingChanged(bBlowing);
+
+	if (WindMode == ERatBlowerMode::OverloadWarning && Previous != WindMode)
+	{
+		if (GurgleSound) { WarningAudio->Play(); }
+	}
+	else if (WindMode != ERatBlowerMode::OverloadWarning)
+	{
+		WarningAudio->Stop();
+		Nozzle->SetRelativeRotation(NozzleRestRotation);
+	}
+	if (WindMode == ERatBlowerMode::Idle)
+	{
+		BackfireVisualEnd = 0.0;
+	}
+
+	SetActorTickEnabled(bContinuousFlow || GetWorld()->GetTimeSeconds() < BackfireVisualEnd);
+	if ((Previous == ERatBlowerMode::Blowing) != IsBlowing())
+	{
+		BP_OnBlowingChanged(IsBlowing());
+	}
+	BP_OnWindModeChanged(WindMode);
+}
+
+void AMouseRatBlowerActor::MulticastBackfire_Implementation(FVector_NetQuantize Location, FVector_NetQuantizeNormal Direction)
+{
+	if (GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+	BackfireVisualOrigin = Location;
+	BackfireVisualDirection = Direction;
+	BackfireVisualEnd = GetWorld()->GetTimeSeconds() + 0.25;
+	if (BackfireSound) { UGameplayStatics::PlaySoundAtLocation(this, BackfireSound, Location); }
+	SetActorTickEnabled(true);
 }
 
 void AMouseRatBlowerActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	UpdateAirflow(Cast<AMouseMouseCharacter>(GetHolder()));
-}
-
-void AMouseRatBlowerActor::UpdateAirflow(const AMouseMouseCharacter* Holder) const
-{
-	if (!bBlowing || !IsValid(Holder))
+	const double Now = GetWorld()->GetTimeSeconds();
+	const bool bBurst = Now < BackfireVisualEnd;
+	const bool bContinuousFlow = IsBlowing() || IsSuctionActive();
+	const AMouseMouseCharacter* Holder = Cast<AMouseMouseCharacter>(GetHolder());
+	if (!bContinuousFlow && !bBurst)
+	{
+		Airflow->SetVisibility(false);
+		SetActorTickEnabled(false);
+		return;
+	}
+	if (!IsValid(Holder))
 	{
 		Airflow->SetVisibility(false);
 		return;
 	}
 
-	const FVector Direction = Holder->IsLocallyControlled()
-		? Holder->GetBaseAimRotation().Vector() : FVector(WindDirection);
-	const FVector Origin = NozzleRim->GetComponentLocation() + Direction * 12.0f;
+	if (WindMode == ERatBlowerMode::OverloadWarning)
+	{
+		Nozzle->SetRelativeRotation(NozzleRestRotation + FRotator(FMath::Sin(Now * 71.0) * 6.0,
+			FMath::Sin(Now * 93.0) * 4.0, 0.0));
+	}
+	UpdateAirflow(*Holder, bBurst);
+}
+
+void AMouseRatBlowerActor::UpdateAirflow(const AMouseMouseCharacter& Holder, bool bBurst)
+{
+	while (Airflow->GetInstanceCount() < AirflowStreakCount)
+	{
+		Airflow->AddInstance(FTransform::Identity);
+	}
+	const bool bInward = !bBurst && IsSuctionActive();
+	const FVector Direction = bBurst ? BackfireVisualDirection :
+		(Holder.IsLocallyControlled() ? Holder.GetBaseAimRotation().Vector() : FVector(WindDirection));
+	const FVector Origin = bBurst ? BackfireVisualOrigin : NozzleRim->GetComponentLocation() + Direction * 12.0f;
+	const float Range = bBurst ? BackfireRange : (bInward ? SuctionRange : WindRange);
+	const float HalfAngle = bBurst ? BackfireHalfAngle : (bInward ? SuctionHalfAngle : WindHalfAngle);
 	FVector Side, Up;
 	Direction.FindBestAxisVectors(Side, Up);
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(RatBlowerAirflow), false, this);
-	Params.AddIgnoredActor(Holder);
+	Params.AddIgnoredActor(&Holder);
 	FHitResult Hit;
-	const FVector ViewLocation = Holder->GetPawnViewLocation();
+	const FVector ViewLocation = bBurst ? Origin : (bInward ? GetSuctionOrigin(Holder) : Holder.GetPawnViewLocation());
 	const bool bObstructed = GetWorld()->LineTraceSingleByChannel(Hit, ViewLocation,
-		ViewLocation + Direction * WindRange, ECC_Visibility, Params);
-	const double Length = (bObstructed ? Hit.Distance : WindRange) - FVector::DotProduct(Origin - ViewLocation, Direction);
+		ViewLocation + Direction * Range, ECC_Visibility, Params);
+	const double Length = (bObstructed ? Hit.Distance : Range) - FVector::DotProduct(Origin - ViewLocation, Direction);
 	Airflow->SetVisibility(Length > 20.0);
 	if (Length <= 20.0)
 	{
 		return;
 	}
 
-	const double Time = GetWorld()->GetTimeSeconds() * 2.3;
-	const double ConeSlope = FMath::Tan(FMath::DegreesToRadians(WindHalfAngle));
+	const double Time = GetWorld()->GetTimeSeconds() * (bBurst ? 7.0 : 2.3);
+	const double ConeSlope = FMath::Tan(FMath::DegreesToRadians(HalfAngle));
 	for (int32 Index = 0; Index < AirflowStreakCount; ++Index)
 	{
-		const double Phase = FMath::Frac(Time + double(Index) / AirflowStreakCount);
+		const double Progress = FMath::Frac(Time + double(Index) / AirflowStreakCount);
+		const double Phase = bInward ? 1.0 - Progress : Progress;
 		const double Angle = Index * 2.399963;
 		const FVector Radial = Side * FMath::Cos(Angle) + Up * FMath::Sin(Angle);
 		const double Spread = Index % 2 == 0 ? 0.78 : 0.32;
 		const FVector Ray = (Direction + Radial * ConeSlope * Spread).GetSafeNormal();
 		const FVector Location = Origin + Ray * (Length * Phase);
 		const double Width = 0.035 * FMath::Sin(UE_DOUBLE_PI * 0.5 * Phase);
-		Airflow->UpdateInstanceTransform(Index, FTransform(Ray.Rotation(), Location, FVector(0.55, Width, Width)),
+		Airflow->UpdateInstanceTransform(Index, FTransform(Ray.Rotation(), Location, FVector(bBurst ? 1.2 : 0.55, Width, Width)),
 			true, Index == AirflowStreakCount - 1, true);
 	}
 }

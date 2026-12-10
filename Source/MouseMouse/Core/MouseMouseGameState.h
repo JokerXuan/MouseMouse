@@ -67,6 +67,22 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamRatCardInventoryChanged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTeamRatChipsChanged, int32, NewBalance);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamBlowerUpgradeChanged);
+
+USTRUCT()
+struct FMouseTeamEconomy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 RatChips = 0;
+
+	UPROPERTY()
+	bool bBelchBlowerUnlocked = false;
+
+	UPROPERTY()
+	bool bBelchBlowerAvailable = false;
+};
 
 /** One team-wide capture record for a rat definition. */
 USTRUCT(BlueprintType)
@@ -139,10 +155,19 @@ public:
 	FOnTeamRatCardInventoryChanged OnTeamRatCardInventoryChanged;
 
 	UFUNCTION(BlueprintPure, Category = "Rat Chips")
-	int32 GetTeamRatChips() const { return TeamRatChips; }
+	int32 GetTeamRatChips() const { return TeamEconomy.RatChips; }
 
 	UPROPERTY(BlueprintAssignable, Category = "Rat Chips")
 	FOnTeamRatChipsChanged OnTeamRatChipsChanged;
+
+	UFUNCTION(BlueprintPure, Category = "Blower|Upgrade")
+	bool HasBelchBlowerUnlock() const { return TeamEconomy.bBelchBlowerUnlocked; }
+
+	UFUNCTION(BlueprintPure, Category = "Blower|Upgrade")
+	bool IsBelchBlowerAvailable() const { return TeamEconomy.bBelchBlowerAvailable; }
+
+	UPROPERTY(BlueprintAssignable, Category = "Blower|Upgrade")
+	FOnTeamBlowerUpgradeChanged OnTeamBlowerUpgradeChanged;
 
 	/** Persistent, team-shared codex. Late joiners receive this through replication. */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
@@ -195,12 +220,15 @@ private:
 
 	bool CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const;
 	bool TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body, const FGuid& SourceCardId, int32 Yield);
+	void ApplySavedBlowerPurchase(int32 NewBalance);
+
+	void NotifyTeamRatChips();
 
 	UFUNCTION()
-	void OnRep_TeamRatChips();
+	void OnRep_TeamEconomy(const FMouseTeamEconomy& Previous);
 
-	UPROPERTY(ReplicatedUsing = OnRep_TeamRatChips)
-	int32 TeamRatChips = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_TeamEconomy)
+	FMouseTeamEconomy TeamEconomy;
 
 	TSet<FGuid> ProcessedRatBodyIds;
 

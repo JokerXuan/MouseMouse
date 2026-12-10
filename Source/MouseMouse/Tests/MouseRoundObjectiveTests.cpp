@@ -4,9 +4,11 @@
 
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
+#include "Core/MouseBlowerUpgradeStation.h"
 #include "Core/MouseMouseGameState.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/PlatformFileManager.h"
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "Items/RatCard/MouseRatCardActor.h"
@@ -801,5 +803,79 @@ bool FMouseTeamSaveReplaceFailureTest::RunTest(const FString& Parameters)
 	return true;
 }
 #endif
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBlowerTeamPurchaseTest,
+	"MouseMouse.P3A4.BlowerPurchaseIsSavedOnce",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseBlowerTeamPurchaseTest::RunTest(const FString& Parameters)
+{
+	using MouseRoundObjectiveTests::FFixture;
+	using MouseTeamSaveTests::FScopedSlot;
+
+	for (const int32 StartingBalance : {1, 3})
+	{
+		FScopedSlot Slot;
+		UMouseTeamSaveGame* Save = NewObject<UMouseTeamSaveGame>();
+		Save->SaveVersion = UMouseTeamSaveGame::CurrentVersion;
+		Save->TeamRatChips = StartingBalance;
+		if (!TestTrue(TEXT("Seed an isolated team slot"), Save->WriteToSlot(Slot.Name)))
+		{
+			return false;
+		}
+
+		{
+			FFixture F;
+			if (!F.Initialize(*this)) { return false; }
+			AMouseMouseCharacter* BuyerA = F.SpawnPlayer();
+			AMouseMouseCharacter* BuyerB = F.SpawnPlayer();
+			F.World->SpawnActor<APlayerController>()->Possess(BuyerA);
+			F.World->SpawnActor<APlayerController>()->Possess(BuyerB);
+			AMouseBlowerUpgradeStation* Station = F.World->SpawnActor<AMouseBlowerUpgradeStation>();
+			TestFalse(TEXT("An unpurchased team starts with the standard blower"), F.GameState->IsBelchBlowerAvailable());
+			Station->Interact_Implementation(BuyerA);
+			TestEqual(TEXT("In-progress purchases are rejected"), Station->GetLastResult(), EMouseBlowerPurchaseResult::Unavailable);
+
+			TestTrue(TEXT("Enter the victory phase"), F.GameMode->FinishRound(true));
+			if (StartingBalance < Station->GetUpgradePrice())
+			{
+				Station->Interact_Implementation(BuyerA);
+				TestEqual(TEXT("Insufficient funds"), Station->GetLastResult(), EMouseBlowerPurchaseResult::InsufficientChips);
+				TestEqual(TEXT("A rejected purchase leaves the balance intact"), F.GameState->GetTeamRatChips(), StartingBalance);
+				continue;
+			}
+
+#if PLATFORM_WINDOWS
+			const FString Path = UMouseTeamSaveGame::GetSlotPath(Slot.Name);
+			IPlatformFile& Files = FPlatformFileManager::Get().GetPlatformFile();
+			if (!TestTrue(TEXT("Make the temporary slot read-only"), Files.SetReadOnly(*Path, true))) { return false; }
+			Station->Interact_Implementation(BuyerA);
+			TestTrue(TEXT("Restore temporary slot write permission"), Files.SetReadOnly(*Path, false));
+			TestEqual(TEXT("Save failure is returned to the station"), Station->GetLastResult(), EMouseBlowerPurchaseResult::SaveFailed);
+			TestFalse(TEXT("Save failure does not grant the upgrade"), F.GameState->HasBelchBlowerUnlock());
+			TestEqual(TEXT("Save failure does not charge the team"), F.GameState->GetTeamRatChips(), StartingBalance);
+#endif
+
+			Station->Interact_Implementation(BuyerA);
+			Station->Interact_Implementation(BuyerB);
+			TestEqual(TEXT("Both same-frame requests see the team unlock"), Station->GetLastResult(), EMouseBlowerPurchaseResult::Purchased);
+			TestEqual(TEXT("A team upgrade only costs one payment"), F.GameState->GetTeamRatChips(), 1);
+			TestTrue(TEXT("Victory phase sees the purchased upgrade"), F.GameState->HasBelchBlowerUnlock());
+			TestFalse(TEXT("The purchased upgrade becomes usable next round"), F.GameState->IsBelchBlowerAvailable());
+			FString Error;
+			const UMouseTeamSaveGame* Purchased = UMouseTeamSaveGame::ReadFromSlot(Slot.Name, Error);
+			if (!TestNotNull(TEXT("Purchase is readable from the isolated slot"), Purchased)) { return false; }
+			TestEqual(TEXT("The charge is saved together with the unlock"), Purchased->TeamRatChips, 1);
+			TestTrue(TEXT("The upgrade is saved"), Purchased->bBelchBlowerUnlocked);
+		}
+
+		FFixture NextWorld;
+		if (!NextWorld.Initialize(*this)) { return false; }
+		TestTrue(TEXT("Saved upgrade is available in the new world"), NextWorld.GameState->IsBelchBlowerAvailable());
+		TestEqual(TEXT("New world restores balance"), NextWorld.GameState->GetTeamRatChips(), 1);
+		TestEqual(TEXT("Purchase does not carry over the objective counter"), NextWorld.GameState->GetCollectedRatCardCount(), 0);
+	}
+	return true;
+}
 
 #endif // WITH_DEV_AUTOMATION_TESTS
