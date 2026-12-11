@@ -132,6 +132,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rat|Health")
 	float GetHealth() const { return Health; }
 
+	bool MeetsLiveCaptureHealthRequirement() const
+	{
+		return Health > 0.0f && Health <= LiveCaptureHealthLimit;
+	}
+
 	UFUNCTION(BlueprintPure, Category = "Rat|Health")
 	float GetMaxHealth() const { return MaxHealth; }
 
@@ -322,6 +327,7 @@ private:
 	friend class UMouseRatMovementComponent;
 
 	bool CanBeginBubbleCapture() const;
+	void RetryOverlappingLiveCaptureAreas();
 	bool CommitCapture(const FRatCaptureContext& Context, int32 LockedImpactRoundId = INDEX_NONE);
 	void ResolveBubbleDefeat();
 	void ExpireBubble();
@@ -338,6 +344,8 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Health)
 	float Health = 100.0f;
+
+	static constexpr float LiveCaptureHealthLimit = 10.0f;
 
 	UPROPERTY(ReplicatedUsing = OnRep_BubbleWrapped)
 	bool bBubbleWrapped = false;

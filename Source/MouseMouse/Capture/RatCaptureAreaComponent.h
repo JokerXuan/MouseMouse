@@ -9,6 +9,8 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRatCaptured);
 
+class AMouseRatCharacter;
+
 /**
  * Server-authoritative overlap area that asks an entering rat to capture
  * itself. The capture conversion intentionally remains owned by the rat.
@@ -25,6 +27,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Capture")
 	void SetCaptureEnabled(bool bEnabled);
 
+	/** Recheck a rat already inside this area after a health change. */
+	void RetryLiveCapture(AMouseRatCharacter& Rat);
+
 	/** Returns whether this area accepts rats on the authoritative server. */
 	UFUNCTION(BlueprintPure, Category = "Capture")
 	bool IsCaptureEnabled() const
@@ -40,6 +45,8 @@ public:
 	FRatCaptureContext CaptureContext;
 
 private:
+	void TryCaptureRat(AMouseRatCharacter& Rat);
+
 	UFUNCTION()
 	void HandleCaptureBeginOverlap(
 		UPrimitiveComponent* OverlappedComponent,

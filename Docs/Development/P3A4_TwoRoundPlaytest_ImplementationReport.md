@@ -1,5 +1,7 @@
 # P3-A4 两局连玩与鼓风机物理互动
 
+当前版本的活捉需要先把鼠打到 10 HP 或以下。出生区的泡泡枪与主路北侧低台操作见 [P3-A5.1 活捉复测](P3A51_LowHealthLiveCapture_ImplementationReport.md)。
+
 ## 开发基线与入口
 
 本地 `main` 与通过 `git ls-remote` 核对的 GitHub `main` 均为 `4fd72c7a97a25be838386a3a897b17c21e28b80a`。开始时工作区干净。UE 版本为 5.6.1，Editor 构建目标为 Win64 Development。

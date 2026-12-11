@@ -1,5 +1,7 @@
 # P3-A3 偷夹鼠围捕试玩关
 
+当前版本的活捉需要先把鼠打到 10 HP 或以下。出生区的泡泡枪与主路北侧低台操作见 [P3-A5.1 活捉复测](P3A51_LowHealthLiveCapture_ImplementationReport.md)。
+
 ## 打开关卡
 
 在内容浏览器打开 `/Game/MouseGame/Maps/Lvl_P3A3_ThiefRat`，从默认出生点开始 PIE。从内容浏览器可直接进入本关。开发基线是核实过的 GitHub `main` `a784e5a1788eefe0b2c56fae64cbb631487effeb`，本地起点与远端一致。

@@ -615,6 +615,7 @@ bool FMouseThiefCapturePersistenceTest::RunTest(const FString& Parameters)
 
 		FRatCaptureContext InvalidContext;
 		InvalidContext.CaptureMethod = FGameplayTag();
+		FindFProperty<FFloatProperty>(Thief->GetClass(), TEXT("Health"))->SetPropertyValue_InContainer(Thief, 10.0f);
 		AddExpectedError(TEXT("invalid body class or capture context"), EAutomationExpectedErrorFlags::Contains, 1);
 		TestFalse(TEXT("Rejected capture leaves rat active"), Thief->TryCapture(InvalidContext));
 		TestTrue(TEXT("Rejected capture retains both holder sides"), Thief->GetCarriedTool() == Trap && Trap->GetHolder() == Thief);

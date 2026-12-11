@@ -623,9 +623,14 @@ bool AMouseRatCharacter::TryCapture(const FRatCaptureContext& Context)
 
 bool AMouseRatCharacter::CommitCapture(const FRatCaptureContext& Context, int32 LockedImpactRoundId)
 {
+	const auto CanCommitLifeState = [this, &Context]()
+	{
+		return Context.LifeState != ERatCapturedLifeState::Alive || MeetsLiveCaptureHealthRequirement();
+	};
 	if (!HasAuthority() ||
 		bCaptureInProgress ||
-		IsActorBeingDestroyed())
+		IsActorBeingDestroyed() ||
+		!CanCommitLifeState())
 	{
 		return false;
 	}
@@ -728,7 +733,7 @@ bool AMouseRatCharacter::CommitCapture(const FRatCaptureContext& Context, int32 
 		return Abort();
 	}
 	Body->FinishSpawning(BodyTransform, false, nullptr, Spawn.TransformScaleMethod);
-	if (!IsValid(RatCard) || !IsValid(Body) || !CanCommitInRound() ||
+	if (!IsValid(RatCard) || !IsValid(Body) || !CanCommitInRound() || !CanCommitLifeState() ||
 		MouseGameState->GetRoundState().RoundId != CaptureRoundId)
 	{
 		return Abort();

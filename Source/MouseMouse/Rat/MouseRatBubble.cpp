@@ -1,5 +1,6 @@
 #include "Rat/MouseRatCharacter.h"
 
+#include "Capture/RatCaptureAreaComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Core/MouseMouseGameState.h"
 #include "Engine/World.h"
@@ -28,6 +29,7 @@ void AMouseRatCharacter::BeginPlay()
 	BubbleVisual->Resize(CapsuleSize * 1.28f);
 	const double HeightOffset = 26.0 / FMath::Max(0.05, FMath::Abs(GetActorScale3D().Z));
 	HealthBar->SetRelativeLocation(FVector(0.0, 0.0, Capsule->GetUnscaledCapsuleHalfHeight() + HeightOffset));
+	HealthBar->SetDrawSize(FVector2D(258.0, 90.0));
 	OnRep_BubbleWrapped();
 }
 
@@ -146,6 +148,11 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 		PendingBubbleDefeatRoundId = GetWorld()->GetGameState<AMouseMouseGameState>()->GetRoundState().RoundId;
 		BubbleDefeatTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::ResolveBubbleDefeat);
 	}
+	else if (Previous > LiveCaptureHealthLimit && MeetsLiveCaptureHealthRequirement())
+	{
+		// Refresh the cage after CharacterMovement has finished updating overlaps.
+		GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::RetryOverlappingLiveCaptureAreas);
+	}
 	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + BubbleStaggerSeconds;
 	ClearBubble();
 	OnRep_Health(Previous);
@@ -153,6 +160,28 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 
 	UE_LOG(LogMouseMouse, Verbose, TEXT("Bubble impact on '%s': %s damage %.1f HP %.1f height %.1f"),
 		*GetNameSafe(this), *UEnum::GetValueAsString(Impact.Method), Impact.Damage, Health, FallHeight);
+}
+
+void AMouseRatCharacter::RetryOverlappingLiveCaptureAreas()
+{
+	if (!HasAuthority() || IsActorBeingDestroyed() || !MeetsLiveCaptureHealthRequirement())
+	{
+		return;
+	}
+
+	TArray<UPrimitiveComponent*> Overlaps;
+	GetOverlappingComponents(Overlaps);
+	for (UPrimitiveComponent* Component : Overlaps)
+	{
+		if (URatCaptureAreaComponent* Area = Cast<URatCaptureAreaComponent>(Component); IsValid(Area))
+		{
+			Area->RetryLiveCapture(*this);
+			if (IsActorBeingDestroyed())
+			{
+				return;
+			}
+		}
+	}
 }
 
 void AMouseRatCharacter::ResolveBubbleDefeat()
@@ -205,8 +234,13 @@ void AMouseRatCharacter::OnRep_Health(float PreviousHealth)
 
 void AMouseRatCharacter::ShowHealthBar(float Seconds)
 {
-	const FText Label = FText::Format(bBubbleWrapped ? LOCTEXT("CatchPrompt", "{0} HP  ·  E Catch") :
-		LOCTEXT("Health", "{0} HP"), FText::AsNumber(FMath::CeilToInt(Health)));
+	FText Label = FText::Format(LOCTEXT("Health", "{0} HP"), FText::AsNumber(FMath::CeilToInt(Health)));
+	if (bBubbleWrapped && Health > 0.0f)
+	{
+		const FText Prompt = MeetsLiveCaptureHealthRequirement() ? LOCTEXT("CatchPrompt", "E 活捉") :
+			FText::Format(LOCTEXT("CatchHealthRequirement", "活捉需要 {0} HP 或以下"), FText::AsNumber(LiveCaptureHealthLimit));
+		Label = FText::Format(LOCTEXT("HealthWithCatchPrompt", "{0}\n{1}"), Label, Prompt);
+	}
 	HealthBar->ShowStatus(Label, Health / FMath::Max(MaxHealth, 1.0f), Seconds);
 }
 

@@ -286,6 +286,7 @@ bool FRatBlowerWorldObjectsTest::RunTest(const FString& Parameters)
 	AMouseRatCharacter* Rat = F.World->SpawnActorDeferred<AMouseRatCharacter>(WildRatClass, RatTransform,
 		nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	Rat->AutoPossessAI = EAutoPossessAI::Disabled;
+	FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("MaxHealth"))->SetPropertyValue_InContainer(Rat, 10.0f);
 	Rat->FinishSpawning(RatTransform);
 	F.Tick(0.1f);
 	TestTrue(TEXT("Rat stays outside the stationary capture volume"), IsValid(Rat) && Cage->IsArmed());
@@ -443,6 +444,7 @@ bool FRatBlowerCaptureTest::RunTest(const FString& Parameters)
 	AMouseRatCharacter* Rat = F.World->SpawnActorDeferred<AMouseRatCharacter>(
 		RatClass, Start, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	Rat->AutoPossessAI = EAutoPossessAI::Disabled;
+	FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("MaxHealth"))->SetPropertyValue_InContainer(Rat, 10.0f);
 	Rat->FinishSpawning(Start);
 	Rat->GetCharacterMovement()->bRunPhysicsWithNoController = true;
 	Rat->GetCharacterMovement()->SetMovementMode(MOVE_Walking);

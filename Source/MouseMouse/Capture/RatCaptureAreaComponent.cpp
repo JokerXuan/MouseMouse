@@ -54,24 +54,29 @@ void URatCaptureAreaComponent::HandleCaptureBeginOverlap(
 	const FHitResult& /*SweepResult*/
 )
 {
-	AActor* Owner = GetOwner();
+	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(OtherActor); IsValid(Rat))
+	{
+		TryCaptureRat(*Rat);
+	}
+}
 
-	if (!bCaptureEnabled ||
-		!Owner ||
-		!Owner->HasAuthority())
+void URatCaptureAreaComponent::RetryLiveCapture(AMouseRatCharacter& Rat)
+{
+	if (CaptureContext.LifeState == ERatCapturedLifeState::Alive && IsOverlappingActor(&Rat))
+	{
+		TryCaptureRat(Rat);
+	}
+}
+
+void URatCaptureAreaComponent::TryCaptureRat(AMouseRatCharacter& Rat)
+{
+	const AActor* Owner = GetOwner();
+	if (!bCaptureEnabled || !Owner || !Owner->HasAuthority())
 	{
 		return;
 	}
 
-	AMouseRatCharacter* Rat =
-		Cast<AMouseRatCharacter>(OtherActor);
-
-	if (!IsValid(Rat))
-	{
-		return;
-	}
-
-	if (Rat->TryCapture(CaptureContext))
+	if (Rat.TryCapture(CaptureContext))
 	{
 		OnRatCaptured.Broadcast();
 	}

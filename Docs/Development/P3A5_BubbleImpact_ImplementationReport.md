@@ -1,5 +1,7 @@
 # P3-A5 泡泡打包枪、鼠鼠生命值与碰撞击败
 
+当前版本的泡泡 E 和笼捕都要求 0 < HP ≤ 10。用侧路低台从满血削到可活捉的步骤见 [P3-A5.1 活捉复测](P3A51_LowHealthLiveCapture_ImplementationReport.md)。
+
 开发基线为本地 `main` 的 `47ec48d`，开始时工作区干净。项目使用 Unreal Engine 5.6.1。本轮复制 P3-A4 灰盒，在同一套角色、鼓风机和服务端结算中加入泡泡。
 
 ## 试玩入口

@@ -4,6 +4,8 @@
 
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
+#include "Capture/MouseDeployableCaptureTool.h"
+#include "Capture/RatCaptureAreaComponent.h"
 #include "Core/MouseBlowerUpgradeStation.h"
 #include "Core/MouseMouseGameState.h"
 #include "Components/BoxComponent.h"
@@ -91,7 +93,7 @@ struct FFixture
 		return World->SpawnActor<AMouseMouseCharacter>(PlayerClass, NextLocation(), FRotator::ZeroRotator, Params);
 	}
 
-	AMouseRatCharacter* SpawnRat(bool bValidDefinition = true)
+	AMouseRatCharacter* SpawnRat(bool bValidDefinition = true, float InitialHealth = 100.0f)
 	{
 		const FTransform Transform(FRotator::ZeroRotator, NextLocation());
 		AMouseRatCharacter* Rat = World->SpawnActorDeferred<AMouseRatCharacter>(
@@ -106,6 +108,8 @@ struct FFixture
 				->SetObjectPropertyValue_InContainer(Rat, CardClass);
 			FindFProperty<FClassProperty>(Rat->GetClass(), TEXT("CapturedRatClass"))
 				->SetObjectPropertyValue_InContainer(Rat, AMouseCapturedRatActor::StaticClass());
+			FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("MaxHealth"))
+				->SetPropertyValue_InContainer(Rat, InitialHealth);
 			Rat->FinishSpawning(Transform);
 		}
 		return Rat;
@@ -114,7 +118,7 @@ struct FFixture
 	AMouseRatCardActor* Capture(FAutomationTestBase& Test, const FRatCaptureContext& Context = FRatCaptureContext(),
 		AMouseCapturedRatActor** OutBody = nullptr)
 	{
-		AMouseRatCharacter* Rat = SpawnRat();
+		AMouseRatCharacter* Rat = SpawnRat(true, 10.0f);
 		if (!Test.TestNotNull(TEXT("Spawned rat"), Rat)) { return nullptr; }
 		AMouseRatCardActor* Card = nullptr;
 		const FDelegateHandle Handle = World->AddOnActorSpawnedHandler(
@@ -243,7 +247,7 @@ bool FMouseObjectiveCaptureValidationTest::RunTest(const FString& Parameters)
 	if (!F.Initialize(*this, false, 0)) { return false; }
 	TestEqual(TEXT("Waiting before explicit start"), F.GameState->GetRoundState().Phase, ERoundPhase::Waiting);
 	TestFalse(TEXT("Waiting cannot finish"), F.GameMode->FinishRound(true));
-	AMouseRatCharacter* Rat = F.SpawnRat();
+	AMouseRatCharacter* Rat = F.SpawnRat(true, 10.0f);
 	if (!TestNotNull(TEXT("Waiting rat"), Rat)) { return false; }
 	TestFalse(TEXT("Cannot capture before round"), Rat->TryCapture());
 	TestTrue(TEXT("Start from Waiting"), F.GameMode->StartRound());
@@ -251,7 +255,7 @@ bool FMouseObjectiveCaptureValidationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Round and objective identities match"),
 		F.GameState->GetCollectionProgress().RoundId, F.GameState->GetRoundState().RoundId);
 	TestFalse(TEXT("Repeated start rejected"), F.GameMode->StartRound());
-	AMouseRatCharacter* InvalidRat = F.SpawnRat(false);
+	AMouseRatCharacter* InvalidRat = F.SpawnRat(false, 10.0f);
 	if (!TestNotNull(TEXT("Invalid-definition rat"), InvalidRat)) { return false; }
 	TestFalse(TEXT("Invalid definition rejected"), InvalidRat->TryCapture());
 	TestTrue(TEXT("Rejected capture keeps rat alive"), IsValid(InvalidRat));
@@ -298,7 +302,7 @@ bool FMouseTeamInventoryEmptySpeciesTest::RunTest(const FString& Parameters)
 	MouseRoundObjectiveTests::FFixture F;
 	if (!F.Initialize(*this)) { return false; }
 	F.Definition->RatId = NAME_None;
-	AMouseRatCharacter* Rat = F.SpawnRat();
+	AMouseRatCharacter* Rat = F.SpawnRat(true, 10.0f);
 	if (!TestNotNull(TEXT("Rat with missing species key"), Rat)) { return false; }
 
 	int32 SpawnedCards = 0;
@@ -384,7 +388,7 @@ bool FMouseCapturePairTest::RunTest(const FString& Parameters)
 	MouseRoundObjectiveTests::FFixture F;
 	if (!F.Initialize(*this)) { return false; }
 	AMouseMouseCharacter* Player = F.SpawnPlayer();
-	AMouseRatCharacter* Rat = F.SpawnRat();
+	AMouseRatCharacter* Rat = F.SpawnRat(true, 10.0f);
 	if (!Player || !Rat) { return false; }
 
 	AMouseRatCardActor* PendingCard = nullptr;
@@ -508,6 +512,9 @@ bool FMouseBubbleLiveCatchTest::RunTest(const FString& Parameters)
 		F.TickUntil([&] { return Rat->IsBubbleWrapped(); }))) { return false; }
 	TestEqual(TEXT("A hit leaves the rat alive at full HP"), Rat->GetHealth(), 100.0f);
 	TestFalse(TEXT("A wrapped rat cannot stack another wrap"), Rat->TryWrapInBubble());
+	Rat->Interact_Implementation(PlayerPawn);
+	TestTrue(TEXT("In-range E leaves a full-health rat wrapped"), IsValid(Rat) && Rat->IsBubbleWrapped());
+	FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("Health"))->SetPropertyValue_InContainer(Rat, 10.0f);
 	const FVector NearPosition = PlayerPawn->GetActorLocation();
 	PlayerPawn->SetActorLocation(NearPosition - ShotDirection * 500.0);
 	Rat->Interact_Implementation(PlayerPawn);
@@ -532,6 +539,120 @@ bool FMouseBubbleLiveCatchTest::RunTest(const FString& Parameters)
 	++Card;
 	TestFalse(TEXT("Only one pair spawned"), static_cast<bool>(Body) || static_cast<bool>(Card));
 	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseLiveCaptureBoundariesTest, "MouseMouse.P3A51.LiveCaptureHealthBoundaries",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseLiveCaptureBoundariesTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	UClass* CageClass = LoadClass<AMouseDeployableCaptureTool>(nullptr,
+		TEXT("/Game/MouseGame/Blueprints/BP_RatCage.BP_RatCage_C"));
+	if (!TestNotNull(TEXT("Real cage Blueprint"), CageClass)) { return false; }
+	struct FCaptureCase { float Health; bool bAccepted; };
+	const FCaptureCase Cases[] = {{11.0f, false}, {10.01f, false}, {10.0f, true}, {9.5f, true}, {0.0f, false}};
+	for (bool bUseCage : {false, true})
+	{
+		for (const FCaptureCase& Case : Cases)
+		{
+			FFixture F;
+			if (!F.Initialize(*this)) { return false; }
+			const FString Label = FString::Printf(TEXT("%s at %.2f HP"), bUseCage ? TEXT("Cage") : TEXT("Bubble E"), Case.Health);
+			AMouseRatCharacter* Rat = F.SpawnRat();
+			if (!Rat) { return false; }
+			const FFloatProperty* HealthProperty = FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("Health"));
+			AMouseDeployableCaptureTool* Cage = nullptr;
+			if (bUseCage)
+			{
+				Cage = F.World->SpawnActor<AMouseDeployableCaptureTool>(CageClass, FVector(0, 0, 75), FRotator::ZeroRotator);
+				if (!Cage) { return false; }
+				// Start already deployed here to exercise the real Blueprint's capture box and Triggered event.
+				const FEnumProperty* State = FindFProperty<FEnumProperty>(Cage->GetClass(), TEXT("ToolState"));
+				State->GetUnderlyingProperty()->SetIntPropertyValue(State->ContainerPtrToValuePtr<void>(Cage),
+					static_cast<uint64>(ECaptureToolState::Armed));
+				Cage->ProcessEvent(Cage->FindFunctionChecked(TEXT("OnRep_ToolState")), nullptr);
+				HealthProperty->SetPropertyValue_InContainer(Rat, Case.Health);
+				Rat->SetActorLocation(Cage->GetCaptureArea()->GetComponentLocation());
+				TestEqual(Label + TEXT(" tool state"), Cage->GetToolState(),
+					Case.bAccepted ? ECaptureToolState::Triggered : ECaptureToolState::Armed);
+				if (!Case.bAccepted)
+				{
+					TestTrue(Label + TEXT(" still enabled for the next rat"), Cage->GetCaptureArea()->IsCaptureEnabled());
+				}
+			}
+			else
+			{
+				AMouseMouseCharacter* Player = F.SpawnPlayer();
+				APlayerController* Controller = F.World->SpawnActor<APlayerController>();
+				if (!Player || !Controller) { return false; }
+				Player->SetActorLocation(FVector(-180, 0, 98));
+				Controller->Possess(Player);
+				PlaceBubbleTestRat(*Rat, FVector::ZeroVector);
+				if (!TestTrue(Label + TEXT(" starts wrapped"), Rat->TryWrapInBubble())) { return false; }
+				HealthProperty->SetPropertyValue_InContainer(Rat, Case.Health);
+				Rat->Interact_Implementation(Player);
+				if (!Case.bAccepted)
+				{
+					TestTrue(Label + TEXT(" leaves wrap available"), IsValid(Rat) && Rat->IsBubbleWrapped());
+				}
+			}
+			TestEqual(Label + TEXT(" Wild rat converted"), !IsValid(Rat), Case.bAccepted);
+			TActorIterator<AMouseRatCardActor> Card(F.World);
+			TActorIterator<AMouseCapturedRatActor> Body(F.World);
+			if (Case.bAccepted && TestTrue(Label + TEXT(" produced both pickups"), Card && Body))
+			{
+				TestEqual(Label + TEXT(" alive"), Body->GetLifeState(), ERatCapturedLifeState::Alive);
+				TestEqual(Label + TEXT(" base reward"), Body->GetBodyData().GetRewardMultiplier(), 1);
+				TestEqual(Label + TEXT(" paired GUID"), Body->GetBodyData().SourceCardInstanceId, Card->GetCardInstance().InstanceId);
+				++Card;
+				++Body;
+			}
+			TestFalse(Label + TEXT(" no extra products"), static_cast<bool>(Card) || static_cast<bool>(Body));
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseCageRechecksHealthTest, "MouseMouse.P3A51.CageRechecksAlreadyOverlappingRat",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseCageRechecksHealthTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1000, 1000, 20));
+	AddBubbleTestSurface(*F.World, FVector(220, 0, 170), FVector(20, 150, 170));
+	AActor* Cage = F.World->SpawnActor<AActor>();
+	URatCaptureAreaComponent* Area = NewObject<URatCaptureAreaComponent>(Cage);
+	Cage->SetRootComponent(Area);
+	Cage->AddInstanceComponent(Area);
+	Area->SetBoxExtent(FVector(300, 250, 200));
+	Area->CaptureContext.CaptureMethod = FGameplayTag::RequestGameplayTag(TEXT("Capture.Method.Cage"));
+	Area->RegisterComponent();
+
+	AMouseRatCharacter* Rat = F.SpawnRat();
+	if (!Rat) { return false; }
+	PlaceBubbleTestRat(*Rat, FVector::ZeroVector);
+	if (!TestTrue(TEXT("Full-health rat is inside the active volume"), Area->IsOverlappingActor(Rat) && Area->IsCaptureEnabled()))
+	{
+		return false;
+	}
+	const FStructProperty* Impact = FindFProperty<FStructProperty>(Rat->GetClass(), TEXT("BubbleImpactSettings"));
+	Impact->ContainerPtrToValuePtr<FRatBubbleImpactSettings>(Rat)->MaximumDamage = 95.0f;
+	if (!TestTrue(TEXT("Rat can wrap"), Rat->TryWrapInBubble()) ||
+		!TestTrue(TEXT("Rat receives a wind impulse"), Rat->ApplyBubbleWind(FVector(1300, 0, 0))))
+	{
+		return false;
+	}
+	if (!TestTrue(TEXT("The live cage catches on health crossing without re-entry"),
+		F.TickUntil([&] { return !IsValid(Rat); }))) { return false; }
+	TestEqual(TEXT("Actual impact leaves 5 HP"), Rat->GetHealth(), 5.0f);
+	const TActorIterator<AMouseCapturedRatActor> Body(F.World);
+	return TestTrue(TEXT("The volume converts the injured rat alive"), Body &&
+		Body->GetLifeState() == ERatCapturedLifeState::Alive &&
+		Body->GetBodyData().CaptureMethod == Area->CaptureContext.CaptureMethod);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBubbleWindPropsTest, "MouseMouse.P3A5.FlightAndPackedPropUseSharedWind",
@@ -675,6 +796,7 @@ bool FMouseBubbleCollisionTest::RunTest(const FString& Parameters)
 			if (Product->IsA<AMouseRatCardActor>() && IsValid(WallRat))
 			{
 				++RivalRequests;
+				TestEqual(TEXT("Impact locks the result at exactly zero HP"), WallRat->GetHealth(), 0.0f);
 				TestFalse(TEXT("Competing capture cannot win while impact products commit"),
 					WallRat->TryCapture(FRatCaptureContext::BubbleCatch()));
 			}
