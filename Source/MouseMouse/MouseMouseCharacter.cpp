@@ -15,6 +15,9 @@
 #include "Interaction/MouseInteractable.h"
 #include "Net/UnrealNetwork.h"
 #include "Items/MousePickupActor.h"
+#include "Items/Tools/MouseBubbleVisualComponent.h"
+#include "Items/Tools/MousePackedPropShell.h"
+#include "TimerManager.h"
 
 #include "MouseMouse.h"
 
@@ -22,6 +25,10 @@ AMouseMouseCharacter::AMouseMouseCharacter()
 {
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);
+
+	ControlBubbleVisual = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Control Bubble"));
+	ControlBubbleVisual->SetupAttachment(GetRootComponent());
+	ControlBubbleVisual->SetVisibility(false);
 	
 	// Create the interaction component
 	InteractionComponent = CreateDefaultSubobject<UMouseInteractionComponent>(TEXT("Interaction Component"));
@@ -70,6 +77,58 @@ void AMouseMouseCharacter::GetLifetimeReplicatedProps(
 		AMouseMouseCharacter,
 		HeldActor
 	);
+	DOREPLIFETIME(AMouseMouseCharacter, bBubbleControlled);
+}
+
+bool AMouseMouseCharacter::CanReceiveVolleyEffect() const
+{
+	return IsValid(GetController()) && !IsActorBeingDestroyed() && GetCharacterMovement()->IsActive();
+}
+
+void AMouseMouseCharacter::ApplyBubbleControl()
+{
+	if (!HasAuthority() || !CanReceiveVolleyEffect() || bBubbleControlled)
+	{
+		return;
+	}
+	StopJumping();
+	GetCharacterMovement()->StopMovementImmediately();
+	bBubbleControlled = true;
+	OnRep_BubbleControlled();
+	GetWorldTimerManager().SetTimer(BubbleControlTimer, this, &ThisClass::EndBubbleControl, BubbleControlSeconds, false);
+	ForceNetUpdate();
+}
+
+void AMouseMouseCharacter::EndBubbleControl()
+{
+	bBubbleControlled = false;
+	OnRep_BubbleControlled();
+	ForceNetUpdate();
+}
+
+void AMouseMouseCharacter::OnRep_BubbleControlled()
+{
+	ControlBubbleVisual->Resize(GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 1.1f);
+	ControlBubbleVisual->SetVisibility(bBubbleControlled);
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (bBubbleControlled && !NormalMaxAcceleration)
+	{
+		NormalMaxAcceleration = Movement->MaxAcceleration;
+		Movement->MaxAcceleration = 0.0f;
+	}
+	else if (!bBubbleControlled && NormalMaxAcceleration)
+	{
+		Movement->MaxAcceleration = NormalMaxAcceleration.GetValue();
+		NormalMaxAcceleration.Reset();
+	}
+}
+
+void AMouseMouseCharacter::ApplyVolleyKnockback(const FVector& ImpactVelocity)
+{
+	if (HasAuthority() && CanReceiveVolleyEffect() && !ImpactVelocity.ContainsNaN())
+	{
+		GetCharacterMovement()->AddImpulse((ImpactVelocity * 0.48).GetClampedToMaxSize(620.0), true);
+	}
 }
 
 bool AMouseMouseCharacter::TryPickupActor(
@@ -153,6 +212,8 @@ void AMouseMouseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		if (DropAction)
 		{
 			EnhancedInputComponent->BindAction(DropAction, ETriggerEvent::Started, this, &AMouseMouseCharacter::DropInput);
+			EnhancedInputComponent->BindAction(DropAction, ETriggerEvent::Completed, this, &AMouseMouseCharacter::DropCompletedInput);
+			EnhancedInputComponent->BindAction(DropAction, ETriggerEvent::Canceled, this, &AMouseMouseCharacter::DropCanceledInput);
 		}
 
 		// Primary use is intentionally item-agnostic. The held pickup owns its
@@ -232,6 +293,14 @@ void AMouseMouseCharacter::InteractInput()
 
 void AMouseMouseCharacter::DropInput()
 {
+	if (AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(HeldActor))
+	{
+		LocalChargeShell = Shell;
+		LocalChargeStarted = GetWorld()->GetTimeSeconds();
+		Shell->ShowLocalCharge(0.0f);
+		ServerStartBubbleDrop(Shell);
+		return;
+	}
 	if (HasAuthority())
 	{
 		TryDropHeldActor();
@@ -239,6 +308,50 @@ void AMouseMouseCharacter::DropInput()
 	else
 	{
 		ServerDropHeldActor();
+	}
+}
+
+void AMouseMouseCharacter::DropCompletedInput()
+{
+	EndLocalDropCharge(false);
+}
+
+void AMouseMouseCharacter::DropCanceledInput()
+{
+	EndLocalDropCharge(true);
+}
+
+void AMouseMouseCharacter::EndLocalDropCharge(bool bCanceled)
+{
+	if (AMousePackedPropShell* Shell = LocalChargeShell.Get(); Shell && HeldActor == Shell)
+	{
+		ServerFinishBubbleDrop(Shell, bCanceled);
+	}
+	LocalChargeShell.Reset();
+}
+
+void AMouseMouseCharacter::UpdateLocalThrowCharge()
+{
+	if (AMousePackedPropShell* Shell = LocalChargeShell.Get(); Shell && HeldActor == Shell)
+	{
+		const double Duration = GetWorld()->GetTimeSeconds() - LocalChargeStarted;
+		Shell->ShowLocalCharge(FMath::Clamp(Duration / Shell->GetFullChargeTime(), 0.0, 1.0));
+	}
+}
+
+void AMouseMouseCharacter::ServerStartBubbleDrop_Implementation(AMousePackedPropShell* Shell)
+{
+	if (IsValid(Shell) && HeldActor == Shell)
+	{
+		Shell->StartReleaseCharge(*this);
+	}
+}
+
+void AMouseMouseCharacter::ServerFinishBubbleDrop_Implementation(AMousePackedPropShell* Shell, bool bCanceled)
+{
+	if (IsValid(Shell) && HeldActor == Shell)
+	{
+		Shell->FinishReleaseCharge(*this, bCanceled);
 	}
 }
 
@@ -292,7 +405,10 @@ void AMouseMouseCharacter::ServerInteract_Implementation(AActor* TargetActor)
 
 void AMouseMouseCharacter::ServerDropHeldActor_Implementation()
 {
-	TryDropHeldActor();
+	if (!Cast<AMousePackedPropShell>(HeldActor))
+	{
+		TryDropHeldActor();
+	}
 }
 
 void AMouseMouseCharacter::TryExecuteInteraction(
@@ -370,8 +486,16 @@ void AMouseMouseCharacter::TryExecuteInteraction(
 		const auto HitsTarget = [&](const FVector& End)
 		{
 			FHitResult Hit;
-			return World->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, QueryParams) &&
-				Hit.GetActor() == TargetActor;
+			if (!World->LineTraceSingleByChannel(Hit, ViewLocation, End, ECC_Visibility, QueryParams))
+			{
+				return false;
+			}
+			if (Hit.GetActor() == TargetActor)
+			{
+				return true;
+			}
+			const AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(TargetActor);
+			return Shell && Shell->IsFreeForVolley() && Shell->GetPayload() == Hit.GetActor();
 		};
 		bHasClearInteraction = HitsTarget(TargetActor->GetActorLocation());
 		if (!bHasClearInteraction && TargetActor->IsA<AMousePickupActor>())
@@ -423,7 +547,7 @@ void AMouseMouseCharacter::DoAim(float Yaw, float Pitch)
 
 void AMouseMouseCharacter::DoMove(float Right, float Forward)
 {
-	if (GetController())
+	if (GetController() && !bBubbleControlled)
 	{
 		// pass the move inputs
 		AddMovementInput(GetActorRightVector(), Right);
@@ -433,12 +557,19 @@ void AMouseMouseCharacter::DoMove(float Right, float Forward)
 
 void AMouseMouseCharacter::DoJumpStart()
 {
-	// pass Jump to the character
-	Jump();
+	if (!bBubbleControlled)
+	{
+		Jump();
+	}
 }
 
 void AMouseMouseCharacter::DoJumpEnd()
 {
 	// pass StopJumping to the character
 	StopJumping();
+}
+
+bool AMouseMouseCharacter::CanJumpInternal_Implementation() const
+{
+	return !bBubbleControlled && Super::CanJumpInternal_Implementation();
 }

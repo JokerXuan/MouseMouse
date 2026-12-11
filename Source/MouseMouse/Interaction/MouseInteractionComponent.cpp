@@ -6,6 +6,7 @@
 #include "Camera/CameraComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Interaction/MouseInteractable.h"
+#include "Items/Tools/MousePackedPropShell.h"
 #include "MouseMouseCharacter.h"
 
 // Sets default values for this component's properties
@@ -105,7 +106,8 @@ AActor* UMouseInteractionComponent::FindInteractable(bool bAllowDebugDraw) const
 	if (!HitActor->GetClass()->ImplementsInterface(
 		UMouseInteractable::StaticClass()))
 	{
-		return nullptr;
+		AMousePackedPropShell* Shell = AMousePackedPropShell::FindForActor(*HitActor);
+		return Shell && Shell->GetPayload() == HitActor && Shell->IsFreeForVolley() ? Shell : nullptr;
 	}
 
 	// 12. 找到了合法可交互 Actor

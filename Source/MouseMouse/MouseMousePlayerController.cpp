@@ -70,12 +70,13 @@ void AMouseMousePlayerController::EndPlay(EEndPlayReason::Type EndPlayReason)
 
 void AMouseMousePlayerController::UpdateTargetStatus()
 {
-	const AMouseMouseCharacter* PlayerCharacter = Cast<AMouseMouseCharacter>(GetPawn());
+	AMouseMouseCharacter* PlayerCharacter = Cast<AMouseMouseCharacter>(GetPawn());
 	const UCameraComponent* Camera = PlayerCharacter ? PlayerCharacter->GetFirstPersonCameraComponent() : nullptr;
 	if (!Camera)
 	{
 		return;
 	}
+	PlayerCharacter->UpdateLocalThrowCharge();
 
 	const UMouseInteractionComponent* Interaction = PlayerCharacter->GetInteractionComponent();
 	if (AMouseCapturedRatActor* Body = Interaction ? Cast<AMouseCapturedRatActor>(Interaction->FindInteractable()) : nullptr)

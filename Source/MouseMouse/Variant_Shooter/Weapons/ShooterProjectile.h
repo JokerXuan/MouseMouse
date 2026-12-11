@@ -7,7 +7,7 @@
 #include "ShooterProjectile.generated.h"
 
 class USphereComponent;
-class UProjectileMovementComponent;
+class UMouseDeflectableFlight;
 class ACharacter;
 class UPrimitiveComponent;
 
@@ -25,7 +25,7 @@ class MOUSEMOUSE_API AShooterProjectile : public AActor
 
 	/** Handles movement for the projectile */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
-	UProjectileMovementComponent* ProjectileMovement;
+	UMouseDeflectableFlight* ProjectileMovement;
 
 protected:
 
@@ -89,7 +89,8 @@ protected:
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
 
 	/** Handles collision */
-	virtual void NotifyHit(class UPrimitiveComponent* MyComp, AActor* Other, UPrimitiveComponent* OtherComp, bool bSelfMoved, FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit) override;
+	UFUNCTION()
+	void OnProjectileStopped(const FHitResult& Hit);
 
 protected:
 

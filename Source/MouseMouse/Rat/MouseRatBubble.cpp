@@ -7,6 +7,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interaction/MouseInteractionComponent.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
+#include "Items/Tools/MousePackedPropShell.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
 #include "Rat/MouseRatAIController.h"
@@ -30,6 +32,7 @@ void AMouseRatCharacter::BeginPlay()
 	const double HeightOffset = 26.0 / FMath::Max(0.05, FMath::Abs(GetActorScale3D().Z));
 	HealthBar->SetRelativeLocation(FVector(0.0, 0.0, Capsule->GetUnscaledCapsuleHalfHeight() + HeightOffset));
 	HealthBar->SetDrawSize(FVector2D(258.0, 90.0));
+	ResetVolleyBadge();
 	OnRep_BubbleWrapped();
 }
 
@@ -43,26 +46,32 @@ bool AMouseRatCharacter::CanBeginBubbleCapture() const
 	return State && State->GetRoundState().Phase == ERoundPhase::InProgress;
 }
 
-bool AMouseRatCharacter::TryWrapInBubble()
+bool AMouseRatCharacter::TryWrapInBubble(APawn* Source)
 {
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!bCanBeBubbleWrapped || bBubbleWrapped || !CanBeginBubbleCapture() ||
+	if (!bCanBeBubbleWrapped || IsVolleyRat() || bBubbleWrapped || !CanBeginBubbleCapture() ||
 		!Movement->IsActive() || Movement->MovementMode == MOVE_None)
 	{
 		return false;
 	}
 
+	const float Duration = FMath::Max(0.25f, BubbleDuration);
+	BubbleCarrier = AMousePackedPropShell::WrapRat(*this, Duration);
+	if (!BubbleCarrier.IsValid())
+	{
+		return false;
+	}
 	bBubbleWrapped = true;
-	ResetBubbleHeight();
+	SetInstigator(Source);
+	FinishImpactFlight();
 	DropCarriedTool();
 	if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
 	{
 		AI->InterruptForExternalMovement();
 	}
 	Movement->StopMovementImmediately();
-	Movement->SetMovementMode(MOVE_Falling);
-	Movement->Velocity.Z = FMath::Max(0.0f, BubbleLiftSpeed);
-	GetWorldTimerManager().SetTimer(BubbleExpiryTimer, this, &ThisClass::ExpireBubble, FMath::Max(0.25f, BubbleDuration));
+	Movement->SetMovementMode(MOVE_Flying);
+	GetWorldTimerManager().SetTimer(BubbleExpiryTimer, this, &ThisClass::ExpireBubble, Duration);
 	OnRep_BubbleWrapped();
 	ForceNetUpdate();
 	return true;
@@ -70,9 +79,9 @@ bool AMouseRatCharacter::TryWrapInBubble()
 
 void AMouseRatCharacter::Interact_Implementation(AActor* Interactor)
 {
-	const AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Interactor);
+	AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Interactor);
 	if (!Player || !Player->GetController() || Player->GetWorld() != GetWorld() ||
-		!bBubbleWrapped || !CanBeginBubbleCapture())
+		!bBubbleWrapped || bBubbleCarried || !BubbleCarrier.IsValid() || !CanBeginBubbleCapture())
 	{
 		return;
 	}
@@ -89,39 +98,192 @@ void AMouseRatCharacter::Interact_Implementation(AActor* Interactor)
 	if (GetWorld()->LineTraceSingleByChannel(Hit, View, GetActorLocation(), ECC_Visibility, Query) &&
 		Hit.GetActor() == this)
 	{
-		TryCapture(FRatCaptureContext::BubbleCatch());
+		Player->TryPickupActor(BubbleCarrier.Get());
 	}
 }
 
 bool AMouseRatCharacter::ApplyBubbleWind(const FVector& VelocityChange)
 {
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!bBubbleWrapped || !CanBeginBubbleCapture() || VelocityChange.ContainsNaN() ||
+	if (!bBubbleWrapped || bBubbleCarried || !CanBeginBubbleCapture() || VelocityChange.ContainsNaN() ||
 		!Movement->IsActive() || Movement->MovementMode == MOVE_None)
 	{
 		return false;
 	}
 
 	FVector Result = (Movement->Velocity + VelocityChange * BubbleWindResponse).GetClampedToMaxSize(BubbleMaxWindSpeed);
-	if (Movement->IsMovingOnGround())
+	if (!bImpactFlight && FMath::Abs(VelocityChange.Z) < 1.0 && !Result.IsNearlyZero())
 	{
-		if (Result.Z > 0.0)
+		Result.Z = FMath::Max(Result.Z, 125.0);
+	}
+	StartImpactFlight(Result, true);
+	return true;
+}
+
+bool AMouseRatCharacter::ApplyVolleyWind(const FVector& VelocityChange)
+{
+	if (!IsVolleyRat() || !CanBeginBubbleCapture() || VelocityChange.ContainsNaN() || VelocityChange.IsNearlyZero())
+	{
+		return false;
+	}
+	if (!bImpactFlight)
+	{
+		DropCarriedTool();
+		if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
 		{
-			ResetBubbleHeight();
-			Movement->SetMovementMode(MOVE_Falling);
-		}
-		else
-		{
-			Result.Z = 0.0;
+			AI->InterruptForExternalMovement();
 		}
 	}
-	Movement->Velocity = Result;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	FVector Result = (Movement->Velocity + VelocityChange).GetClampedToMaxSize(BubbleMaxWindSpeed);
+	if (Movement->IsMovingOnGround())
+	{
+		Result.Z = FMath::Max(Result.Z, 110.0);
+	}
+	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + 0.45;
+	StartImpactFlight(Result, false);
 	return true;
+}
+
+void AMouseRatCharacter::SetBubbleCarried(bool bCarried)
+{
+	bBubbleCarried = bCarried;
+	FinishImpactFlight();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->SetMovementMode(bCarried ? MOVE_None : MOVE_Falling);
+	OnRep_BubbleWrapped();
+	ForceNetUpdate();
+}
+
+void AMouseRatCharacter::ReleaseBubbleCarry(const FVector& Velocity, APawn* Source)
+{
+	SetBubbleCarried(false);
+	if (bBubbleWrapped && Velocity.IsNearlyZero())
+	{
+		GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+	}
+	else if (!Velocity.IsNearlyZero())
+	{
+		SetInstigator(Source);
+		StartImpactFlight(Velocity, true);
+	}
+}
+
+void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, bool bFromBubble)
+{
+	if (!bImpactFlight)
+	{
+		ResetBubbleHeight();
+	}
+	bImpactFlight = true;
+	bBubbleImpactSource = bFromBubble;
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	GetCharacterMovement()->Velocity = Velocity;
+}
+
+void AMouseRatCharacter::FinishImpactFlight()
+{
+	bImpactFlight = false;
+	LastBubbleDefender = nullptr;
+	LastBubbleTarget = nullptr;
+	if (AActor* Contact = IgnoredFlightContact.Get())
+	{
+		GetCapsuleComponent()->IgnoreActorWhenMoving(Contact, false);
+	}
+	IgnoredFlightContact.Reset();
+	DeferredBubbleRedirect.Reset();
+	ResetBubbleHeight();
+}
+
+void AMouseRatCharacter::UpdateGentleBubble(const FVector& Push, float DeltaSeconds)
+{
+	if (!bBubbleWrapped || bBubbleCarried || bImpactFlight)
+	{
+		return;
+	}
+	const FVector Location = GetActorLocation();
+	const double HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BubbleRatSupport), false, this);
+	Query.AddIgnoredActor(BubbleCarrier.Get());
+	FHitResult Floor;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (!GetWorld()->LineTraceSingleByChannel(Floor, Location, Location - FVector::UpVector * (HalfHeight + 140.0),
+		ECC_Visibility, Query) || !Movement->IsWalkable(Floor))
+	{
+		StartImpactFlight(Movement->Velocity, true);
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now >= NextBubbleDriftTime)
+	{
+		BubbleDrift = FMath::VRand().GetSafeNormal2D() * BubbleDriftSpeed;
+		NextBubbleDriftTime = Now + FMath::FRandRange(0.9, 1.8);
+	}
+	const double TargetZ = Floor.ImpactPoint.Z + HalfHeight + BubbleFloatHeight;
+	FVector Desired = BubbleDrift + Push;
+	Desired.Z = FMath::Clamp((TargetZ - Location.Z) * 2.4, -60.0, 60.0);
+	Movement->SetMovementMode(MOVE_Flying);
+	Movement->Velocity = FMath::VInterpTo(Movement->Velocity, Desired, DeltaSeconds, 5.0f);
+}
+
+void AMouseRatCharacter::RedirectBubbleFlight(const FVector& Velocity, AMouseRatCharacter* Defender, AMouseMouseCharacter* Target)
+{
+	if (AActor* Previous = IgnoredFlightContact.Get())
+	{
+		GetCapsuleComponent()->IgnoreActorWhenMoving(Previous, false);
+	}
+	LastBubbleDefender = Defender;
+	LastBubbleTarget = Target;
+	IgnoredFlightContact = Defender;
+	IgnoreFlightContactUntil = GetWorld()->GetTimeSeconds() + 0.09;
+	GetCapsuleComponent()->IgnoreActorWhenMoving(Defender, true);
+	StartImpactFlight(Velocity, true);
+	ForceNetUpdate();
+}
+
+bool AMouseRatCharacter::HandleBubbleFlightContact(const FHitResult& Hit, const FVector& Velocity)
+{
+	if (!HasAuthority() || !bImpactFlight || !bBubbleImpactSource || bBubbleCarried)
+	{
+		return false;
+	}
+	if (AMouseRatCharacter* Defender = Cast<AMouseRatCharacter>(Hit.GetActor()))
+	{
+		FMouseVolleyResult Result;
+		if (Defender->TryVolleyFlight(*this, Velocity, Hit, Result))
+		{
+			RedirectBubbleFlight(Result.Velocity, Defender, Result.Target);
+			DeferredBubbleRedirect = Result.Velocity;
+			return true;
+		}
+	}
+	else if (AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Hit.GetActor()); Player && LastBubbleDefender)
+	{
+		Player->ApplyVolleyKnockback(Velocity);
+		LastBubbleDefender = nullptr;
+		LastBubbleTarget = nullptr;
+	}
+	return false;
+}
+
+void AMouseRatCharacter::UpdateBubbleFlightContact()
+{
+	if (DeferredBubbleRedirect)
+	{
+		GetCharacterMovement()->Velocity = DeferredBubbleRedirect.GetValue();
+		DeferredBubbleRedirect.Reset();
+	}
+	if (AActor* Contact = IgnoredFlightContact.Get(); Contact && GetWorld()->GetTimeSeconds() >= IgnoreFlightContactUntil &&
+		!GetCapsuleComponent()->Bounds.GetBox().Intersect(Contact->GetComponentsBoundingBox()))
+	{
+		GetCapsuleComponent()->IgnoreActorWhenMoving(Contact, false);
+		IgnoredFlightContact.Reset();
+	}
 }
 
 void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector& IncomingVelocity, bool bLanding)
 {
-	if (!bBubbleWrapped || !CanBeginBubbleCapture() || !Hit.IsValidBlockingHit())
+	if (!bImpactFlight || bBubbleCarried || !CanBeginBubbleCapture() || !Hit.IsValidBlockingHit())
 	{
 		return;
 	}
@@ -144,7 +306,8 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 	if (Health <= 0.0f)
 	{
 		// Lock the result now and spawn the paired pickups after the movement step.
-		PendingBubbleDefeat = FRatCaptureContext::BubbleImpact(Impact.Method, Impact.RewardMultiplier);
+		PendingBubbleDefeat = bBubbleImpactSource ? FRatCaptureContext::BubbleImpact(Impact.Method, Impact.RewardMultiplier) :
+			FRatCaptureContext::WindImpact(Impact.Method, Impact.RewardMultiplier);
 		PendingBubbleDefeatRoundId = GetWorld()->GetGameState<AMouseMouseGameState>()->GetRoundState().RoundId;
 		BubbleDefeatTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::ResolveBubbleDefeat);
 	}
@@ -154,11 +317,12 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 		GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::RetryOverlappingLiveCaptureAreas);
 	}
 	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + BubbleStaggerSeconds;
+	FinishImpactFlight();
 	ClearBubble();
 	OnRep_Health(Previous);
 	ForceNetUpdate();
 
-	UE_LOG(LogMouseMouse, Verbose, TEXT("Bubble impact on '%s': %s damage %.1f HP %.1f height %.1f"),
+	UE_LOG(LogMouseMouse, Verbose, TEXT("Rat flight impact on '%s': %s damage %.1f HP %.1f height %.1f"),
 		*GetNameSafe(this), *UEnum::GetValueAsString(Impact.Method), Impact.Damage, Health, FallHeight);
 }
 
@@ -213,6 +377,16 @@ void AMouseRatCharacter::ClearBubble()
 	{
 		bBubbleWrapped = false;
 		GetWorldTimerManager().ClearTimer(BubbleExpiryTimer);
+		AMousePackedPropShell* Carrier = BubbleCarrier.Get();
+		BubbleCarrier.Reset();
+		if (IsValid(Carrier))
+		{
+			Carrier->Destroy();
+		}
+		if (GetCharacterMovement()->MovementMode == MOVE_Flying)
+		{
+			GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+		}
 		OnRep_BubbleWrapped();
 		ForceNetUpdate();
 	}
@@ -221,7 +395,13 @@ void AMouseRatCharacter::ClearBubble()
 void AMouseRatCharacter::OnRep_BubbleWrapped()
 {
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, bBubbleWrapped ? ECR_Block : UnwrappedVisibility);
+	SetActorEnableCollision(!bBubbleCarried);
 	BubbleVisual->SetVisibility(bBubbleWrapped);
+}
+
+void AMouseRatCharacter::RefreshBubbleVisibility(bool bVisible)
+{
+	BubbleVisual->SetVisibility(bBubbleWrapped && bVisible);
 }
 
 void AMouseRatCharacter::OnRep_Health(float PreviousHealth)
@@ -237,8 +417,9 @@ void AMouseRatCharacter::ShowHealthBar(float Seconds)
 	FText Label = FText::Format(LOCTEXT("Health", "{0} HP"), FText::AsNumber(FMath::CeilToInt(Health)));
 	if (bBubbleWrapped && Health > 0.0f)
 	{
-		const FText Prompt = MeetsLiveCaptureHealthRequirement() ? LOCTEXT("CatchPrompt", "E 活捉") :
-			FText::Format(LOCTEXT("CatchHealthRequirement", "活捉需要 {0} HP 或以下"), FText::AsNumber(LiveCaptureHealthLimit));
+		const FText Prompt = bBubbleCarried ?
+			(MeetsLiveCaptureHealthRequirement() ? LOCTEXT("CatchPrompt", "左键活捉") :
+			LOCTEXT("CatchHealthRequirement", "活捉需要 10 HP 或以下")) : LOCTEXT("PickUpBubble", "E 拾取泡泡");
 		Label = FText::Format(LOCTEXT("HealthWithCatchPrompt", "{0}\n{1}"), Label, Prompt);
 	}
 	HealthBar->ShowStatus(Label, Health / FMath::Max(MaxHealth, 1.0f), Seconds);

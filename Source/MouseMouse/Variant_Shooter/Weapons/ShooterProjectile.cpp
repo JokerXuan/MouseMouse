@@ -3,7 +3,8 @@
 
 #include "ShooterProjectile.h"
 #include "Components/SphereComponent.h"
-#include "GameFramework/ProjectileMovementComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
+#include "MouseMouseCharacter.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/DamageType.h"
@@ -16,6 +17,8 @@
 AShooterProjectile::AShooterProjectile()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(true);
 
 	// create the collision component and assign it as the root
 	RootComponent = CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("Collision Component"));
@@ -26,11 +29,12 @@ AShooterProjectile::AShooterProjectile()
 	CollisionComponent->CanCharacterStepUpOn = ECanBeCharacterBase::ECB_No;
 
 	// create the projectile movement component. No need to attach it because it's not a Scene Component
-	ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Projectile Movement"));
+	ProjectileMovement = CreateDefaultSubobject<UMouseDeflectableFlight>(TEXT("Projectile Movement"));
 
 	ProjectileMovement->InitialSpeed = 3000.0f;
 	ProjectileMovement->MaxSpeed = 3000.0f;
-	ProjectileMovement->bShouldBounce = true;
+	ProjectileMovement->bShouldBounce = false;
+	ProjectileMovement->OnProjectileStop.AddDynamic(this, &ThisClass::OnProjectileStopped);
 
 	// set the default damage type
 	HitDamageType = UDamageType::StaticClass();
@@ -39,6 +43,7 @@ AShooterProjectile::AShooterProjectile()
 void AShooterProjectile::BeginPlay()
 {
 	Super::BeginPlay();
+	ProjectileMovement->bShouldBounce = false;
 	
 	// ignore the pawn that shot this projectile
 	CollisionComponent->IgnoreActorWhenMoving(GetInstigator(), true);
@@ -52,10 +57,10 @@ void AShooterProjectile::EndPlay(EEndPlayReason::Type EndPlayReason)
 	GetWorld()->GetTimerManager().ClearTimer(DestructionTimer);
 }
 
-void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Other, class UPrimitiveComponent* OtherComp, bool bSelfMoved, FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit)
+void AShooterProjectile::OnProjectileStopped(const FHitResult& Hit)
 {
 	// ignore if we've already hit something else
-	if (bHit)
+	if (bHit || !HasAuthority())
 	{
 		return;
 	}
@@ -77,7 +82,7 @@ void AShooterProjectile::NotifyHit(class UPrimitiveComponent* MyComp, AActor* Ot
 	} else {
 
 		// single hit projectile. Process the collided actor
-		ProcessHit(Other, OtherComp, Hit.ImpactPoint, -Hit.ImpactNormal);
+		ProcessHit(Hit.GetActor(), Hit.GetComponent(), Hit.ImpactPoint, -Hit.ImpactNormal);
 
 	}
 
@@ -111,7 +116,7 @@ void AShooterProjectile::ExplosionCheck(const FVector& ExplosionCenter)
 
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(this);
-	if (!bDamageOwner)
+	if (!bDamageOwner && !ProjectileMovement->GetLastVolley().Defender)
 	{
 		QueryParams.AddIgnoredActor(GetInstigator());
 	}
@@ -145,15 +150,21 @@ void AShooterProjectile::ProcessHit(AActor* HitActor, UPrimitiveComponent* HitCo
 	if (ACharacter* HitCharacter = Cast<ACharacter>(HitActor))
 	{
 		// ignore the owner of this projectile
-		if (HitCharacter != GetOwner() || bDamageOwner)
+		if (HitCharacter != GetOwner() || bDamageOwner || ProjectileMovement->GetLastVolley().Defender)
 		{
 			// apply damage to the character
-			UGameplayStatics::ApplyDamage(HitCharacter, HitDamage, GetInstigator()->GetController(), this, HitDamageType);
+			UGameplayStatics::ApplyDamage(HitCharacter, HitDamage,
+				GetInstigator() ? GetInstigator()->GetController() : nullptr, this, HitDamageType);
+			if (AMouseMouseCharacter* MousePlayer = Cast<AMouseMouseCharacter>(HitCharacter);
+				MousePlayer && ProjectileMovement->GetLastVolley().Defender)
+			{
+				MousePlayer->ApplyVolleyKnockback(ProjectileMovement->GetLastVolley().Velocity);
+			}
 		}
 	}
 
 	// have we hit a physics object?
-	if (HitComp->IsSimulatingPhysics())
+	if (HitComp && HitComp->IsSimulatingPhysics())
 	{
 		// give some physics impulse to the object
 		HitComp->AddImpulseAtLocation(HitDirection * PhysicsForce, HitLocation);

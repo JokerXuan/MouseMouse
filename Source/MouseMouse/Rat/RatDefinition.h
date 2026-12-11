@@ -45,6 +45,31 @@ struct MOUSEMOUSE_API FRatToolTheftSettings
 	float MaxCarrySeconds = 12.0f;
 };
 
+/** Reaction and active pursuit settings for a rat that can volley flying objects. */
+USTRUCT(BlueprintType)
+struct MOUSEMOUSE_API FRatVolleySettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley")
+	bool bEnabled = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley", meta = (ClampMin = "100"))
+	float TargetRange = 1250.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley", meta = (ClampMin = "1"))
+	float TeammateWeight = 3.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley", meta = (ClampMin = "100"))
+	float MinimumReturnSpeed = 820.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley", meta = (ClampMin = "50"))
+	float ActiveSearchRadius = 620.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Volley", meta = (ClampMin = "0"))
+	float PressureRadius = 155.0f;
+};
+
 /** Immutable identity data shared by a rat and its captured card. */
 UCLASS(BlueprintType)
 class MOUSEMOUSE_API URatDefinition : public UDataAsset
@@ -69,6 +94,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Behavior")
 	FRatToolTheftSettings ToolTheft;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Behavior")
+	FRatVolleySettings Volley;
 
 	/** Gameplay weight for captured-body processing. Physics mass is independent. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Processing", meta = (ClampMin = "0.01"))

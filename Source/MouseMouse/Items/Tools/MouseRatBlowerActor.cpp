@@ -11,6 +11,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Items/Tools/MouseBubbleProjectile.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
+#include "Items/Tools/MousePackedPropShell.h"
 #include "Kismet/GameplayStatics.h"
 #include "MouseMouse.h"
 #include "MouseMouseCharacter.h"
@@ -374,6 +376,11 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 	for (const FOverlapResult& Overlap : Overlaps)
 	{
 		AActor* Target = Overlap.GetActor();
+		AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(Target);
+		if (Shell)
+		{
+			Target = Shell->GetPayload();
+		}
 		if (!IsValid(Target) || Checked.Contains(Target) || Target->GetAttachParentActor())
 		{
 			continue;
@@ -382,6 +389,16 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Target);
 		AMouseBubbleProjectile* Bubble = Cast<AMouseBubbleProjectile>(Target);
 		AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Target);
+		if (!Shell && !Rat && !Bubble && !Player)
+		{
+			Shell = AMousePackedPropShell::FindForActor(*Target);
+		}
+		UMouseDeflectableFlight* PropFlight = !Rat && !Bubble && !Player && !Shell ?
+			Target->FindComponentByClass<UMouseDeflectableFlight>() : nullptr;
+		if (PropFlight && !PropFlight->IsPhysicalFlightActive())
+		{
+			PropFlight = nullptr;
+		}
 		AMouseDeployableCaptureTool* Tool = Cast<AMouseDeployableCaptureTool>(Target);
 		if (Tool && !Tool->CanSlideFromWind())
 		{
@@ -389,7 +406,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		}
 
 		UPrimitiveComponent* Prop = nullptr;
-		if (!Rat && !Bubble && !Player && !Tool)
+		if (!Rat && !Bubble && !Player && !Tool && !Shell && !PropFlight)
 		{
 			const AMousePickupActor* Pickup = Cast<AMousePickupActor>(Target);
 			if (Pickup && (Pickup->GetHolder() || !Pickup->CanBePickedUp()))
@@ -418,12 +435,13 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 
 		FCollisionQueryParams SightQuery(Query);
 		SightQuery.AddIgnoredActor(Target);
+		SightQuery.AddIgnoredActor(Shell);
 		if (GetWorld()->LineTraceTestByChannel(Origin, TargetPoint, ECC_Visibility, SightQuery))
 		{
 			continue;
 		}
 
-		const bool bAirborneTarget = Bubble || (Rat && Rat->IsBubbleWrapped());
+		const bool bAirborneTarget = Bubble || Shell || PropFlight || (Rat && (Rat->IsBubbleWrapped() || Rat->IsVolleyRat()));
 		if (HorizontalDirection.IsNearlyZero() && !bAirborneTarget)
 		{
 			continue;
@@ -443,6 +461,10 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		{
 			Rat->ApplyBubbleWind(FlightDirection * (StepSeconds * RatAcceleration));
 		}
+		else if (Rat && Rat->IsVolleyRat())
+		{
+			Rat->ApplyVolleyWind(FlightDirection * (StepSeconds * RatAcceleration));
+		}
 		else if (Rat)
 		{
 			Rat->ApplyExternalHorizontalVelocityChange(Step * RatAcceleration, MaxRatSpeed, RatRecoveryTime);
@@ -457,6 +479,15 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		else if (Tool)
 		{
 			Tool->ApplyWindSlide(Step * ToolSlideAcceleration, MaxToolSlideSpeed);
+		}
+		else if (Shell)
+		{
+			Shell->ApplyPropWind(FlightDirection * (StepSeconds * PropAcceleration));
+		}
+		else if (PropFlight)
+		{
+			PropFlight->Velocity = (PropFlight->Velocity + FlightDirection * (StepSeconds * PropAcceleration))
+				.GetClampedToMaxSize(1650.0);
 		}
 		else if (Prop && PropAcceleration > 0.0f)
 		{

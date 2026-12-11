@@ -9,6 +9,7 @@
 
 class UStaticMeshComponent;
 class ACharacter;
+class AMousePackedPropShell;
 
 UCLASS()
 class MOUSEMOUSE_API AMousePickupActor
@@ -31,6 +32,7 @@ public:
 
 	/** Availability check shared by pickup requests and replicated presentation. */
 	virtual bool CanBePickedUp() const;
+	void SetPackedShell(AMousePackedPropShell* Shell);
 
 	/**
 	 * Local input extension points for an item held by a player. Subclasses own
@@ -101,4 +103,7 @@ private:
 	/** Capture conversion sets this before either deferred product is exposed. */
 	UPROPERTY(ReplicatedUsing = OnRep_CapturePending)
 	bool bCapturePending = false;
+
+	UPROPERTY(Replicated)
+	TObjectPtr<AMousePackedPropShell> PackedShell;
 };

@@ -22,6 +22,7 @@
 #include "Rat/MouseRatNest.h"
 #include "TimerManager.h"
 #include "UI/MouseWorldStatusComponent.h"
+#include "UObject/ConstructorHelpers.h"
 
 
 namespace
@@ -203,6 +204,21 @@ AMouseRatCharacter::AMouseRatCharacter(const FObjectInitializer& ObjectInitializ
 	DismantleIndicator->SetCastShadow(false);
 	DismantleIndicator->SetHiddenInGame(true);
 
+	VolleyBadge = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Volley Badge"));
+	VolleyBadge->SetupAttachment(GetRootComponent());
+	VolleyBadge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	VolleyBadge->SetCanEverAffectNavigation(false);
+	VolleyBadge->SetCastShadow(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> BadgeMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	DismantleIndicator->SetStaticMesh(BadgeMesh.Object);
+	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> BadgeMaterial(
+		TEXT("/Game/MouseGame/Maps/P3A3/M_P3A3_MainRoute.M_P3A3_MainRoute"));
+	VolleyBadge->SetStaticMesh(BadgeMesh.Object);
+	VolleyBadge->SetMaterial(0, BadgeMaterial.Get());
+	VolleyBadge->SetRelativeScale3D(FVector(0.50, 0.34, 0.22));
+	VolleyBadge->SetRelativeLocation(FVector(17, 0, 57));
+	VolleyBadge->SetVisibility(false);
+
 	BubbleVisual = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Bubble Shell"));
 	BubbleVisual->SetupAttachment(GetRootComponent());
 	BubbleVisual->SetVisibility(false);
@@ -245,6 +261,10 @@ void AMouseRatCharacter::GetLifetimeReplicatedProps(
 	DOREPLIFETIME_CONDITION(AMouseRatCharacter, MaxHealth, COND_InitialOnly);
 	DOREPLIFETIME(AMouseRatCharacter, Health);
 	DOREPLIFETIME(AMouseRatCharacter, bBubbleWrapped);
+	DOREPLIFETIME(AMouseRatCharacter, bBubbleCarried);
+	DOREPLIFETIME(AMouseRatCharacter, bVolleyPreparing);
+	DOREPLIFETIME(AMouseRatCharacter, LastBubbleDefender);
+	DOREPLIFETIME(AMouseRatCharacter, LastBubbleTarget);
 }
 
 
@@ -608,7 +628,7 @@ bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& Ve
 
 bool AMouseRatCharacter::IsExternalMovementActive() const
 {
-	return bBubbleWrapped || PendingBubbleDefeat.IsSet() || GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
+	return bBubbleWrapped || bImpactFlight || PendingBubbleDefeat.IsSet() || GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
 }
 
 bool AMouseRatCharacter::TryCapture()
@@ -748,7 +768,7 @@ bool AMouseRatCharacter::CommitCapture(const FRatCaptureContext& Context, int32 
 	Body->ForceNetUpdate();
 
 	ClearBubble();
-	if (Context.DefeatMethod != ERatDefeatMethod::None)
+	if (Context.HasBubbleResidue())
 	{
 		Body->ShowBubbleResidue();
 	}

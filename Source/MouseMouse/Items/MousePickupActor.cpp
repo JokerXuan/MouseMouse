@@ -3,6 +3,8 @@
 #include "Items/MousePickupActor.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
+#include "Items/Tools/MousePackedPropShell.h"
 #include "MouseMouseCharacter.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Net/UnrealNetwork.h"
@@ -33,6 +35,7 @@ void AMousePickupActor::GetLifetimeReplicatedProps(
 		HolderCharacter
 	);
 	DOREPLIFETIME(AMousePickupActor, bCapturePending);
+	DOREPLIFETIME(AMousePickupActor, PackedShell);
 }
 
 bool AMousePickupActor::TryClaim(ACharacter& NewHolder)
@@ -119,7 +122,16 @@ void AMousePickupActor::OnRep_HolderCharacter()
 
 bool AMousePickupActor::CanBePickedUp() const
 {
-	return !bCapturePending;
+	return !bCapturePending && !IsValid(PackedShell);
+}
+
+void AMousePickupActor::SetPackedShell(AMousePackedPropShell* Shell)
+{
+	if (HasAuthority())
+	{
+		PackedShell = Shell;
+		ForceNetUpdate();
+	}
 }
 
 void AMousePickupActor::OnRep_CapturePending()
@@ -132,6 +144,13 @@ void AMousePickupActor::ApplyHolderState()
 	if (!Mesh)
 	{
 		return;
+	}
+	if (!CanBePickedUp() || IsValid(HolderCharacter))
+	{
+		if (UMouseDeflectableFlight* Flight = FindComponentByClass<UMouseDeflectableFlight>())
+		{
+			Flight->CancelPhysicalFlight();
+		}
 	}
 
 	if (!CanBePickedUp())
@@ -231,6 +250,6 @@ void AMousePickupActor::Interact_Implementation(
 		return;
 	}
 
-	Character->TryPickupActor(this);
+	Character->TryPickupActor(IsValid(PackedShell) ? static_cast<AActor*>(PackedShell.Get()) : this);
 }
 

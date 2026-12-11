@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
 #include "MouseMouseCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "Processing/MouseRatPressActor.h"
@@ -138,7 +139,10 @@ void AMouseCapturedRatActor::ServerThrow_Implementation()
 	if (Holder->ReleaseHeldPickup(this) && IsValid(this) && CanBePickedUp() && !GetHolder() &&
 		Mesh->IsSimulatingPhysics())
 	{
-		Mesh->AddImpulse(Direction * ThrowVelocity, NAME_None, true);
+		if (!UMouseDeflectableFlight::LaunchPhysicalActor(*this, Holder, Direction * ThrowVelocity))
+		{
+			Mesh->AddImpulse(Direction * ThrowVelocity, NAME_None, true);
+		}
 		ForceNetUpdate();
 	}
 }

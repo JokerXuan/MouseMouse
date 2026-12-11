@@ -22,6 +22,7 @@
 #include "Items/Tools/MouseBubbleGun.h"
 #include "Items/Tools/MouseBubbleProjectile.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
 #include "Items/Tools/MousePackedPropShell.h"
 #include "Items/Tools/MouseRatBlowerActor.h"
 #include "Kismet/GameplayStatics.h"
@@ -512,21 +513,29 @@ bool FMouseBubbleLiveCatchTest::RunTest(const FString& Parameters)
 		F.TickUntil([&] { return Rat->IsBubbleWrapped(); }))) { return false; }
 	TestEqual(TEXT("A hit leaves the rat alive at full HP"), Rat->GetHealth(), 100.0f);
 	TestFalse(TEXT("A wrapped rat cannot stack another wrap"), Rat->TryWrapInBubble());
+	PlayerPawn->ReleaseHeldPickup(Gun);
+	Gun->SetActorLocation(FVector(-450, 400, 65), false, nullptr, ETeleportType::TeleportPhysics);
 	Rat->Interact_Implementation(PlayerPawn);
-	TestTrue(TEXT("In-range E leaves a full-health rat wrapped"), IsValid(Rat) && Rat->IsBubbleWrapped());
+	AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(PlayerPawn->GetHeldActor());
+	if (!TestTrue(TEXT("In-range E carries the existing full-health rat"), Shell && Shell->GetPayload() == Rat)) { return false; }
+	Shell->PrimaryUseStarted();
+	TestTrue(TEXT("Primary use rejects a full-health rat without uncoupling it"), IsValid(Rat) && Shell->GetHolder() == PlayerPawn);
+	PlayerPawn->ReleaseHeldPickup(Shell);
 	FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("Health"))->SetPropertyValue_InContainer(Rat, 10.0f);
 	const FVector NearPosition = PlayerPawn->GetActorLocation();
 	PlayerPawn->SetActorLocation(NearPosition - ShotDirection * 500.0);
 	Rat->Interact_Implementation(PlayerPawn);
-	TestTrue(TEXT("Out of reach E leaves rat alive"), IsValid(Rat) && Rat->IsBubbleWrapped());
+	TestTrue(TEXT("Out of reach E leaves rat loose"), IsValid(Rat) && Rat->IsBubbleWrapped() && !PlayerPawn->GetHeldActor());
 	PlayerPawn->SetActorLocation(NearPosition);
 	AActor* SightBlocker = AddBubbleTestSurface(*F.World, FMath::Lerp(PlayerPawn->GetPawnViewLocation(),
 		Rat->GetActorLocation(), 0.5), FVector(9, 15, 23));
 	Rat->Interact_Implementation(PlayerPawn);
-	TestTrue(TEXT("Obstructed E leaves rat alive"), IsValid(Rat) && Rat->IsBubbleWrapped());
+	TestTrue(TEXT("Obstructed E leaves rat loose"), IsValid(Rat) && Rat->IsBubbleWrapped() && !PlayerPawn->GetHeldActor());
 	SightBlocker->Destroy();
 	Rat->Interact_Implementation(PlayerPawn);
-	TestTrue(TEXT("E interaction removes the wild rat"), !IsValid(Rat));
+	if (!TestTrue(TEXT("E picks up the injured rat"), PlayerPawn->GetHeldActor() == Shell)) { return false; }
+	Shell->PrimaryUseStarted();
+	TestTrue(TEXT("Primary use captures and frees the slot"), !IsValid(Rat) && !PlayerPawn->GetHeldActor());
 
 	TActorIterator<AMouseRatCardActor> Card(F.World);
 	TActorIterator<AMouseCapturedRatActor> Body(F.World);
@@ -558,7 +567,7 @@ bool FMouseLiveCaptureBoundariesTest::RunTest(const FString& Parameters)
 		{
 			FFixture F;
 			if (!F.Initialize(*this)) { return false; }
-			const FString Label = FString::Printf(TEXT("%s at %.2f HP"), bUseCage ? TEXT("Cage") : TEXT("Bubble E"), Case.Health);
+			const FString Label = FString::Printf(TEXT("%s at %.2f HP"), bUseCage ? TEXT("Cage") : TEXT("Held bubble primary use"), Case.Health);
 			AMouseRatCharacter* Rat = F.SpawnRat();
 			if (!Rat) { return false; }
 			const FFloatProperty* HealthProperty = FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("Health"));
@@ -592,6 +601,10 @@ bool FMouseLiveCaptureBoundariesTest::RunTest(const FString& Parameters)
 				if (!TestTrue(Label + TEXT(" starts wrapped"), Rat->TryWrapInBubble())) { return false; }
 				HealthProperty->SetPropertyValue_InContainer(Rat, Case.Health);
 				Rat->Interact_Implementation(Player);
+				if (AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(Player->GetHeldActor()))
+				{
+					Shell->PrimaryUseStarted();
+				}
 				if (!Case.bAccepted)
 				{
 					TestTrue(Label + TEXT(" leaves wrap available"), IsValid(Rat) && Rat->IsBubbleWrapped());
@@ -722,8 +735,174 @@ bool FMouseBubbleWindPropsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Wind physically moves the packed crate"),
 		F.TickUntil([&] { return Crate->GetActorLocation().X > OriginalX + 35.0; }));
 	Blower->PrimaryUseCompleted();
-	TestTrue(TEXT("Only the shell expires"), F.TickUntil([&] { return !IsValid(Shell); }, 160));
+	TestTrue(TEXT("Only the shell expires"), F.TickUntil([&] { return !IsValid(Shell); }, 650));
 	TestTrue(TEXT("The same crate remains"), IsValid(Crate) && Mesh->IsSimulatingPhysics());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseVolleyReturnsShotTest, "MouseMouse.P3A6.ReturnedShotHitsTeammate",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseVolleyReturnsShotTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(3000, 3000, 20));
+	AMouseRatCharacter* Defender = F.SpawnRat();
+	AMouseMouseCharacter* Sender = F.SpawnPlayer();
+	AMouseMouseCharacter* Teammate = F.SpawnPlayer();
+	APlayerController* SenderController = F.World->SpawnActor<APlayerController>();
+	APlayerController* ReceiverController = F.World->SpawnActor<APlayerController>();
+	if (!Defender || !Sender || !Teammate || !SenderController || !ReceiverController) { return false; }
+	F.Definition->Volley.bEnabled = true;
+	F.Definition->Volley.TargetRange = 460.0f;
+	SenderController->Possess(Sender);
+	ReceiverController->Possess(Teammate);
+	Sender->SetActorLocation(FVector(-700, 0, 98));
+	Teammate->SetActorLocation(FVector(-250, 180, 98));
+	PlaceBubbleTestRat(*Defender, FVector::ZeroVector);
+	TestTrue(TEXT("Defender stands on the floor"), F.TickUntil([&] { return Defender->GetCharacterMovement()->IsMovingOnGround(); }));
+	TestFalse(TEXT("Defender rejects direct wrapping"), Defender->TryWrapInBubble());
+	const auto ShootAtDefender = [&](const FVector& Origin)
+	{
+		const FVector Aim = (Defender->GetActorLocation() - Origin).GetSafeNormal();
+		const FTransform Transform(Aim.Rotation(), Origin);
+		AMouseBubbleProjectile* Shot = F.World->SpawnActorDeferred<AMouseBubbleProjectile>(
+			AMouseBubbleProjectile::StaticClass(), Transform, nullptr, Sender, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		if (Shot)
+		{
+			Shot->ConfigureShot(Aim, 975.0f, 2.0f);
+			Shot->FinishSpawning(Transform);
+		}
+		return Shot;
+	};
+	AMouseBubbleProjectile* First = ShootAtDefender(FVector(-310, 0, 92));
+	AMouseBubbleProjectile* Rear = ShootAtDefender(FVector(310, 0, 92));
+	if (!First || !Rear) { return false; }
+	const auto* FirstFlight = First->FindComponentByClass<UMouseDeflectableFlight>();
+	const auto* RearFlight = Rear->FindComponentByClass<UMouseDeflectableFlight>();
+	if (!TestTrue(TEXT("Front and rear shots deflect before stopping on the same rat"), F.TickUntil([&]
+	{
+		return IsValid(First) && IsValid(Rear) && FirstFlight->GetLastVolley().Defender == Defender &&
+			RearFlight->GetLastVolley().Defender == Defender;
+	}))) { return false; }
+	TestEqual(TEXT("A different player can be selected"), FirstFlight->GetLastVolley().Target.Get(), Teammate);
+	TestEqual(TEXT("Selection does not overwrite original source"), First->GetInstigator(), static_cast<APawn*>(Sender));
+	TestFalse(TEXT("Target has not been hit at the moment of selection"), Teammate->IsBubbleControlled());
+	TestTrue(TEXT("The real return shot controls the teammate on collision"), F.TickUntil([&] { return Teammate->IsBubbleControlled(); }));
+	TestTrue(TEXT("Teammate recovers when the effect timer ends"), F.TickUntil([&] { return !Teammate->IsBubbleControlled(); }, 170));
+	TestTrue(TEXT("No wrap, damage or capture on the defender"), !Defender->IsBubbleWrapped() && Defender->GetHealth() == 100.0f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseVolleyReturnsPayloadTest, "MouseMouse.P3A6.ReturnedPayloadAndWindDefeat",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseVolleyReturnsPayloadTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(3000, 3000, 20));
+	AMouseRatCharacter* Payload = F.SpawnRat();
+	F.Definition = NewObject<URatDefinition>(F.World);
+	F.Definition->RatId = TEXT("Rat.Volley");
+	F.Definition->Volley.bEnabled = true;
+	AMouseRatCharacter* Defender = F.SpawnRat();
+	AMouseMouseCharacter* Sender = F.SpawnPlayer();
+	if (!Payload || !Defender || !Sender) { return false; }
+	PlaceBubbleTestRat(*Defender, FVector::ZeroVector);
+	PlaceBubbleTestRat(*Payload, FVector(-240, 0, 0));
+	F.TickUntil([&] { return Payload->GetCharacterMovement()->IsMovingOnGround() && Defender->GetCharacterMovement()->IsMovingOnGround(); });
+	if (!TestTrue(TEXT("Normal rat takes the bubble"), Payload->TryWrapInBubble(Sender))) { return false; }
+	AMousePackedPropShell* Shell = AMousePackedPropShell::FindForActor(*Payload);
+	Payload->ReleaseBubbleCarry(FVector(950, 0, 146), Sender);
+	TestTrue(TEXT("Actual capsule contact redirects the incoming wrapped rat"),
+		F.TickUntil([&] { return Payload->GetVelocity().X < -300.0; }, 80));
+	TestTrue(TEXT("Redirection leaves the original payload and its wrap intact"),
+		Shell && Shell->GetPayload() == Payload && Payload->IsBubbleWrapped() && Payload->GetHealth() == 100.0f);
+	TestEqual(TEXT("Redirection preserves source"), Payload->GetInstigator(), static_cast<APawn*>(Sender));
+
+	AddBubbleTestSurface(*F.World, FVector(220, 500, 170), FVector(20, 145, 170));
+	PlaceBubbleTestRat(*Defender, FVector(0, 500, 0));
+	F.TickUntil([&] { return Defender->GetCharacterMovement()->IsMovingOnGround(); });
+	TestTrue(TEXT("Unwrapped volley rat takes a strong wind pulse"), Defender->ApplyVolleyWind(FVector(1510, 0, 140)));
+	TestTrue(TEXT("Actual wall collision can defeat an unwrapped volley rat"), F.TickUntil([&] { return !IsValid(Defender); }));
+	const TActorIterator<AMouseCapturedRatActor> Body(F.World);
+	if (!TestTrue(TEXT("Impact produced the original species' body"), Body && Body->GetBodyData().RatId == TEXT("Rat.Volley")))
+	{
+		return false;
+	}
+	TestEqual(TEXT("An unwrapped defeat has the wind capture method"), Body->GetBodyData().CaptureMethod,
+		FRatCaptureContext::WindImpact(ERatDefeatMethod::WallImpact, 2).CaptureMethod);
+	TestEqual(TEXT("Wall wind defeat uses the existing physical reward"), Body->GetBodyData().GetRewardMultiplier(), 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBubbleCarryLifecycleTest, "MouseMouse.P3A6.BubbleFloatCarryAndRelease",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseBubbleCarryLifecycleTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(3000, 3000, 20));
+	AMouseRatCharacter* Rat = F.SpawnRat();
+	AMouseMouseCharacter* Player = F.SpawnPlayer();
+	APlayerController* Controller = F.World->SpawnActor<APlayerController>();
+	if (!Rat || !Player || !Controller) { return false; }
+	PlaceBubbleTestRat(*Rat, FVector::ZeroVector);
+	Player->SetActorLocation(FVector(-170, 0, 98));
+	Controller->Possess(Player);
+	const auto* Impact = FindFProperty<FStructProperty>(Rat->GetClass(), TEXT("BubbleImpactSettings"));
+	Impact->ContainerPtrToValuePtr<FRatBubbleImpactSettings>(Rat)->FallDamagePerHeight = 1.1f;
+	TestTrue(TEXT("Practice rat stands"), F.TickUntil([&] { return Rat->GetCharacterMovement()->IsMovingOnGround(); }));
+	const FVector Start = Rat->GetActorLocation();
+	TestTrue(TEXT("Initial wrap succeeds"), Rat->TryWrapInBubble(Player));
+	TestTrue(TEXT("Slow rise reaches nearby support-relative height"), F.TickUntil([&] { return Rat->GetActorLocation().Z > Start.Z + 18.0; }, 130));
+	TestTrue(TEXT("There is a horizontal drift"), FVector::Dist2D(Start, Rat->GetActorLocation()) > 3.0);
+	TestEqual(TEXT("Sensitive practice rat takes no float damage"), Rat->GetHealth(), 100.0f);
+	Rat->Interact_Implementation(Player);
+	AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(Player->GetHeldActor());
+	if (!TestTrue(TEXT("Same payload, one occupied slot"), Shell && Shell->GetPayload() == Rat)) { return false; }
+	TestEqual(TEXT("Carried motion disabled"), Rat->GetCharacterMovement()->MovementMode.GetValue(), MOVE_None);
+	TestEqual(TEXT("No round progress from carrying"), F.GameState->GetCollectedRatCardCount(), 0);
+	Controller->SetControlRotation(FRotator(0, 0, 0));
+	Shell->StartReleaseCharge(*Player);
+	F.TestWorld.TickTestWorld(0.08f);
+	Shell->FinishReleaseCharge(*Player, false);
+	TestTrue(TEXT("Tap frees the slot and preserves the original rat"), !Player->GetHeldActor() && Shell->GetPayload() == Rat);
+	F.TickUntil([] { return false; }, 40);
+	TestEqual(TEXT("Low release produces no damage"), Rat->GetHealth(), 100.0f);
+	TestTrue(TEXT("Can claim the same bubble again"), Player->TryPickupActor(Shell));
+	Shell->StartReleaseCharge(*Player);
+	F.TickUntil([] { return false; }, 75);
+	TestTrue(TEXT("Holding past full charge does not release"), Player->GetHeldActor() == Shell);
+	Shell->FinishReleaseCharge(*Player, false);
+	TestTrue(TEXT("Full charge sends that rat forward at capped speed"), !Player->GetHeldActor() &&
+		FMath::IsNearlyEqual(Rat->GetVelocity().X, 1100.0, 1.0));
+	TestTrue(TEXT("Can carry a third time without replacing the rat"), Player->TryPickupActor(Shell));
+	Shell->StartReleaseCharge(*Player);
+	TestTrue(TEXT("Expiry clears the holder while charging"), F.TickUntil([&] { return !IsValid(Shell); }, 650));
+	TestTrue(TEXT("Expiry safely unpacks the same wild rat"), IsValid(Rat) && !Rat->IsBubbleWrapped() && !Player->GetHeldActor());
+	TestEqual(TEXT("No accidental capture or damage"), Rat->GetHealth(), 100.0f);
+	TestTrue(TEXT("The same rat can be wrapped again after expiry"), Rat->TryWrapInBubble(Player));
+	Shell = AMousePackedPropShell::FindForActor(*Rat);
+	if (!TestTrue(TEXT("The new bubble occupies the existing slot"), Shell && Player->TryPickupActor(Shell))) { return false; }
+	Shell->StartReleaseCharge(*Player);
+	F.TickUntil([] { return false; }, 30);
+	Shell->FinishReleaseCharge(*Player, false);
+	TestTrue(TEXT("Half charge is strictly between minimum and maximum throw speed"),
+		!Player->GetHeldActor() && Rat->GetVelocity().Size() > 400.0 && Rat->GetVelocity().Size() < 960.0);
+	if (!TestTrue(TEXT("The original rat can be picked up again"), Player->TryPickupActor(Shell))) { return false; }
+	Shell->StartReleaseCharge(*Player);
+	F.TickUntil([] { return false; }, 35);
+	Controller->UnPossess();
+	TestTrue(TEXT("Unpossessing clears the holder and owner while keeping the bubble available"),
+		!Player->GetHeldActor() && !Shell->GetHolder() && !Shell->GetOwner() && Shell->GetPayload() == Rat && Shell->IsFreeForVolley());
+	TestTrue(TEXT("The unpossess release does not apply the stored throw"), Rat->GetVelocity().Size() < 100.0);
 	return true;
 }
 
@@ -776,7 +955,7 @@ bool FMouseBubbleCollisionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Physical wall graze leaves health unchanged"), GlanceRat->GetHealth(), 100.0f);
 	TestTrue(TEXT("Physical wall graze leaves the bubble intact"), GlanceRat->IsBubbleWrapped());
 	if (!TestTrue(TEXT("Low-fall target wraps"), FallRat->TryWrapInBubble()) ||
-		!TestTrue(TEXT("Weak lift applies"), FallRat->ApplyBubbleWind(FVector(0, 0, 192))) ||
+		!TestTrue(TEXT("Weak lift applies"), FallRat->ApplyBubbleWind(FVector(0, 0, 500))) ||
 		!TestTrue(TEXT("Actual low landing breaks the bubble"), F.TickUntil([&] { return !FallRat->IsBubbleWrapped(); })))
 	{
 		return false;
@@ -815,7 +994,7 @@ bool FMouseBubbleCollisionTest::RunTest(const FString& Parameters)
 		WallRat->TryCapture(FRatCaptureContext::BubbleCatch()));
 	if (!TestTrue(TEXT("Surviving rat wraps again"), FallRat->TryWrapInBubble())) { return false; }
 	TestEqual(TEXT("Second bubble preserves remaining HP"), FallRat->GetHealth(), HealthAfterLowFall);
-	if (!TestTrue(TEXT("Strong upward push applies"), FallRat->ApplyBubbleWind(FVector(0, 0, 1040))) ||
+	if (!TestTrue(TEXT("Strong upward push applies"), FallRat->ApplyBubbleWind(FVector(0, 0, 1375))) ||
 		!TestTrue(TEXT("Actual high landing defeats rat"), F.TickUntil([&] { return !IsValid(FallRat); }, 225)))
 	{
 		return false;

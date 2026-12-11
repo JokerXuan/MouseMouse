@@ -9,6 +9,7 @@ class AMouseDeployableCaptureTool;
 class AMouseMouseCharacter;
 class AMouseRatCharacter;
 class AMouseRatNest;
+class AMousePackedPropShell;
 
 /** Server-only decision state for a wild rat. */
 UENUM(BlueprintType)
@@ -22,7 +23,9 @@ enum class ERatFoodBehaviorState : uint8
 	WaitingForSafeRoute,
 	ApproachingTool,
 	StealingTool,
-	EscapingWithTool
+	EscapingWithTool,
+	ApproachingBubble,
+	PreparingVolley
 };
 
 UCLASS()
@@ -44,6 +47,8 @@ protected:
 private:
 	void UpdateFoodBehavior();
 	void ResetBehavior();
+	bool UpdateVolleyBehavior(AMouseRatCharacter& Rat);
+	void CancelActiveVolley();
 	void SetFoodBehaviorState(ERatFoodBehaviorState NewState);
 
 	bool UpdateThreatDetection(AMouseRatCharacter* Rat);
@@ -107,6 +112,11 @@ private:
 	float ToolCarryEndTime = 0.0f;
 	float NextEscapeRetryTime = 0.0f;
 	bool bHasToolEscapeGoal = false;
+
+	TWeakObjectPtr<AMousePackedPropShell> VolleyBubble;
+	double NextVolleySearch = 0.0;
+	double NextVolleyMove = 0.0;
+	double VolleyReadyTime = 0.0;
 
 	ERatFoodBehaviorState FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
 	FTimerHandle FoodBehaviorTimerHandle;

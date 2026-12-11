@@ -1,9 +1,10 @@
 #include "Items/Tools/MouseBubbleProjectile.h"
 
 #include "Components/SphereComponent.h"
-#include "GameFramework/ProjectileMovementComponent.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
 #include "Items/Tools/MousePackedPropShell.h"
+#include "MouseMouseCharacter.h"
 #include "Rat/MouseRatCharacter.h"
 
 AMouseBubbleProjectile::AMouseBubbleProjectile()
@@ -27,13 +28,14 @@ AMouseBubbleProjectile::AMouseBubbleProjectile()
 	Visual = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Shell"));
 	Visual->SetupAttachment(Collision);
 
-	Flight = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Flight"));
+	Flight = CreateDefaultSubobject<UMouseDeflectableFlight>(TEXT("Flight"));
 	Flight->UpdatedComponent = Collision;
 	Flight->bAutoActivate = false;
 	Flight->bInitialVelocityInLocalSpace = false;
 	Flight->bRotationFollowsVelocity = true;
 	Flight->ProjectileGravityScale = 0.0f;
 	Flight->MaxSpeed = 1450.0f;
+	Flight->MinimumLifetimeAfterVolley = 2.0f;
 	Flight->OnProjectileStop.AddDynamic(this, &ThisClass::OnFlightStopped);
 }
 
@@ -78,11 +80,18 @@ void AMouseBubbleProjectile::OnFlightStopped(const FHitResult& Hit)
 	bResolved = true;
 	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Hit.GetActor()))
 	{
-		Rat->TryWrapInBubble();
+		Rat->TryWrapInBubble(GetInstigator());
+	}
+	else if (AMouseMouseCharacter* Player = Cast<AMouseMouseCharacter>(Hit.GetActor()))
+	{
+		if (Flight->GetLastVolley().Defender)
+		{
+			Player->ApplyBubbleControl();
+		}
 	}
 	else if (UPrimitiveComponent* Prop = Hit.GetComponent())
 	{
-		AMousePackedPropShell::TryPack(*Prop, PackablePropMass);
+		AMousePackedPropShell::TryPack(*Prop, PackablePropMass, PackedPropDuration, GetInstigator());
 	}
 	Destroy();
 }

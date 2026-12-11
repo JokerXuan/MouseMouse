@@ -4,7 +4,7 @@
 #include "MouseBubbleProjectile.generated.h"
 
 class UMouseBubbleVisualComponent;
-class UProjectileMovementComponent;
+class UMouseDeflectableFlight;
 class USphereComponent;
 
 UCLASS()
@@ -25,6 +25,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Bubble|Props", meta = (ClampMin = "0"))
 	float PackablePropMass = 35.0f;
 
+	UPROPERTY(EditAnywhere, Category = "Bubble|Props", meta = (ClampMin = "0.25"))
+	float PackedPropDuration = 12.0f;
+
 private:
 	UFUNCTION()
 	void OnFlightStopped(const FHitResult& Hit);
@@ -36,7 +39,7 @@ private:
 	TObjectPtr<UMouseBubbleVisualComponent> Visual;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UProjectileMovementComponent> Flight;
+	TObjectPtr<UMouseDeflectableFlight> Flight;
 
 	float FlightLifetime = 1.3f;
 	bool bResolved = false;

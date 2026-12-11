@@ -7,6 +7,8 @@ UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureCage, "Capture.Method.Cage");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureTrap, "Capture.Method.Trap");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubble, "Capture.Method.Bubble");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubbleImpact, "Capture.Method.BubbleImpact");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureWindImpact, "Capture.Method.WindImpact");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitVolley, "Rat.Trait.Volley");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitHeavy, "Rat.Trait.Heavy");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitTrapThief, "Rat.Trait.TrapThief");
 
@@ -21,7 +23,13 @@ bool FRatCaptureContext::IsValid() const
 		(LifeState == ERatCapturedLifeState::Alive || LifeState == ERatCapturedLifeState::Dead) &&
 		RewardMultiplier >= 1 && RewardMultiplier <= 10 &&
 		(DefeatMethod == ERatDefeatMethod::None ? RewardMultiplier == 1 :
-			LifeState == ERatCapturedLifeState::Dead && CaptureMethod == TAG_CaptureBubbleImpact);
+			LifeState == ERatCapturedLifeState::Dead &&
+			(CaptureMethod == TAG_CaptureBubbleImpact || CaptureMethod == TAG_CaptureWindImpact));
+}
+
+bool FRatCaptureContext::HasBubbleResidue() const
+{
+	return CaptureMethod == TAG_CaptureBubbleImpact;
 }
 
 FRatCaptureContext FRatCaptureContext::BubbleCatch()
@@ -38,5 +46,12 @@ FRatCaptureContext FRatCaptureContext::BubbleImpact(ERatDefeatMethod Method, int
 	Context.CaptureMethod = TAG_CaptureBubbleImpact;
 	Context.DefeatMethod = Method;
 	Context.RewardMultiplier = FMath::Clamp(Multiplier, 1, 10);
+	return Context;
+}
+
+FRatCaptureContext FRatCaptureContext::WindImpact(ERatDefeatMethod Method, int32 Multiplier)
+{
+	FRatCaptureContext Context = BubbleImpact(Method, Multiplier);
+	Context.CaptureMethod = TAG_CaptureWindImpact;
 	return Context;
 }

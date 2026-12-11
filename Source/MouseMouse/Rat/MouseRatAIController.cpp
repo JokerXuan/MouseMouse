@@ -49,6 +49,7 @@ void AMouseRatAIController::OnUnPossess()
 void AMouseRatAIController::ResetBehavior()
 {
 	CancelToolTheft();
+	CancelActiveVolley();
 	bHasToolEscapeGoal = false;
 	NextEscapeRetryTime = 0.0f;
 	FoodBehaviorState = ERatFoodBehaviorState::SeekingFood;
@@ -1182,6 +1183,10 @@ void AMouseRatAIController::UpdateFoodBehavior()
 	if (FoodBehaviorState == ERatFoodBehaviorState::EscapingWithTool)
 	{
 		StartWandering();
+	}
+	if (Rat->IsVolleyRat() && !Rat->GetCarriedFood() && UpdateVolleyBehavior(*Rat))
+	{
+		return;
 	}
 
 	if (bThreatened)

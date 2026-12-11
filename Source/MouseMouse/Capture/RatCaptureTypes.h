@@ -41,5 +41,7 @@ struct MOUSEMOUSE_API FRatCaptureContext
 
 	static FRatCaptureContext BubbleCatch();
 	static FRatCaptureContext BubbleImpact(ERatDefeatMethod Method, int32 Multiplier);
+	static FRatCaptureContext WindImpact(ERatDefeatMethod Method, int32 Multiplier);
+	bool HasBubbleResidue() const;
 	bool IsValid() const;
 };

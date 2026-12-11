@@ -15,6 +15,8 @@ class UMouseInteractionComponent;
 class AMousePickupActor;
 struct FInputActionValue;
 class USceneComponent;
+class UMouseBubbleVisualComponent;
+class AMousePackedPropShell;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -41,6 +43,22 @@ class AMouseMouseCharacter : public ACharacter
 	/** Actor currently being held by this character */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Interaction", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<AActor> HeldActor;
+
+	UPROPERTY(VisibleAnywhere, Category = "Bubble")
+	TObjectPtr<UMouseBubbleVisualComponent> ControlBubbleVisual;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BubbleControlled)
+	bool bBubbleControlled = false;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Bubble", meta = (ClampMin = "0.1"))
+	float BubbleControlSeconds = 1.65f;
+
+	UFUNCTION()
+	void OnRep_BubbleControlled();
+
+	void EndBubbleControl();
+	FTimerHandle BubbleControlTimer;
+	TOptional<float> NormalMaxAcceleration;
 
 	friend class AMousePickupActor;
 	void ForgetHeldPickup(const AMousePickupActor* Pickup);
@@ -102,6 +120,9 @@ protected:
 
 	/** Called when the player presses the drop input */
 	void DropInput();
+	void DropCompletedInput();
+	void DropCanceledInput();
+	void EndLocalDropCharge(bool bCanceled);
 
 	/** Forward primary-use input to the currently held pickup. */
 	void PrimaryUseStartedInput();
@@ -121,6 +142,14 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerDropHeldActor();
 
+	UFUNCTION(Server, Reliable)
+	void ServerStartBubbleDrop(AMousePackedPropShell* Shell);
+	UFUNCTION(Server, Reliable)
+	void ServerFinishBubbleDrop(AMousePackedPropShell* Shell, bool bCanceled);
+
+	TWeakObjectPtr<AMousePackedPropShell> LocalChargeShell;
+	double LocalChargeStarted = 0.0;
+
 	/** Drops the currently held actor on the server */
 	bool TryDropHeldActor();
 
@@ -139,6 +168,7 @@ protected:
 	/** Handles jump end inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoJumpEnd();
+	virtual bool CanJumpInternal_Implementation() const override;
 
 protected:
 
@@ -162,6 +192,14 @@ public:
 
 	/** Returns the actor currently held by this character **/
 	AActor* GetHeldActor() const { return HeldActor; }
+
+	UFUNCTION(BlueprintPure, Category = "Bubble")
+	bool IsBubbleControlled() const { return bBubbleControlled; }
+
+	bool CanReceiveVolleyEffect() const;
+	void ApplyBubbleControl();
+	void ApplyVolleyKnockback(const FVector& ImpactVelocity);
+	void UpdateLocalThrowCharge();
 
 	/**
 	 * Attempts to pick up an actor.

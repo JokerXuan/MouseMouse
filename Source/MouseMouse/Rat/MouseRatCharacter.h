@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Capture/RatCaptureTypes.h"
 #include "GameFramework/Character.h"
+#include "Engine/NetSerialization.h"
 #include "Interaction/MouseInteractable.h"
 #include "Rat/RatBubbleImpactSettings.h"
 #include "MouseRatCharacter.generated.h"
@@ -17,7 +18,10 @@ class AMouseRatNest;
 class AMouseRatAIController;
 class AMouseDeployableCaptureTool;
 class AMousePickupActor;
+class AMousePackedPropShell;
+class AMouseMouseCharacter;
 class UStaticMeshComponent;
+struct FMouseVolleyResult;
 class UMouseBubbleVisualComponent;
 class UMouseWorldStatusComponent;
 class URatDefinition;
@@ -143,9 +147,21 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rat|Bubble")
 	bool IsBubbleWrapped() const { return bBubbleWrapped; }
 
-	bool TryWrapInBubble();
+	bool TryWrapInBubble(APawn* Source = nullptr);
 	bool ApplyBubbleWind(const FVector& VelocityChange);
+	bool ApplyVolleyWind(const FVector& VelocityChange);
+	void SetBubbleCarried(bool bCarried);
+	void ReleaseBubbleCarry(const FVector& Velocity, APawn* Source);
+	void RedirectBubbleFlight(const FVector& Velocity, AMouseRatCharacter* Defender, AMouseMouseCharacter* Target);
+	void RefreshBubbleVisibility(bool bVisible);
+	void UpdateGentleBubble(const FVector& Push, float DeltaSeconds);
 	void ShowHealthBar(float Seconds);
+	bool IsVolleyRat() const;
+	bool TryVolleyFlight(AActor& FlyingActor, const FVector& IncomingVelocity, const FHitResult& Hit,
+		FMouseVolleyResult& OutResult);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Rat|Volley")
+	void BP_OnVolley(const FVector& Direction);
 	virtual void Interact_Implementation(AActor* Interactor) override;
 
 	/**
@@ -200,6 +216,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> DismantleIndicator;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rat|Volley")
+	TObjectPtr<UStaticMeshComponent> VolleyBadge;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UMouseBubbleVisualComponent> BubbleVisual;
 
@@ -213,10 +232,13 @@ protected:
 	bool bCanBeBubbleWrapped = true;
 
 	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0.25"))
-	float BubbleDuration = 6.5f;
+	float BubbleDuration = 12.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0"))
-	float BubbleLiftSpeed = 365.0f;
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0", ClampMax = "50"))
+	float BubbleFloatHeight = 25.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "0", ClampMax = "45"))
+	float BubbleDriftSpeed = 15.0f;
 
 	UPROPERTY(EditAnywhere, Category = "Rat|Bubble", meta = (ClampMin = "1"))
 	float BubbleMaxWindSpeed = 1650.0f;
@@ -335,9 +357,24 @@ private:
 	void RecordBubbleImpact(const FHitResult& Hit, const FVector& IncomingVelocity, bool bLanding);
 	void TrackBubbleHeight(double LocationZ);
 	void ResetBubbleHeight();
+	void StartImpactFlight(const FVector& Velocity, bool bFromBubble);
+	void FinishImpactFlight();
+	bool HandleBubbleFlightContact(const FHitResult& Hit, const FVector& Velocity);
+	void UpdateBubbleFlightContact();
 
 	UFUNCTION()
 	void OnRep_BubbleWrapped();
+
+	UFUNCTION(NetMulticast, Unreliable)
+	void ShowVolleyCue(FVector_NetQuantizeNormal Direction);
+
+	UFUNCTION()
+	void ResetVolleyBadge();
+	void SetVolleyPreparing(bool bPreparing);
+	FTimerHandle VolleyCueTimer;
+
+	UPROPERTY(ReplicatedUsing = ResetVolleyBadge)
+	bool bVolleyPreparing = false;
 
 	UFUNCTION()
 	void OnRep_Health(float PreviousHealth);
@@ -350,7 +387,24 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_BubbleWrapped)
 	bool bBubbleWrapped = false;
 
+	UPROPERTY(ReplicatedUsing = OnRep_BubbleWrapped)
+	bool bBubbleCarried = false;
+
+	UPROPERTY(Replicated)
+	TObjectPtr<AMouseRatCharacter> LastBubbleDefender;
+
+	UPROPERTY(Replicated)
+	TObjectPtr<AMouseMouseCharacter> LastBubbleTarget;
+
 	ECollisionResponse UnwrappedVisibility = ECR_Ignore;
+	TWeakObjectPtr<AMousePackedPropShell> BubbleCarrier;
+	TWeakObjectPtr<AActor> IgnoredFlightContact;
+	TOptional<FVector> DeferredBubbleRedirect;
+	FVector BubbleDrift = FVector::ZeroVector;
+	double NextBubbleDriftTime = 0.0;
+	double IgnoreFlightContactUntil = 0.0;
+	bool bImpactFlight = false;
+	bool bBubbleImpactSource = false;
 	double BubblePeakZ = 0.0;
 	FTimerHandle BubbleExpiryTimer;
 	FTimerHandle BubbleDefeatTimer;
