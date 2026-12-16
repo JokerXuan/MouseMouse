@@ -57,8 +57,11 @@ protected:
 private:
 	static AMousePackedPropShell* Create(AActor& Target, FVector Center, float Radius, float Seconds);
 	void FollowPayload();
+	void AttachCarriedPayload();
+	void SyncClientAttachment(bool bEnding);
 	void ReleasePayloadAt(const FVector& Location, const FVector& Velocity, APawn* Source, bool bKeepWrapped);
-	bool FindSafeRelease(const ACharacter& Holder, const FVector& Direction, FVector& Location) const;
+	bool FindGentleRelease(const ACharacter& Holder, FVector& Location) const;
+	bool FindThrowRelease(const ACharacter& Holder, const FVector& Direction, FVector& Location) const;
 	void UpdatePropFloat(float DeltaSeconds);
 	FVector SamplePush(const FVector& Center, float DeltaSeconds);
 
@@ -80,6 +83,7 @@ private:
 	UPROPERTY(Replicated)
 	double ExpireTime = 0.0;
 
+	UPROPERTY(Replicated)
 	FVector PayloadOffset = FVector::ZeroVector;
 	FVector LastFreeLocation = FVector::ZeroVector;
 	FVector ReleaseVelocity = FVector::ZeroVector;
@@ -91,6 +95,7 @@ private:
 	double NextDriftChange = 0.0;
 	double PropStrongUntil = 0.0;
 	bool bPropGravity = true;
+	bool bAwaitingFreeTransform = false;
 	UPROPERTY(Replicated)
 	bool bPropActorCollision = true;
 };

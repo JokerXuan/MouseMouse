@@ -1,12 +1,17 @@
 #include "Rat/MouseRatMovementComponent.h"
 
 #include "Rat/MouseRatCharacter.h"
+#include "Items/Tools/MouseDeflectableFlight.h"
 
 void UMouseRatMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(CharacterOwner); Rat && Rat->HasAuthority())
 	{
 		Rat->UpdateBubbleFlightContact();
+		if (Rat->IsVolleyRat() && Rat->GetHealth() > 0.f)
+		{
+			UMouseDeflectableFlight::CheckIncomingPhysics(*Rat, DeltaTime);
+		}
 	}
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
@@ -64,6 +69,11 @@ void UMouseRatMovementComponent::ProcessLanded(const FHitResult& Hit, float Rema
 {
 	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(CharacterOwner); Rat && Rat->HasAuthority() && Rat->bImpactFlight)
 	{
+		// PhysFalling may accept the top of another capsule as a landing before HandleImpact.
+		if (Rat->HandleBubbleFlightContact(Hit, Velocity))
+		{
+			return;
+		}
 		Rat->RecordBubbleImpact(Hit, Velocity, true);
 		Rat->FinishImpactFlight();
 	}

@@ -36,6 +36,7 @@ public:
 
 	const FMouseVolleyResult& GetLastVolley() const { return LastVolley; }
 	bool IsPhysicalFlightActive() const { return bPhysicalFlight; }
+	static void CheckIncomingPhysics(AMouseRatCharacter& Defender, float DeltaSeconds);
 	static bool LaunchPhysicalActor(AActor& Actor, APawn* Source, const FVector& LaunchVelocity,
 		const FMouseVolleyResult* InitialVolley = nullptr);
 	void CancelPhysicalFlight();
@@ -47,6 +48,9 @@ protected:
 		const FVector& MoveDelta, float& SubTickTimeRemaining) override;
 
 private:
+	static bool StartPhysicalFlight(AActor& Actor, APawn* Source, const FVector& LaunchVelocity,
+		const FMouseVolleyResult* InitialVolley, bool bResumeChaos);
+
 	UFUNCTION()
 	void FinishPhysicalFlight(const FHitResult& Hit);
 

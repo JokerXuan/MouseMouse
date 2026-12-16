@@ -158,14 +158,20 @@ void AMouseRatCharacter::SetBubbleCarried(bool bCarried)
 void AMouseRatCharacter::ReleaseBubbleCarry(const FVector& Velocity, APawn* Source)
 {
 	SetBubbleCarried(false);
-	if (bBubbleWrapped && Velocity.IsNearlyZero())
+	FHitResult Floor;
+	if (!Velocity.IsNearlyZero() || !FindBubbleSupport(Floor))
+	{
+		// A held shell may already have expired. Begin at the actual release point,
+		// even when the only acceleration from here on will be gravity.
+		if (Source)
+		{
+			SetInstigator(Source);
+		}
+		StartImpactFlight(Velocity, true);
+	}
+	else if (bBubbleWrapped)
 	{
 		GetCharacterMovement()->SetMovementMode(MOVE_Flying);
-	}
-	else if (!Velocity.IsNearlyZero())
-	{
-		SetInstigator(Source);
-		StartImpactFlight(Velocity, true);
 	}
 }
 
@@ -195,6 +201,16 @@ void AMouseRatCharacter::FinishImpactFlight()
 	ResetBubbleHeight();
 }
 
+bool AMouseRatCharacter::FindBubbleSupport(FHitResult& Floor) const
+{
+	const FVector Location = GetActorLocation();
+	const double Reach = GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 140.0;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BubbleRatSupport), false, this);
+	Query.AddIgnoredActor(BubbleCarrier.Get());
+	return GetWorld()->LineTraceSingleByChannel(Floor, Location, Location - FVector::UpVector * Reach,
+		ECC_Pawn, Query) && !Cast<APawn>(Floor.GetActor()) && GetCharacterMovement()->IsWalkable(Floor);
+}
+
 void AMouseRatCharacter::UpdateGentleBubble(const FVector& Push, float DeltaSeconds)
 {
 	if (!bBubbleWrapped || bBubbleCarried || bImpactFlight)
@@ -203,12 +219,9 @@ void AMouseRatCharacter::UpdateGentleBubble(const FVector& Push, float DeltaSeco
 	}
 	const FVector Location = GetActorLocation();
 	const double HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(BubbleRatSupport), false, this);
-	Query.AddIgnoredActor(BubbleCarrier.Get());
 	FHitResult Floor;
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!GetWorld()->LineTraceSingleByChannel(Floor, Location, Location - FVector::UpVector * (HalfHeight + 140.0),
-		ECC_Visibility, Query) || !Movement->IsWalkable(Floor))
+	if (!FindBubbleSupport(Floor))
 	{
 		StartImpactFlight(Movement->Velocity, true);
 		return;
@@ -249,6 +262,10 @@ bool AMouseRatCharacter::HandleBubbleFlightContact(const FHitResult& Hit, const 
 	}
 	if (AMouseRatCharacter* Defender = Cast<AMouseRatCharacter>(Hit.GetActor()))
 	{
+		if (IgnoredFlightContact.Get() == Defender)
+		{
+			return true;
+		}
 		FMouseVolleyResult Result;
 		if (Defender->TryVolleyFlight(*this, Velocity, Hit, Result))
 		{

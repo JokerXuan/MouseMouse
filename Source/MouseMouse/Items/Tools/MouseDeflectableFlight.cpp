@@ -1,7 +1,10 @@
 #include "Items/Tools/MouseDeflectableFlight.h"
 
 #include "Components/PrimitiveComponent.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "Items/MousePickupActor.h"
+#include "Items/Tools/MousePackedPropShell.h"
 #include "Net/UnrealNetwork.h"
 #include "MouseMouseCharacter.h"
 #include "Rat/MouseRatCharacter.h"
@@ -17,8 +20,73 @@ void UMouseDeflectableFlight::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UMouseDeflectableFlight, LastVolley);
 }
 
+void UMouseDeflectableFlight::CheckIncomingPhysics(AMouseRatCharacter& Defender, float DeltaSeconds)
+{
+	// A short look-ahead only selects the movement driver. The real movement sweep
+	// must still hit the defender before HandleBlockingHit can award a volley.
+	UWorld* World = Defender.GetWorld();
+	const double Horizon = FMath::Clamp(2.0 * DeltaSeconds, 0.045, 0.12);
+	TArray<FOverlapResult> Nearby;
+	World->OverlapMultiByObjectType(Nearby, Defender.GetActorLocation(), FQuat::Identity,
+		FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects), FCollisionShape::MakeSphere(140.0 + 2600.0 * Horizon),
+		FCollisionQueryParams(SCENE_QUERY_STAT(VolleyNearby), false, &Defender));
+	for (const FOverlapResult& Overlap : Nearby)
+	{
+		UPrimitiveComponent* Body = Overlap.GetComponent();
+		AActor* Actor = Overlap.GetActor();
+		if (!IsValid(Actor) || !Body || Actor->GetRootComponent() != Body || Actor->GetAttachParentActor() ||
+			!Body->IsSimulatingPhysics() || Body->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block)
+		{
+			continue;
+		}
+		const FVector Speed = Body->GetPhysicsLinearVelocity();
+		if (Speed.IsNearlyZero() || Speed.ContainsNaN())
+		{
+			continue;
+		}
+		if (const AMousePickupActor* Pickup = Cast<AMousePickupActor>(Actor))
+		{
+			const AMousePackedPropShell* Shell = AMousePackedPropShell::FindForActor(*Actor);
+			if (Pickup->GetHolder() || (!Pickup->CanBePickedUp() && !(Shell && Shell->IsFreeForVolley())))
+			{
+				continue;
+			}
+		}
+
+		const FVector Start = Body->GetComponentLocation();
+		const FQuat Rotation = Body->GetComponentQuat();
+		FComponentQueryParams Probe(SCENE_QUERY_STAT(VolleyApproach), Actor);
+		TArray<FHitResult> Hits;
+		FVector End = Start + Speed * Horizon;
+		if (Body->IsGravityEnabled())
+		{
+			End.Z += World->GetGravityZ() * 0.5 * Horizon * Horizon;
+		}
+		if (!World->ComponentSweepMulti(Hits, Body, Start, End, Rotation, Probe) ||
+			Hits.Last().GetActor() != &Defender || FVector::DotProduct(End - Start, Hits.Last().ImpactNormal) >= 0)
+		{
+			continue;
+		}
+		// Sweep the actual body, including its rotation, to distinguish a supported
+		// slide from an airborne apex with exactly zero vertical velocity.
+		Probe.AddIgnoredActor(&Defender);
+		if (World->ComponentSweepMulti(Hits, Body, Start, Start - FVector::UpVector * 4.0, Rotation, Probe) &&
+			Hits.Last().ImpactNormal.Z > 0.55)
+		{
+			continue;
+		}
+		StartPhysicalFlight(*Actor, Actor->GetInstigator(), Speed, nullptr, true);
+	}
+}
+
 bool UMouseDeflectableFlight::LaunchPhysicalActor(AActor& Actor, APawn* Source, const FVector& LaunchVelocity,
 	const FMouseVolleyResult* InitialVolley)
+{
+	return StartPhysicalFlight(Actor, Source, LaunchVelocity, InitialVolley, false);
+}
+
+bool UMouseDeflectableFlight::StartPhysicalFlight(AActor& Actor, APawn* Source, const FVector& LaunchVelocity,
+	const FMouseVolleyResult* InitialVolley, bool bResumeChaos)
 {
 	UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Actor.GetRootComponent());
 	if (!Actor.HasAuthority() || !Body || Actor.GetAttachParentActor() || LaunchVelocity.ContainsNaN() ||
@@ -26,6 +94,8 @@ bool UMouseDeflectableFlight::LaunchPhysicalActor(AActor& Actor, APawn* Source, 
 	{
 		return false;
 	}
+	Actor.SetReplicates(true);
+	Actor.SetReplicateMovement(true);
 	UMouseDeflectableFlight* Flight = Actor.FindComponentByClass<UMouseDeflectableFlight>();
 	if (!Flight)
 	{
@@ -40,14 +110,18 @@ bool UMouseDeflectableFlight::LaunchPhysicalActor(AActor& Actor, APawn* Source, 
 	}
 	Flight->CancelPhysicalFlight();
 	Body->SetSimulatePhysics(false);
-	Actor.SetInstigator(Source);
-	if (Source && !InitialVolley)
-	{
-		Body->IgnoreActorWhenMoving(Source, true);
-	}
-	Flight->LaunchSource = InitialVolley ? nullptr : Source;
 	Flight->PhysicalBody = Body;
-	Flight->LastVolley = FMouseVolleyResult();
+	Flight->LaunchSource.Reset();
+	if (!bResumeChaos)
+	{
+		Actor.SetInstigator(Source);
+		Flight->LastVolley = FMouseVolleyResult();
+		if (Source && !InitialVolley)
+		{
+			Body->IgnoreActorWhenMoving(Source, true);
+			Flight->LaunchSource = Source;
+		}
+	}
 	if (InitialVolley)
 	{
 		Flight->LastVolley = *InitialVolley;

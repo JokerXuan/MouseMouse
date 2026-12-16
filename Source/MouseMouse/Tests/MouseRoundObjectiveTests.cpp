@@ -4,6 +4,8 @@
 
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Camera/CameraActor.h"
 #include "Capture/MouseDeployableCaptureTool.h"
 #include "Capture/RatCaptureAreaComponent.h"
 #include "Core/MouseBlowerUpgradeStation.h"
@@ -1464,6 +1466,294 @@ bool FMouseBlowerTeamPurchaseTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Saved upgrade is available in the new world"), NextWorld.GameState->IsBelchBlowerAvailable());
 		TestEqual(TEXT("New world restores balance"), NextWorld.GameState->GetTeamRatChips(), 1);
 		TestEqual(TEXT("Purchase does not carry over the objective counter"), NextWorld.GameState->GetCollectedRatCardCount(), 0);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseChaosVolleyTest, "MouseMouse.P3A61.ChaosWindAndWallReturn",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseChaosVolleyTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	for (int32 Lane = 0; Lane < 3; ++Lane)
+	{
+		const bool bWind = Lane == 0;
+		const bool bWall = Lane == 1;
+		FFixture F;
+		if (!F.Initialize(*this)) { return false; }
+		AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1500, 1500, 20));
+		F.Definition->Volley.bEnabled = true;
+		AMouseRatCharacter* Defender = F.SpawnRat();
+		AMouseMouseCharacter* Player = F.SpawnPlayer();
+		APlayerController* Controller = F.World->SpawnActor<APlayerController>();
+		if (!Defender || !Player || !Controller) { return false; }
+		PlaceBubbleTestRat(*Defender, FVector(bWall ? -115 : 115, 0, 0));
+		Player->SetActorLocation(FVector(-290, 0, 98));
+		Controller->Possess(Player);
+		if (bWind)
+		{
+			AddBubbleTestSurface(*F.World, FVector(-90, 0, 50), FVector(90, 90, 50));
+		}
+		if (bWall)
+		{
+			AddBubbleTestSurface(*F.World, FVector(105, 0, 120), FVector(15, 180, 120));
+		}
+		F.TickUntil([&] { return Defender->GetCharacterMovement()->IsMovingOnGround(); });
+		const FVector Start = bWind ? FVector(-44, 0, 121) : FVector(0, 0, bWall ? 135 : 20);
+		AStaticMeshActor* Crate = F.World->SpawnActor<AStaticMeshActor>(Start, FRotator::ZeroRotator);
+		if (!Crate) { return false; }
+		UStaticMeshComponent* Mesh = Crate->GetStaticMeshComponent();
+		Mesh->SetMobility(EComponentMobility::Movable);
+		Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Crate->SetActorScale3D(FVector(0.4));
+		Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
+		Mesh->SetMassOverrideInKg(NAME_None, 7.0f);
+		Mesh->SetSimulatePhysics(true);
+		if (bWind)
+		{
+			AMouseRatBlowerActor* Blower = F.World->SpawnActor<AMouseRatBlowerActor>();
+			if (!Blower || !Player->TryPickupActor(Blower)) { return false; }
+			// Limit the cone to the platform so the defender itself isn't blown away.
+			FindFProperty<FFloatProperty>(Blower->GetClass(), TEXT("WindRange"))->SetPropertyValue_InContainer(Blower, 348.f);
+			Controller->SetControlRotation((Start - Player->GetPawnViewLocation()).Rotation());
+			Blower->PrimaryUseStarted();
+			TestTrue(TEXT("Wind carries an unwrapped Chaos crate clear of the lip"), F.TickUntil([&]
+			{
+				return Crate->GetActorLocation().X > 22 && Mesh->IsSimulatingPhysics();
+			}, 50));
+			Blower->PrimaryUseCompleted();
+		}
+		else if (bWall)
+		{
+			if (!UMouseDeflectableFlight::LaunchPhysicalActor(*Crate, Player, FVector(2150, 0, 0))) { return false; }
+			TestTrue(TEXT("Real wall stop hands the same crate back to Chaos with reversed velocity"), F.TickUntil([&]
+			{
+				return Mesh->IsSimulatingPhysics() && Mesh->GetPhysicsLinearVelocity().X < -350;
+			}, 12));
+		}
+		else
+		{
+			Mesh->SetPhysicsLinearVelocity(FVector(450, 0, 0));
+		}
+		const bool bReturned = F.TickUntil([&]
+		{
+			const auto* Flight = Crate->FindComponentByClass<UMouseDeflectableFlight>();
+			return Flight && Flight->GetLastVolley().Defender == Defender;
+		}, 60);
+		AddInfo(FString::Printf(TEXT("Lane %d crate %s physics %d returned %d"), Lane,
+			*Crate->GetActorLocation().ToCompactString(), Mesh->IsSimulatingPhysics(), bReturned));
+		TestEqual(bWind ? TEXT("Airborne wind crate returns") : bWall ? TEXT("Post-wall flight returns") :
+			TEXT("Supported sliding crate stays in Chaos"), bReturned, bWind || bWall);
+		if (bReturned)
+		{
+			TestFalse(TEXT("Only the swept movement drives a returned crate"), Mesh->IsSimulatingPhysics());
+			TestEqual(TEXT("Original source survives handoff"), Crate->GetInstigator(), static_cast<APawn*>(Player));
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseHorizontalBodyTest, "MouseMouse.P3A61.HorizontalBody",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseHorizontalBodyTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1500, 1500, 20));
+	AMouseCapturedRatActor* Body = nullptr;
+	const AMouseRatCardActor* Card = F.Capture(*this, FRatCaptureContext::BubbleImpact(ERatDefeatMethod::WallImpact, 2), &Body);
+	if (!Card || !Body) { return false; }
+	const FCapturedRatBodyData Before = Body->GetBodyData();
+	F.Definition->Volley.bEnabled = true;
+	AMouseRatCharacter* Defender = F.SpawnRat();
+	AMouseMouseCharacter* Player = F.SpawnPlayer();
+	if (!Defender || !Player) { return false; }
+	PlaceBubbleTestRat(*Defender, FVector::ZeroVector);
+	F.TickUntil([&] { return Defender->GetCharacterMovement()->IsMovingOnGround(); });
+	Body->SetActorLocation(FVector(-113, 0, 100), false, nullptr, ETeleportType::TeleportPhysics);
+	auto* Mesh = CastChecked<UPrimitiveComponent>(Body->GetRootComponent());
+	Mesh->SetPhysicsLinearVelocity(FVector(2200, 0, 0));
+	const UMouseDeflectableFlight* Flight = nullptr;
+	if (!TestTrue(TEXT("Horizontal airborne body is intercepted at speed"), F.TickUntil([&]
+	{
+		Flight = Body->FindComponentByClass<UMouseDeflectableFlight>();
+		return Flight && Flight->GetLastVolley().Defender == Defender;
+	}, 8))) { return false; }
+	const FCapturedRatBodyData After = Body->GetBodyData();
+	TestTrue(TEXT("Same physical reward and GUID"), After.SourceCardInstanceId == Card->GetCardInstance().InstanceId &&
+		After.SourceCardInstanceId == Before.SourceCardInstanceId && After.DefeatMethod == Before.DefeatMethod &&
+		After.CaptureMethod == Before.CaptureMethod && After.GetRewardMultiplier() == 2);
+	TestTrue(TEXT("Picking up the moving body cancels flight immediately"), Player->TryPickupActor(Body) &&
+		!Flight->IsPhysicalFlightActive() && !Mesh->IsSimulatingPhysics() && Body->GetHolder() == Player);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBubbleTopContactTest, "MouseMouse.P3A61.OverheadContact",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseBubbleTopContactTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1500, 1500, 20));
+	AMouseRatCharacter* Payload = F.SpawnRat();
+	F.Definition = NewObject<URatDefinition>(F.World);
+	F.Definition->Volley.bEnabled = true;
+	AMouseRatCharacter* Defender = F.SpawnRat();
+	if (!Defender || !Payload) { return false; }
+	PlaceBubbleTestRat(*Defender, FVector::ZeroVector);
+	PlaceBubbleTestRat(*Payload, FVector(0, 0, 520));
+	if (!Payload->TryWrapInBubble()) { return false; }
+	TestTrue(TEXT("Unsupported bubble falls"), F.TickUntil([&] { return Payload->GetVelocity().Z < -400; }));
+	TestTrue(TEXT("The upward-facing capsule contact sends the same bubble back up before landing"),
+		F.TickUntil([&] { return IsValid(Payload) && Payload->GetVelocity().Z > 400 && Payload->IsBubbleWrapped(); }));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBubbleSetDownTest, "MouseMouse.P3A61.SetDownAndExpiry",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseBubbleSetDownTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	struct FCase { const TCHAR* Name; float Pitch; double Deck; bool bHeldExpiry; bool bAirExpiry; bool bWall = false; };
+	const FCase Cases[] = {
+		{TEXT("Level"), 0, 0, false, false}, {TEXT("Look up"), 85, 0, false, false},
+		{TEXT("Look down"), -85, 0, false, false}, {TEXT("Held expiry"), 85, 0, true, false},
+		{TEXT("Wall"), 0, 0, false, false, true},
+		{TEXT("Ledge"), 0, 360, false, false}, {TEXT("Ledge expiry"), 0, 360, true, false},
+		{TEXT("Air expiry"), 0, 360, false, true}, {TEXT("High expiry"), 85, 522, true, false}
+	};
+	for (const FCase& Case : Cases)
+	{
+		const FString Name(Case.Name);
+		FFixture F;
+		if (!F.Initialize(*this)) { return false; }
+		AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1500, 1500, 20));
+		const double Deck = Case.Deck;
+		if (Deck > 0) { AddBubbleTestSurface(*F.World, FVector(-300, 0, Deck - 20), FVector(300, 500, 20)); }
+		if (Case.bWall) { AddBubbleTestSurface(*F.World, FVector(16, 0, 120), FVector(6, 170, 120)); }
+		AMouseRatCharacter* Rat = F.SpawnRat();
+		AMouseMouseCharacter* Player = F.SpawnPlayer();
+		APlayerController* Controller = F.World->SpawnActor<APlayerController>();
+		if (!Rat || !Player || !Controller) { return false; }
+		Rat->SetActorScale3D(FVector(0.48));
+		PlaceBubbleTestRat(*Rat, FVector(-170, 0, Deck));
+		Player->SetActorLocation(FVector(-45, 0, Deck + 98));
+		Controller->Possess(Player);
+		F.TickUntil([&] { return Rat->GetCharacterMovement()->IsMovingOnGround(); });
+		if (Case.bHeldExpiry || Case.bAirExpiry)
+		{
+			FindFProperty<FFloatProperty>(Rat->GetClass(), TEXT("BubbleDuration"))->SetPropertyValue_InContainer(Rat, 0.48f);
+		}
+		if (!Rat->TryWrapInBubble(Player)) { return false; }
+		AMousePackedPropShell* Shell = AMousePackedPropShell::FindForActor(*Rat);
+		if (!Shell || !Player->TryPickupActor(Shell)) { return false; }
+		TestTrue(Name + TEXT(" same hand, one slot, payload association intact"),
+			Player->GetHeldActor() == Shell && Rat->GetAttachParentActor() == Player &&
+			Shell->GetAttachParentActor() == Player && AMousePackedPropShell::FindForActor(*Rat) == Shell);
+		const FRotator View(Case.Pitch, 0, 0);
+		Controller->SetControlRotation(View);
+		// A viewport-less test controller otherwise reads the pawn's yaw-only transform.
+		Controller->SetViewTarget(F.World->SpawnActor<ACameraActor>(Player->GetPawnViewLocation(), View));
+		Controller->PlayerCameraManager->UpdateCamera(0.02f);
+		TestTrue(Name + TEXT(" actual aim includes pitch"), Player->GetBaseAimRotation().Equals(View, 1.0f));
+		Shell->StartReleaseCharge(*Player);
+		if (Case.bHeldExpiry)
+		{
+			TestTrue(Name + TEXT(" timer expires in hand"), F.TickUntil([&] { return !IsValid(Shell); }));
+		}
+		else
+		{
+			F.TickUntil([] { return false; }, 4);
+			Shell->FinishReleaseCharge(*Player, false);
+		}
+		TestTrue(Name + TEXT(" same wild rat, no automatic throw"), !Player->GetHeldActor() &&
+			!Rat->GetAttachParentActor() && Rat->GetVelocity().Size() < 50 && Rat->GetHealth() == 100.f);
+		const FVector Release = Rat->GetActorLocation();
+		TestTrue(Name + TEXT(" release near body height"), Release.Z > Deck && Release.Z < Deck + 135);
+		if (Case.bWall)
+		{
+			TestTrue(TEXT("Blocked front chooses a clear side without crossing the wall"),
+				Release.X + Rat->GetCapsuleComponent()->GetScaledCapsuleRadius() < 10 && FMath::Abs(Release.Y) > 45);
+		}
+		if (Case.bAirExpiry)
+		{
+			TestTrue(TEXT("Bubble expires during the real fall"), F.TickUntil([&] { return !IsValid(Shell); }) &&
+				Rat->GetActorLocation().Z > 150 && Rat->GetVelocity().Z < -150);
+		}
+		F.TickUntil([&] { return !IsValid(Rat); }, 90);
+		AddInfo(FString::Printf(TEXT("%s released %s HP %.1f"), *Name, *Release.ToCompactString(),
+			IsValid(Rat) ? Rat->GetHealth() : 0.f));
+		if (Deck > 0)
+		{
+			TestTrue(Name + TEXT(" actual fall damage"), !IsValid(Rat) || (Rat->GetHealth() < 100 &&
+				Rat->GetCharacterMovement()->IsMovingOnGround()));
+			if (Deck == 522) { TestFalse(TEXT("Full-height expiry is lethal at default HP"), IsValid(Rat)); }
+		}
+		else
+		{
+			TestTrue(Name + TEXT(" safe on flat ground"), IsValid(Rat) && Rat->GetHealth() == 100 &&
+				Rat->IsBubbleWrapped() == !Case.bHeldExpiry);
+		}
+		if (!IsValid(Rat))
+		{
+			TActorIterator<AMouseRatCardActor> Card(F.World);
+			TActorIterator<AMouseCapturedRatActor> Body(F.World);
+			if (!TestTrue(Name + TEXT(" death pairs card with high fall body"), Card && Body &&
+				Body->GetBodyData().SourceCardInstanceId == Card->GetCardInstance().InstanceId &&
+				Body->GetBodyData().DefeatMethod == ERatDefeatMethod::HighFall &&
+				Body->GetBodyData().GetRewardMultiplier() == 3)) { return false; }
+			++Card;
+			++Body;
+			TestTrue(TEXT("Only one pair"), !Card && !Body);
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseBubbleChargeAimTest, "MouseMouse.P3A61.ChargeAimAndCap",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseBubbleChargeAimTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseRoundObjectiveTests;
+	FFixture F;
+	if (!F.Initialize(*this)) { return false; }
+	AddBubbleTestSurface(*F.World, FVector(0, 0, -20), FVector(1500, 1500, 20));
+	AMouseRatCharacter* Rat = F.SpawnRat();
+	AMouseMouseCharacter* Player = F.SpawnPlayer();
+	APlayerController* Controller = F.World->SpawnActor<APlayerController>();
+	if (!Rat || !Player || !Controller) { return false; }
+	Player->SetActorLocation(FVector(-170, 0, 98));
+	Controller->Possess(Player);
+	Rat->SetActorScale3D(FVector(.48));
+	PlaceBubbleTestRat(*Rat, FVector::ZeroVector);
+	ACameraActor* Camera = F.World->SpawnActor<ACameraActor>(Player->GetPawnViewLocation(), FRotator::ZeroRotator);
+	if (!Camera || !Rat->TryWrapInBubble(Player)) { return false; }
+	Controller->SetViewTarget(Camera);
+	AMousePackedPropShell* Shell = AMousePackedPropShell::FindForActor(*Rat);
+	for (const int32 Frames : {35, 60, 85})
+	{
+		if (!Shell || !Player->TryPickupActor(Shell)) { return false; }
+		Camera->SetActorRotation(FRotator::ZeroRotator);
+		Controller->PlayerCameraManager->UpdateCamera(.02f);
+		Shell->StartReleaseCharge(*Player);
+		F.TickUntil([] { return false; }, Frames);
+		TestTrue(TEXT("No auto launch while held"), Player->GetHeldActor() == Shell);
+		const FRotator Aim(24, 35, 0);
+		Camera->SetActorRotation(Aim);
+		Controller->PlayerCameraManager->UpdateCamera(.02f);
+		Shell->FinishReleaseCharge(*Player, false);
+		const double Expected = Frames == 35 ? 725. : 1100.;
+		AddInfo(FString::Printf(TEXT("Q %.2fs launch speed %.1f"), Frames * .02, Rat->GetVelocity().Size()));
+		TestTrue(TEXT("Launch uses release-time aim with capped speed"),
+			!Player->GetHeldActor() && Rat->GetVelocity().Equals(Aim.Vector() * Expected, 1.));
+		F.TestWorld.TickTestWorld(.02f);
 	}
 	return true;
 }

@@ -358,6 +358,7 @@ private:
 	void TrackBubbleHeight(double LocationZ);
 	void ResetBubbleHeight();
 	void StartImpactFlight(const FVector& Velocity, bool bFromBubble);
+	bool FindBubbleSupport(FHitResult& Floor) const;
 	void FinishImpactFlight();
 	bool HandleBubbleFlightContact(const FHitResult& Hit, const FVector& Velocity);
 	void UpdateBubbleFlightContact();

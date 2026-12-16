@@ -501,6 +501,10 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 			const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0);
 			const double MassScale = FMath::Clamp(FMath::Sqrt(12.0 / FMath::Max(Prop->GetMass(), 1.0f)), 0.18, 1.75);
 			const FVector Result = (HorizontalVelocity + Step * PropAcceleration * MassScale).GetClampedToMaxSize(MaxPropSpeed);
+			if (!Target->GetInstigator() && !Result.Equals(HorizontalVelocity))
+			{
+				Target->SetInstigator(GetHolder());
+			}
 			Prop->SetPhysicsLinearVelocity(FVector(Result.X, Result.Y, Velocity.Z));
 		}
 	}

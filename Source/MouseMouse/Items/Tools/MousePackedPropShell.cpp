@@ -68,9 +68,10 @@ AMousePackedPropShell* AMousePackedPropShell::WrapRat(AMouseRatCharacter& Rat, f
 
 AMousePackedPropShell* AMousePackedPropShell::FindForActor(const AActor& Actor)
 {
-	if (AMousePackedPropShell* Parent = Cast<AMousePackedPropShell>(Actor.GetAttachParentActor()))
+	if (const auto* Player = Cast<AMouseMouseCharacter>(Actor.GetAttachParentActor()))
 	{
-		return Parent;
+		AMousePackedPropShell* Held = Cast<AMousePackedPropShell>(Player->GetHeldActor());
+		return Held && Held->GetPayload() == &Actor ? Held : nullptr;
 	}
 	TArray<AActor*> Attached;
 	Actor.GetAttachedActors(Attached);
@@ -138,6 +139,17 @@ void AMousePackedPropShell::FollowPayload()
 	}
 }
 
+void AMousePackedPropShell::AttachCarriedPayload()
+{
+	// Both actors use the same hand transform. Reversing a parent/child pair on
+	// pickup would create a transient attachment cycle on an out-of-order peer.
+	if (USceneComponent* Hand = Mesh->GetAttachParent(); Hand && Hand->GetOwner() == GetHolder())
+	{
+		Payload->SetActorLocation(GetActorLocation() + PayloadOffset, false, nullptr, ETeleportType::TeleportPhysics);
+		Payload->AttachToComponent(Hand, FAttachmentTransformRules::KeepWorldTransform);
+	}
+}
+
 bool AMousePackedPropShell::CanBePickedUp() const
 {
 	return Super::CanBePickedUp() && IsValid(Payload);
@@ -172,8 +184,7 @@ void AMousePackedPropShell::OnHolderChanged(ACharacter* OldHolder, ACharacter* N
 			Body->SetSimulatePhysics(false);
 			Payload->SetActorEnableCollision(false);
 		}
-		Payload->SetActorLocation(GetActorLocation() + PayloadOffset, false, nullptr, ETeleportType::TeleportPhysics);
-		Payload->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+		AttachCarriedPayload();
 		Payload->ForceNetUpdate();
 		return;
 	}
@@ -181,14 +192,54 @@ void AMousePackedPropShell::OnHolderChanged(ACharacter* OldHolder, ACharacter* N
 	FVector Location = RequestedRelease.Get(LastFreeLocation);
 	if (!RequestedRelease && OldHolder)
 	{
-		FindSafeRelease(*OldHolder, OldHolder->GetBaseAimRotation().Vector(), Location);
+		FindGentleRelease(*OldHolder, Location);
 	}
 	ReleasePayloadAt(Location, ReleaseVelocity, OldHolder, true);
 	RequestedRelease.Reset();
 	ReleaseVelocity = FVector::ZeroVector;
 }
 
-bool AMousePackedPropShell::FindSafeRelease(const ACharacter& Holder, const FVector& Direction, FVector& Location) const
+bool AMousePackedPropShell::FindGentleRelease(const ACharacter& Holder, FVector& Location) const
+{
+	const UCapsuleComponent* PlayerCapsule = Holder.GetCapsuleComponent();
+	const AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Payload);
+	const UCapsuleComponent* Capsule = Rat ? Rat->GetCapsuleComponent() : nullptr;
+	const float Radius = Capsule ? Capsule->GetScaledCapsuleRadius() :
+		FMath::Max(ShellRadius, float(Payload->GetRootComponent()->Bounds.SphereRadius));
+	const float Height = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : Radius;
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Radius, Height);
+	const ECollisionChannel Channel = Rat ? ECC_Pawn : ECC_PhysicsBody;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(BubbleSetDown), false, &Holder);
+	Query.AddIgnoredActor(this);
+	Query.AddIgnoredActor(Payload);
+
+	const FVector Forward = FRotator(0, Holder.GetBaseAimRotation().Yaw, 0).Vector();
+	const double Reach = PlayerCapsule->GetScaledCapsuleRadius() + FMath::Max(Radius, ShellRadius) + 18.0;
+	FVector Start = Holder.GetActorLocation();
+	Start.Z += FMath::Max(0.f, Height + FloatHeight + 8.f - PlayerCapsule->GetScaledCapsuleHalfHeight());
+	for (const double Angle : {0., 55., -55., 100., -100., 180.})
+	{
+		const FVector End = Start + Forward.RotateAngleAxis(Angle, FVector::UpVector) * Reach;
+		if (GetWorld()->SweepTestByChannel(Start, End, FQuat::Identity, Channel, Shape, Query))
+		{
+			continue;
+		}
+		// A clear path over an edge is intentional. Never search all the way to
+		// the lower floor or move back onto the deck just because support is absent.
+		Location = End;
+		FHitResult Floor;
+		if (GetWorld()->SweepSingleByChannel(Floor, End, End - FVector::UpVector * 90., FQuat::Identity,
+			Channel, Shape, Query) && Floor.IsValidBlockingHit() && Floor.ImpactNormal.Z > 0.6 &&
+			!Cast<APawn>(Floor.GetActor()))
+		{
+			Location.Z = FMath::Min(End.Z, Floor.Location.Z + FloatHeight);
+		}
+		return true;
+	}
+	return false;
+}
+
+bool AMousePackedPropShell::FindThrowRelease(const ACharacter& Holder, const FVector& Direction, FVector& Location) const
 {
 	const FVector Start = Holder.GetPawnViewLocation();
 	const FVector End = Start + Direction * (ShellRadius + 70.0f);
@@ -238,13 +289,14 @@ void AMousePackedPropShell::FinishReleaseCharge(AMouseMouseCharacter& Player, bo
 	}
 	const FVector Aim = Player.GetBaseAimRotation().Vector();
 	FVector Location;
-	if (!FindSafeRelease(Player, Aim, Location))
+	const bool bThrow = Duration > ShortPressSeconds;
+	if (!(bThrow ? FindThrowRelease(Player, Aim, Location) : FindGentleRelease(Player, Location)))
 	{
 		return;
 	}
 
 	RequestedRelease = Location;
-	if (Duration > ShortPressSeconds)
+	if (bThrow)
 	{
 		const double Alpha = FMath::Clamp((Duration - ShortPressSeconds) /
 			FMath::Max(0.01, double(FullChargeSeconds - ShortPressSeconds)), 0.0, 1.0);
@@ -313,12 +365,63 @@ void AMousePackedPropShell::ShowLocalCharge(float Fraction)
 	ChargeStatus->ShowStatus(LOCTEXT("ThrowCharge", "Q　投掷蓄力"), Fraction, 0.13f);
 }
 
+void AMousePackedPropShell::SyncClientAttachment(bool bEnding)
+{
+	// Holder, attachment and FRepMovement arrive on different actor channels.
+	// Use the payload's first free transform to avoid smoothing from a raised hand.
+	const bool bHeld = !bEnding && IsValid(GetHolder());
+	UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Payload->GetRootComponent());
+	if (!Payload->IsA<AMouseRatCharacter>() && Body)
+	{
+		Payload->SetActorEnableCollision(bPropActorCollision && !bHeld);
+		const FRepMovement& Movement = Payload->GetReplicatedMovement();
+		const bool bSimulate = !bHeld && Movement.bRepPhysics;
+		if (Body->IsSimulatingPhysics() != bSimulate)
+		{
+			Body->SetSimulatePhysics(bSimulate);
+		}
+		if (bHeld)
+		{
+			bAwaitingFreeTransform = true;
+		}
+		else if (bAwaitingFreeTransform && !Payload->GetAttachmentReplication().AttachParent)
+		{
+			bAwaitingFreeTransform = false;
+			if (bSimulate)
+			{
+				Payload->SetActorLocationAndRotation(FRepMovement::RebaseOntoLocalOrigin(Movement.Location, Payload),
+					Movement.Rotation, false, nullptr, ETeleportType::TeleportPhysics);
+			}
+		}
+	}
+	if (bHeld)
+	{
+		if (GetAttachParentActor() != GetHolder())
+		{
+			ApplyHolderState();
+		}
+		if (Payload->GetAttachParentActor() != GetHolder())
+		{
+			AttachCarriedPayload();
+		}
+		return;
+	}
+	if (!bEnding && !Payload->GetAttachParentActor() && GetAttachParentActor() != Payload)
+	{
+		FollowPayload();
+	}
+}
+
 void AMousePackedPropShell::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!IsValid(Payload))
 	{
 		return;
+	}
+	if (!HasAuthority())
+	{
+		SyncClientAttachment(false);
 	}
 	const AGameStateBase* State = GetWorld()->GetGameState();
 	const double Now = State ? State->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
@@ -334,10 +437,6 @@ void AMousePackedPropShell::Tick(float DeltaSeconds)
 	else
 	{
 		Visual->SetVisibility(bVisible);
-		if (!HasAuthority())
-		{
-			Payload->SetActorEnableCollision(bPropActorCollision && !GetHolder());
-		}
 		if (HasAuthority() && !GetHolder())
 		{
 			UpdatePropFloat(DeltaSeconds);
@@ -481,8 +580,8 @@ void AMousePackedPropShell::EndPlay(EEndPlayReason::Type EndPlayReason)
 			if (ACharacter* Holder = GetHolder())
 			{
 				FVector Location = LastFreeLocation;
-				FindSafeRelease(*Holder, Holder->GetBaseAimRotation().Vector(), Location);
-				ReleasePayloadAt(Location, FVector::ZeroVector, nullptr, false);
+				FindGentleRelease(*Holder, Location);
+				ReleasePayloadAt(Location, FVector::ZeroVector, Holder, false);
 			}
 			else if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Payload->GetRootComponent());
 				Body && !Cast<AMouseRatCharacter>(Payload))
@@ -495,9 +594,9 @@ void AMousePackedPropShell::EndPlay(EEndPlayReason::Type EndPlayReason)
 				Pickup->SetPackedShell(nullptr);
 			}
 		}
-		else if (!HasAuthority() && !Cast<AMouseRatCharacter>(Payload))
+		else if (!HasAuthority() && EndPlayReason == EEndPlayReason::Destroyed)
 		{
-			Payload->SetActorEnableCollision(bPropActorCollision);
+			SyncClientAttachment(true);
 		}
 	}
 	Super::EndPlay(EndPlayReason);
@@ -507,6 +606,7 @@ void AMousePackedPropShell::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AMousePackedPropShell, Payload);
+	DOREPLIFETIME_CONDITION(AMousePackedPropShell, PayloadOffset, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(AMousePackedPropShell, ShellRadius, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(AMousePackedPropShell, ExpireTime, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(AMousePackedPropShell, bPropActorCollision, COND_InitialOnly);
