@@ -62,6 +62,7 @@ bool AMouseRatCharacter::TryWrapInBubble(APawn* Source)
 		return false;
 	}
 	bBubbleWrapped = true;
+	bAwaitingImpactLanding = false;
 	SetInstigator(Source);
 	FinishImpactFlight();
 	DropCarriedTool();
@@ -102,11 +103,34 @@ void AMouseRatCharacter::Interact_Implementation(AActor* Interactor)
 	}
 }
 
-bool AMouseRatCharacter::ApplyBubbleWind(const FVector& VelocityChange)
+bool AMouseRatCharacter::CanReceiveExternalLaunch() const
+{
+	const UCharacterMovementComponent* Movement = GetCharacterMovement();
+	return CanBeginBubbleCapture() && !bBubbleCarried && Movement->IsActive() && Movement->MovementMode != MOVE_None;
+}
+
+bool AMouseRatCharacter::ApplyExternalLaunch(const FVector& Velocity, APawn* Deployer)
+{
+	if (!CanReceiveExternalLaunch() || Velocity.ContainsNaN() || Velocity.IsNearlyZero())
+	{
+		return false;
+	}
+	DropCarriedTool();
+	if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
+	{
+		AI->InterruptForExternalMovement();
+	}
+	ClearFlightContact();
+	SetInstigator(Deployer);
+	StartImpactFlight(Velocity, ERatFlightSource::LaunchPad);
+	ForceNetUpdate();
+	return true;
+}
+
+bool AMouseRatCharacter::ApplyBubbleWind(const FVector& VelocityChange, APawn* Source)
 {
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
-	if (!bBubbleWrapped || bBubbleCarried || !CanBeginBubbleCapture() || VelocityChange.ContainsNaN() ||
-		!Movement->IsActive() || Movement->MovementMode == MOVE_None)
+	if (!bBubbleWrapped || !CanReceiveExternalLaunch() || VelocityChange.ContainsNaN() || VelocityChange.IsNearlyZero())
 	{
 		return false;
 	}
@@ -116,18 +140,23 @@ bool AMouseRatCharacter::ApplyBubbleWind(const FVector& VelocityChange)
 	{
 		Result.Z = FMath::Max(Result.Z, 125.0);
 	}
-	StartImpactFlight(Result, true);
+	if (!bImpactFlight)
+	{
+		SetInstigator(Source);
+	}
+	StartImpactFlight(Result, bImpactFlight ? FlightSource : ERatFlightSource::Wind);
 	return true;
 }
 
-bool AMouseRatCharacter::ApplyVolleyWind(const FVector& VelocityChange)
+bool AMouseRatCharacter::ApplyVolleyWind(const FVector& VelocityChange, APawn* Source)
 {
-	if (!IsVolleyRat() || !CanBeginBubbleCapture() || VelocityChange.ContainsNaN() || VelocityChange.IsNearlyZero())
+	if ((!IsVolleyRat() && !bImpactFlight) || !CanReceiveExternalLaunch() || VelocityChange.ContainsNaN() || VelocityChange.IsNearlyZero())
 	{
 		return false;
 	}
 	if (!bImpactFlight)
 	{
+		SetInstigator(Source);
 		DropCarriedTool();
 		if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
 		{
@@ -141,7 +170,7 @@ bool AMouseRatCharacter::ApplyVolleyWind(const FVector& VelocityChange)
 		Result.Z = FMath::Max(Result.Z, 110.0);
 	}
 	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + 0.45;
-	StartImpactFlight(Result, false);
+	StartImpactFlight(Result, bImpactFlight ? FlightSource : ERatFlightSource::Wind);
 	return true;
 }
 
@@ -167,7 +196,7 @@ void AMouseRatCharacter::ReleaseBubbleCarry(const FVector& Velocity, APawn* Sour
 		{
 			SetInstigator(Source);
 		}
-		StartImpactFlight(Velocity, true);
+		StartImpactFlight(Velocity, ERatFlightSource::Bubble);
 	}
 	else if (bBubbleWrapped)
 	{
@@ -175,14 +204,16 @@ void AMouseRatCharacter::ReleaseBubbleCarry(const FVector& Velocity, APawn* Sour
 	}
 }
 
-void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, bool bFromBubble)
+void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, ERatFlightSource Source)
 {
 	if (!bImpactFlight)
 	{
 		ResetBubbleHeight();
 	}
 	bImpactFlight = true;
-	bBubbleImpactSource = bFromBubble;
+	FlightSource = Source;
+	bFlightHadBubble |= bBubbleWrapped || Source == ERatFlightSource::Bubble;
+	DeferredBubbleRedirect.Reset();
 	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	GetCharacterMovement()->Velocity = Velocity;
 }
@@ -190,6 +221,13 @@ void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, bool bFromBu
 void AMouseRatCharacter::FinishImpactFlight()
 {
 	bImpactFlight = false;
+	bFlightHadBubble = false;
+	ClearFlightContact();
+	ResetBubbleHeight();
+}
+
+void AMouseRatCharacter::ClearFlightContact()
+{
 	LastBubbleDefender = nullptr;
 	LastBubbleTarget = nullptr;
 	if (AActor* Contact = IgnoredFlightContact.Get())
@@ -198,7 +236,6 @@ void AMouseRatCharacter::FinishImpactFlight()
 	}
 	IgnoredFlightContact.Reset();
 	DeferredBubbleRedirect.Reset();
-	ResetBubbleHeight();
 }
 
 bool AMouseRatCharacter::FindBubbleSupport(FHitResult& Floor) const
@@ -223,7 +260,7 @@ void AMouseRatCharacter::UpdateGentleBubble(const FVector& Push, float DeltaSeco
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	if (!FindBubbleSupport(Floor))
 	{
-		StartImpactFlight(Movement->Velocity, true);
+		StartImpactFlight(Movement->Velocity, ERatFlightSource::Bubble);
 		return;
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -250,13 +287,13 @@ void AMouseRatCharacter::RedirectBubbleFlight(const FVector& Velocity, AMouseRat
 	IgnoredFlightContact = Defender;
 	IgnoreFlightContactUntil = GetWorld()->GetTimeSeconds() + 0.09;
 	GetCapsuleComponent()->IgnoreActorWhenMoving(Defender, true);
-	StartImpactFlight(Velocity, true);
+	StartImpactFlight(Velocity, bImpactFlight ? FlightSource : ERatFlightSource::Bubble);
 	ForceNetUpdate();
 }
 
 bool AMouseRatCharacter::HandleBubbleFlightContact(const FHitResult& Hit, const FVector& Velocity)
 {
-	if (!HasAuthority() || !bImpactFlight || !bBubbleImpactSource || bBubbleCarried)
+	if (!HasAuthority() || !bImpactFlight || bBubbleCarried || !GetCharacterMovement()->IsFalling())
 	{
 		return false;
 	}
@@ -323,8 +360,19 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 	if (Health <= 0.0f)
 	{
 		// Lock the result now and spawn the paired pickups after the movement step.
-		PendingBubbleDefeat = bBubbleImpactSource ? FRatCaptureContext::BubbleImpact(Impact.Method, Impact.RewardMultiplier) :
-			FRatCaptureContext::WindImpact(Impact.Method, Impact.RewardMultiplier);
+		switch (FlightSource)
+		{
+		case ERatFlightSource::LaunchPad:
+			PendingBubbleDefeat = FRatCaptureContext::LaunchPadImpact(Impact.Method, Impact.RewardMultiplier);
+			break;
+		case ERatFlightSource::Wind:
+			PendingBubbleDefeat = FRatCaptureContext::WindImpact(Impact.Method, Impact.RewardMultiplier);
+			break;
+		case ERatFlightSource::Bubble:
+			PendingBubbleDefeat = FRatCaptureContext::BubbleImpact(Impact.Method, Impact.RewardMultiplier);
+			break;
+		}
+		PendingBubbleDefeat->bHadBubble = bFlightHadBubble;
 		PendingBubbleDefeatRoundId = GetWorld()->GetGameState<AMouseMouseGameState>()->GetRoundState().RoundId;
 		BubbleDefeatTimer = GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::ResolveBubbleDefeat);
 	}
@@ -333,6 +381,8 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 		// Refresh the cage after CharacterMovement has finished updating overlaps.
 		GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::RetryOverlappingLiveCaptureAreas);
 	}
+	// A damaging wall contact consumes the hit. Keep path following suspended during the descent.
+	bAwaitingImpactLanding = !bLanding && GetCharacterMovement()->IsFalling();
 	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + BubbleStaggerSeconds;
 	FinishImpactFlight();
 	ClearBubble();

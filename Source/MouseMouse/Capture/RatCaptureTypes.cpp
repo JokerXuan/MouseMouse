@@ -7,6 +7,7 @@ UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureCage, "Capture.Method.Cage");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureTrap, "Capture.Method.Trap");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubble, "Capture.Method.Bubble");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureBubbleImpact, "Capture.Method.BubbleImpact");
+UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureLaunchPadImpact, "Capture.Method.LaunchPadImpact");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_CaptureWindImpact, "Capture.Method.WindImpact");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitVolley, "Rat.Trait.Volley");
 UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG_RatTraitHeavy, "Rat.Trait.Heavy");
@@ -24,12 +25,13 @@ bool FRatCaptureContext::IsValid() const
 		RewardMultiplier >= 1 && RewardMultiplier <= 10 &&
 		(DefeatMethod == ERatDefeatMethod::None ? RewardMultiplier == 1 :
 			LifeState == ERatCapturedLifeState::Dead &&
-			(CaptureMethod == TAG_CaptureBubbleImpact || CaptureMethod == TAG_CaptureWindImpact));
+			(CaptureMethod == TAG_CaptureBubbleImpact || CaptureMethod == TAG_CaptureWindImpact ||
+			 CaptureMethod == TAG_CaptureLaunchPadImpact));
 }
 
 bool FRatCaptureContext::HasBubbleResidue() const
 {
-	return CaptureMethod == TAG_CaptureBubbleImpact;
+	return bHadBubble || CaptureMethod == TAG_CaptureBubbleImpact;
 }
 
 FRatCaptureContext FRatCaptureContext::BubbleCatch()
@@ -53,5 +55,12 @@ FRatCaptureContext FRatCaptureContext::WindImpact(ERatDefeatMethod Method, int32
 {
 	FRatCaptureContext Context = BubbleImpact(Method, Multiplier);
 	Context.CaptureMethod = TAG_CaptureWindImpact;
+	return Context;
+}
+
+FRatCaptureContext FRatCaptureContext::LaunchPadImpact(ERatDefeatMethod Method, int32 Multiplier)
+{
+	FRatCaptureContext Context = BubbleImpact(Method, Multiplier);
+	Context.CaptureMethod = TAG_CaptureLaunchPadImpact;
 	return Context;
 }

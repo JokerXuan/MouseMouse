@@ -1,0 +1,254 @@
+P3-A7 · 2026-12-18 · UE 5.6.1 / Win64
+以下按验证步骤摘录本机日志。保留原行及引擎时间戳，省略无关行。各段标题对应原文件。
+初次导入警告、导航警告、编辑器初始化错误与用例结果分别列出。
+
+--- Saved/Logs/P3A7_GameFinal.log ---
+[1/4] Compile [x64] MouseRatVolley.cpp
+[2/4] Compile [x64] MouseLaunchPadTests.cpp
+[3/4] Link [x64] MouseMouse.exe
+[4/4] WriteMetadata MouseMouse.target (UBA disabled)
+Result: Succeeded
+Total execution time: 26.39 seconds
+
+--- Saved/Logs/P3A7_EditorFinal.log ---
+Building UnrealEditor - MouseMouseEditor - Win64 - Development
+[1/4] Compile [x64] Module.MouseMouse.4.cpp
+[2/4] Link [x64] UnrealEditor-MouseMouse.lib
+[3/4] Link [x64] UnrealEditor-MouseMouse.dll
+[4/4] WriteMetadata MouseMouseEditor.target (UBA disabled)
+Result: Succeeded
+Total execution time: 31.69 seconds
+
+--- Saved/Logs/P3A7_Assets.log ---
+[2026.12.18-07.24.05:805][  0]LogOutputDevice: Error: Decoder for AudioFormat 'BINKA' not found
+[2026.12.18-07.24.07:796][  0]LogTemp: Display: pad branch Inactive
+[2026.12.18-07.24.07:798][  0]LogTemp: Display: pad branch Held
+[2026.12.18-07.24.07:800][  0]LogTemp: Display: pad branch Arming
+[2026.12.18-07.24.07:801][  0]LogTemp: Display: pad branch Ready
+[2026.12.18-07.24.07:803][  0]LogTemp: Display: pad branch Recovering
+[2026.12.18-07.24.07:840][  0]LogTemp: Display: PadGraph saved=1
+
+--- Saved/Logs/P3A7_AssetCheck.log ---
+[2026.12.18-07.24.31:028][  0]LogPython: PadSound 0.3499999940395355 sec <SoundAssetCompressionType.PCM: 2>
+[2026.12.18-07.24.31:054][  0]LogPython: PadBP /Game/MouseGame/Blueprints/BP_LaunchPad.BP_LaunchPad_C
+[2026.12.18-07.24.31:069][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+--- Saved/Logs/P3A7_NavFinal.log ---
+[2026.12.18-07.38.37:252][  0]LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 35.0.
+[2026.12.18-07.38.37:317][  0]LogSavePackage: Moving '../../../../Code_UE/MouseMouse/Saved/Lvl_P3A7_LaunchPadPlaytest2A2EC3A34DC801B53386AAB0FF942FAD.tmp' to '../../../../Code_UE/MouseMouse/Content/MouseGame/Maps/Lvl_P3A7_LaunchPadPlaytest.umap'
+[2026.12.18-07.38.37:334][  0]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.18-07.38.37:361][  0]LogInit: Display: Success - 0 error(s), 1 warning(s)
+
+--- Saved/Logs/P3A7_FinalMapCheck.log ---
+[2026.12.18-07.49.51:777][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.51:777][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.53:380][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.051毫秒。
+[2026.12.18-07.49.54:423][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.954毫秒。
+
+--- Saved/Logs/P3A7_Solo01.log ---
+[2026.12.18-07.33.13:079][  1]LogMouseMouse: Display: Team save 'P3A7_Solo01' has no file. Starting with empty team assets.
+[2026.12.18-07.33.13:146][  1]LogMouseMouse: Display: P3A7 PIE fresh start locked 0 chips 0 pads standalone
+[2026.12.18-07.33.17:114][237]LogMouseMouse: Display: P3A7 PIE real return collision on solo sender, server and local player controlled, defender HP=100.0
+[2026.12.18-07.33.21:958][528]LogMouseMouse: Verbose: Rat flight impact on 'BP_Rat_Volley_C_0': ERatDefeatMethod::WallImpact damage 95.0 HP 5.0 height 1.1
+[2026.12.18-07.33.21:979][529]LogMouseMouse: Display: P3A7 PIE wind damage 5.000000
+[2026.12.18-07.33.27:992][890]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=1 codex=1 chips=0 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.33:765][236]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=1 codex=1 chips=1 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.33:786][237]LogMouseMouse: Display: P3A7 PIE Rat.Volley card and associated body pressed, balance=1
+[2026.12.18-07.33.39:998][610]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=2 codex=2 chips=1 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.46:767][ 16]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=2 codex=2 chips=2 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.34.01:499][900]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=3 codex=3 chips=2 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.34.10:638][448]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=3 codex=3 chips=3 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.34.10:657][449]LogMouseMouse: Display: P3A7 PIE three cards and three pressed bodies chips=3 phase=2
+[2026.12.18-07.34.11:805][518]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.34.11:805][518]LogMouseMouse: Display: Team purchased launch pad for 3 chips (balance 0)
+[2026.12.18-07.34.11:824][519]LogMouseMouse: Display: P3A7 PIE solo paid 3, both unlocked but waiting, chips=0
+[2026.12.18-07.34.12:372][552]LogMouseMouse: Display: Team save 'P3A7_Solo01' written: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.34.12:424][553]LogMouseMouse: Display: Team save 'P3A7_Solo01' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.34.12:429][553]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=205.00, Y=1030.00, Z=22.00)
+[2026.12.18-07.34.12:441][553]LogMouseMouse: Display: P3A7 PIE PASS solo 0/3 NEXT ROUND 3 cards 3 bodies purchased exactly one pad at supply  stage=51 W=28/0 elapsed=59.8
+
+--- Saved/Logs/P3A7_Duo01.log ---
+[2026.12.18-07.32.21:010][  1]LogMouseMouse: Display: Team save 'P3A7_Duo01' has no file. Starting with empty team assets.
+[2026.12.18-07.32.22:271][ 59]LogMouseMouse: Display: P3A7 PIE fresh start locked 0 chips 0 pads listen
+[2026.12.18-07.32.29:735][507]LogMouseMouse: Display: P3A7 PIE real return collision on Client, server and local player controlled, defender HP=100.0
+[2026.12.18-07.32.32:427][669]LogMouseMouse: Verbose: Rat flight impact on 'BP_Rat_Volley_C_0': ERatDefeatMethod::WallImpact damage 95.0 HP 5.0 height 1.0
+[2026.12.18-07.32.32:436][669]LogMouseMouse: Display: P3A7 PIE wind damage 5.000000
+[2026.12.18-07.32.38:396][ 27]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=1 codex=1 chips=0 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.32.46:481][512]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=1 codex=1 chips=1 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.32.46:503][513]LogMouseMouse: Display: P3A7 PIE Rat.Volley card and associated body pressed, balance=1
+[2026.12.18-07.32.57:131][151]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=2 codex=2 chips=1 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.04:681][604]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=2 codex=2 chips=2 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.24:129][763]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=3 codex=3 chips=2 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.35:423][440]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=3 codex=3 chips=3 belchUnlocked=0 launchPadUnlocked=0
+[2026.12.18-07.33.35:444][441]LogMouseMouse: Display: P3A7 PIE three cards and three pressed bodies chips=3 phase=2
+[2026.12.18-07.33.36:615][511]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.33.36:615][511]LogMouseMouse: Display: Team purchased launch pad for 3 chips (balance 0)
+[2026.12.18-07.33.36:625][511]LogMouseMouse: Display: P3A7 PIE Client paid 3, both unlocked but waiting, chips=0
+[2026.12.18-07.33.43:166][904]LogMouseMouse: Display: Team save 'P3A7_Duo01' written: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.33.47:209][144]LogMouseMouse: Display: Team save 'P3A7_Duo01' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.33.47:215][144]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=205.00, Y=1030.00, Z=22.00)
+[2026.12.18-07.33.47:426][153]LogMouseMouse: Display: P3A7 PIE PASS 3 cards 3 bodies NEXT ROUND both peers 0/3 unlocked available exactly one inactive pad at supply  stage=51 W=26/18 elapsed=86.8
+
+--- Saved/Logs/P3A7_HostFinal.log ---
+[2026.12.18-07.39.49:676][  1]LogMouseMouse: Display: Team save 'P3A7_Duo01' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.39.49:685][  1]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=205.00, Y=1030.00, Z=22.00)
+[2026.12.18-07.40.02:999][767]LogMouseMouse: Display: P3A7 Combo Host placed with E + hold LMB; ready both V(X=716.09, Y=-776.35, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.18-07.40.08:512][ 94]LogMouseMouse: Display: P3A7 Combo Host E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.18-07.40.10:037][186]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-687.50, Y=-17.24, Z=712.15)
+[2026.12.18-07.40.10:047][186]LogMouseMouse: Display: P3A7 Combo Host TAP Q to pad: V(X=754.61, Y=-776.27, Z=73.96) same rat V=V(X=-687.50, Y=-17.24, Z=712.15) Instigator=BP_FirstPersonCharacter_C_0
+[2026.12.18-07.40.10:513][214]LogMouseMouse: Display: P3A7 Combo Host original airborne on both V(X=563.39, Y=-781.07, Z=299.58)/V(X=561.06, Y=-789.69, Z=308.43), peer wind V=V(X=-139.96, Y=-516.77, Z=530.72) frames=11
+[2026.12.18-07.40.11:487][273]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-687.50, Y=-17.24, Z=712.15)
+[2026.12.18-07.40.11:646][282]LogMouseMouse: Display: P3A7 Combo Host misstep with gun held V(X=670.80, Y=-779.56, Z=205.96)/V(X=670.80, Y=-779.56, Z=205.96)
+[2026.12.18-07.40.11:956][295]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::HighFall damage 95.0 HP 5.0 height 405.3
+[2026.12.18-07.40.12:963][350]LogMouseMouse: Display: P3A7 PIE PASS Host rat on pad Client wind and Host misstep keeps gun late join one pad  stage=325 W=14/4 elapsed=23.7
+
+--- Saved/Logs/P3A7_ClientFinal.log ---
+[2026.12.18-07.40.05:555][  1]LogMouseMouse: Display: Team save 'P3A7_Solo01' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.40.05:564][  1]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=205.00, Y=1030.00, Z=22.00)
+[2026.12.18-07.40.19:537][782]LogMouseMouse: Display: P3A7 Combo Client placed with E + hold LMB; ready both V(X=716.14, Y=-776.36, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.18-07.40.25:469][138]LogMouseMouse: Display: P3A7 Combo Client E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.18-07.40.26:963][228]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=-687.49, Y=-17.34, Z=712.15)
+[2026.12.18-07.40.26:971][228]LogMouseMouse: Display: P3A7 Combo Client TAP Q to pad: V(X=753.74, Y=-776.32, Z=73.96) same rat V=V(X=-687.49, Y=-17.34, Z=712.15) Instigator=BP_FirstPersonCharacter_C_1
+[2026.12.18-07.40.27:451][256]LogMouseMouse: Display: P3A7 Combo Client original airborne on both V(X=561.07, Y=-789.70, Z=307.48)/V(X=559.35, Y=-798.08, Z=315.60), peer wind V=V(X=-102.78, Y=-503.17, Z=487.11) frames=11
+[2026.12.18-07.40.28:844][340]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::HighFall damage 95.0 HP 5.0 height 390.6
+[2026.12.18-07.40.29:278][366]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=-687.49, Y=-17.34, Z=712.15)
+[2026.12.18-07.40.29:451][376]LogMouseMouse: Display: P3A7 Combo Client misstep with gun held V(X=663.28, Y=-769.74, Z=224.24)/V(X=673.27, Y=-769.41, Z=215.23)
+[2026.12.18-07.40.30:749][445]LogMouseMouse: Display: P3A7 PIE PASS Client rat on pad Host wind and Client misstep keeps gun late join one pad  stage=325 W=4/15 elapsed=25.6
+
+--- Saved/Logs/P3A7_Ramp02.log ---
+[2026.12.18-07.39.45:682][  1]LogMouseMouse: Display: Team save 'P3A7_Solo01' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.18-07.39.45:694][  1]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=205.00, Y=1030.00, Z=22.00)
+[2026.12.18-07.39.55:464][548]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.21, Y=-26.23, Z=712.15)
+[2026.12.18-07.39.56:700][619]LogMouseMouse: Display: P3A7 landing at V(X=902.50, Y=620.32, Z=254.15) pad=V(X=205.73, Y=624.48, Z=7.00)
+[2026.12.18-07.39.58:090][694]LogMouseMouse: Display: P3A7 PIE PASS solo launched onto marked deck with W  stage=412 W=6/0 elapsed=12.8
+
+--- Saved/Logs/P3A7_Verify.log ---
+LogInit: Engine Version: 5.6.1-44394996+++UE5+Release-5.6
+[2026.12.18-07.49.06:939][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.06:939][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.06:940][  0]LogEngine: Initializing Engine...
+[2026.12.18-07.49.14:881][304]LogAutomationCommandLine: Display: Found 6 automation tests based on 'MouseMouse.P3A7'
+[2026.12.18-07.49.14:922][363]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.14:960][363]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.14:984][306]LogAutomationController: Display: Test Completed. Result={成功} Name={BubbleAndBareWind} Path={MouseMouse.P3A7.BubbleAndBareWind}
+[2026.12.18-07.49.14:984][306]LogAutomationController: Wrapped 0 wind V(X=233.03, Z=280.95) -> V(X=62.59, Y=409.62, Z=392.22)
+[2026.12.18-07.49.14:984][306]LogAutomationController: Wrapped 1 wind V(X=233.03, Z=280.95) -> V(X=47.84, Y=469.03, Z=432.03)
+[2026.12.18-07.49.15:019][365]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:019][365]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:040][423]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired StaticMeshActor_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:047][439]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_0': ERatDefeatMethod::Fall damage 55.6 HP 44.4 height 271.0
+[2026.12.18-07.49.15:052][453]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_1': ERatDefeatMethod::Fall damage 53.2 HP 46.8 height 262.7
+[2026.12.18-07.49.15:060][474]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired StaticMeshActor_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:084][545]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired StaticMeshActor_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:117][308]LogAutomationController: Display: Test Completed. Result={成功} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.18-07.49.15:117][308]LogAutomationController: First sample V(X=687.71, Z=692.55), active 1 physics 0
+[2026.12.18-07.49.15:154][367]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:193][480]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_0': ERatDefeatMethod::HighFall damage 119.8 HP 0.0 height 528.2
+[2026.12.18-07.49.15:262][310]LogAutomationController: Display: Test Completed. Result={成功} Name={ExpiredBubbleImpactPair} Path={MouseMouse.P3A7.ExpiredBubbleImpactPair}
+[2026.12.18-07.49.15:301][369]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:327][443]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_0': ERatDefeatMethod::Fall damage 55.6 HP 44.4 height 271.0
+[2026.12.18-07.49.15:370][369]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:395][443]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_0': ERatDefeatMethod::Fall damage 55.6 HP 44.4 height 271.0
+[2026.12.18-07.49.15:440][369]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:466][443]LogMouseMouse: Verbose: Rat flight impact on 'MouseRatCharacter_0': ERatDefeatMethod::Fall damage 55.6 HP 44.4 height 271.0
+[2026.12.18-07.49.15:499][312]LogAutomationController: Display: Test Completed. Result={成功} Name={FlightPausesAIAndSurvives} Path={MouseMouse.P3A7.FlightPausesAIAndSurvives}
+[2026.12.18-07.49.15:499][312]LogAutomationController: Kind 0 landed V(X=286.18, Z=90.15) HP 44.4
+[2026.12.18-07.49.15:499][312]LogAutomationController: Kind 1 landed V(X=286.18, Z=90.15) HP 44.4
+[2026.12.18-07.49.15:499][312]LogAutomationController: Kind 2 landed V(X=286.18, Z=90.15) HP 44.4
+[2026.12.18-07.49.15:514][313]LogMouseMouse: Display: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' restored: cards=3 codex=2 chips=1 belchUnlocked=1 launchPadUnlocked=0
+[2026.12.18-07.49.15:525][313]LogMouseMouse: Display: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' restored: cards=3 codex=2 chips=7 belchUnlocked=1 launchPadUnlocked=0
+[2026.12.18-07.49.15:532][313]LogMouseMouse: Warning: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' could not be written.
+[2026.12.18-07.49.15:533][313]LogMouseMouse: Display: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' written: cards=3 codex=2 chips=4 belchUnlocked=1 launchPadUnlocked=1
+[2026.12.18-07.49.15:533][313]LogMouseMouse: Display: Team purchased launch pad for 3 chips (balance 4)
+[2026.12.18-07.49.15:537][313]LogMouseMouse: Display: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' restored: cards=3 codex=2 chips=4 belchUnlocked=1 launchPadUnlocked=1
+[2026.12.18-07.49.15:538][313]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=300.00, Y=-300.00, Z=35.00)
+[2026.12.18-07.49.15:569][315]LogAutomationController: Display: Test Completed. Result={成功} Name={LegacyTeamPurchaseAndSupply} Path={MouseMouse.P3A7.LegacyTeamPurchaseAndSupply}
+[2026.12.18-07.49.15:569][315]LogAutomationController: Warning: LogMouseMouse: Team save 'P2D_Automation_AA0458164DCFCB316B73D48236F931F2' could not be written. [log]
+[2026.12.18-07.49.15:596][373]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:630][373]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseRatCharacter_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:662][373]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired StaticMeshActor_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:696][373]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired MouseCapturedRatActor_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Z=712.15)
+[2026.12.18-07.49.15:720][316]LogAutomationController: Display: Test Completed. Result={成功} Name={RealVolleyContacts} Path={MouseMouse.P3A7.RealVolleyContacts}
+[2026.12.18-07.49.15:721][316]LogAutomationController: Lane 0 peak 262.2 contact V(X=136.14, Z=256.65)
+[2026.12.18-07.49.15:721][316]LogAutomationController: Lane 1 peak 264.2 contact V(X=136.16, Y=-0.03, Z=258.65)
+[2026.12.18-07.49.15:721][316]LogAutomationController: Lane 2 peak 167.6 contact V(X=148.41, Z=165.00)
+[2026.12.18-07.49.15:721][316]LogAutomationController: Lane 3 peak 175.3 contact V(X=157.10, Z=175.30)
+[2026.12.18-07.49.15:723][317]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 6 tests performed.
+
+--- Saved/Automation/P3A7_Verify/index.json · 汇总字段及有警告的用例 ---
+{"succeeded": 5, "succeededWithWarnings": 1, "failed": 0, "notRun": 0, "totalDuration": 0.7973464131355286}
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply    warnings=1
+
+--- Saved/Logs/P3A7_Regression.log ---
+LogInit: Engine Version: 5.6.1-44394996+++UE5+Release-5.6
+[2026.12.18-07.49.27:359][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.27:359][  0]LogAutomationTest: Error: Condition failed
+[2026.12.18-07.49.27:359][  0]LogEngine: Initializing Engine...
+[2026.12.18-07.49.35:383][304]LogAutomationCommandLine: Display: Found 51 automation tests based on 'MouseMouse'
+[2026.12.18-07.49.35:422][307]LogAutomationController: Display: Test Completed. Result={成功} Name={CaptureValidationAndRoundGates} Path={MouseMouse.P1.CaptureValidationAndRoundGates}
+[2026.12.18-07.49.35:473][310]LogAutomationController: Display: Test Completed. Result={成功} Name={PreplacedCardsAndRepeatedPickup} Path={MouseMouse.P1.PreplacedCardsAndRepeatedPickup}
+[2026.12.18-07.49.35:519][312]LogAutomationController: Display: Test Completed. Result={成功} Name={SharedCollectionAndVictory} Path={MouseMouse.P1.SharedCollectionAndVictory}
+[2026.12.18-07.49.35:559][315]LogAutomationController: Display: Test Completed. Result={成功} Name={BreedingParentData} Path={MouseMouse.P2A.RatCardInstance.BreedingParentData}
+[2026.12.18-07.49.35:609][318]LogAutomationController: Display: Test Completed. Result={成功} Name={InvalidIdentity} Path={MouseMouse.P2A.RatCardInstance.InvalidIdentity}
+[2026.12.18-07.49.35:658][321]LogAutomationController: Display: Test Completed. Result={成功} Name={ValidIdentity} Path={MouseMouse.P2A.RatCardInstance.ValidIdentity}
+[2026.12.18-07.49.35:709][324]LogAutomationController: Display: Test Completed. Result={成功} Name={EmptyRatId} Path={MouseMouse.P2B.EmptyRatId}
+[2026.12.18-07.49.35:748][326]LogAutomationController: Display: Test Completed. Result={成功} Name={TeamInventoryDedupAndHandoff} Path={MouseMouse.P2B.TeamInventoryDedupAndHandoff}
+[2026.12.18-07.49.35:779][328]LogAutomationController: Display: Test Completed. Result={成功} Name={WildCaptureAssetIdentity} Path={MouseMouse.P2B.WildCaptureAssetIdentity}
+[2026.12.18-07.49.35:814][330]LogAutomationController: Display: Test Completed. Result={成功} Name={CapturePairAndRollback} Path={MouseMouse.P2C.CapturePairAndRollback}
+[2026.12.18-07.49.35:860][333]LogAutomationController: Display: Test Completed. Result={成功} Name={PressCancellationAndDuplicateCredit} Path={MouseMouse.P2C.PressCancellationAndDuplicateCredit}
+[2026.12.18-07.49.35:903][335]LogAutomationController: Display: Test Completed. Result={成功} Name={ProcessingOrdersAndSettlement} Path={MouseMouse.P2C.ProcessingOrdersAndSettlement}
+[2026.12.18-07.49.35:949][338]LogAutomationController: Display: Test Completed. Result={成功} Name={UniformYield} Path={MouseMouse.P2C.UniformYield}
+[2026.12.18-07.49.35:999][341]LogAutomationController: Display: Test Completed. Result={成功} Name={CardFieldsAndIndependentCodexRoundTrip} Path={MouseMouse.P2D.CardFieldsAndIndependentCodexRoundTrip}
+[2026.12.18-07.49.36:050][344]LogAutomationController: Display: Test Completed. Result={成功} Name={FailedReplaceKeepsLastSnapshot} Path={MouseMouse.P2D.FailedReplaceKeepsLastSnapshot}
+[2026.12.18-07.49.36:108][346]LogAutomationController: Display: Test Completed. Result={成功} Name={FormalPickupAndConsecutivePressSaves} Path={MouseMouse.P2D.FormalPickupAndConsecutivePressSaves}
+[2026.12.18-07.49.36:185][348]LogAutomationController: Display: Test Completed. Result={成功} Name={RejectedFilesArePreserved} Path={MouseMouse.P2D.RejectedFilesArePreserved}
+[2026.12.18-07.49.36:243][350]LogAutomationController: Display: Test Completed. Result={成功} Name={WindConeAndAIRecovery} Path={MouseMouse.P3A1.WindConeAndAIRecovery}
+[2026.12.18-07.49.36:312][352]LogAutomationController: Display: Test Completed. Result={成功} Name={WindIntoCaptureAndProps} Path={MouseMouse.P3A1.WindIntoCaptureAndProps}
+[2026.12.18-07.49.36:375][354]LogAutomationController: Display: Test Completed. Result={成功} Name={WindOwnershipAndCombinedCap} Path={MouseMouse.P3A1.WindOwnershipAndCombinedCap}
+[2026.12.18-07.49.36:446][356]LogAutomationController: Display: Test Completed. Result={成功} Name={CaptureWhileCarryingAndTeamSave} Path={MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave}
+[2026.12.18-07.49.36:520][359]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.18-07.49.36:570][362]LogAutomationController: Display: Test Completed. Result={成功} Name={GenericHolderCleanupAndHandoff} Path={MouseMouse.P3A2.GenericHolderCleanupAndHandoff}
+[2026.12.18-07.49.36:628][364]LogAutomationController: Display: Test Completed. Result={成功} Name={NavigationDismantleWindAndRecovery} Path={MouseMouse.P3A2.NavigationDismantleWindAndRecovery}
+[2026.12.18-07.49.36:698][366]LogAutomationController: Display: Test Completed. Result={成功} Name={SafeDropCooldownAndToolDestruction} Path={MouseMouse.P3A2.SafeDropCooldownAndToolDestruction}
+[2026.12.18-07.49.36:765][369]LogAutomationController: Display: Test Completed. Result={成功} Name={BlowerPurchaseIsSavedOnce} Path={MouseMouse.P3A4.BlowerPurchaseIsSavedOnce}
+[2026.12.18-07.49.36:986][371]LogAutomationController: Display: Test Completed. Result={成功} Name={SuctionReleaseAndOneBackfire} Path={MouseMouse.P3A4.SuctionReleaseAndOneBackfire}
+[2026.12.18-07.49.37:129][373]LogAutomationController: Display: Test Completed. Result={成功} Name={WindMovesWorldObjects} Path={MouseMouse.P3A4.WindMovesWorldObjects}
+[2026.12.18-07.49.37:469][375]LogAutomationController: Display: Test Completed. Result={成功} Name={FlightAndPackedPropUseSharedWind} Path={MouseMouse.P3A5.FlightAndPackedPropUseSharedWind}
+[2026.12.18-07.49.37:505][377]LogAutomationController: Display: Test Completed. Result={成功} Name={ProjectileAndLiveCatch} Path={MouseMouse.P3A5.ProjectileAndLiveCatch}
+[2026.12.18-07.49.37:574][379]LogAutomationController: Display: Test Completed. Result={成功} Name={RealImpactsAndSettlement} Path={MouseMouse.P3A5.RealImpactsAndSettlement}
+[2026.12.18-07.49.37:620][382]LogAutomationController: Display: Test Completed. Result={成功} Name={CageRechecksAlreadyOverlappingRat} Path={MouseMouse.P3A51.CageRechecksAlreadyOverlappingRat}
+[2026.12.18-07.49.37:708][385]LogAutomationController: Display: Test Completed. Result={成功} Name={LiveCaptureHealthBoundaries} Path={MouseMouse.P3A51.LiveCaptureHealthBoundaries}
+[2026.12.18-07.49.37:986][388]LogAutomationController: Display: Test Completed. Result={成功} Name={BubbleFloatCarryAndRelease} Path={MouseMouse.P3A6.BubbleFloatCarryAndRelease}
+[2026.12.18-07.49.38:032][390]LogAutomationController: Display: Test Completed. Result={成功} Name={ReturnedPayloadAndWindDefeat} Path={MouseMouse.P3A6.ReturnedPayloadAndWindDefeat}
+[2026.12.18-07.49.38:124][392]LogAutomationController: Display: Test Completed. Result={成功} Name={ReturnedShotHitsTeammate} Path={MouseMouse.P3A6.ReturnedShotHitsTeammate}
+[2026.12.18-07.49.38:215][394]LogAutomationController: Display: Test Completed. Result={成功} Name={ChaosWindAndWallReturn} Path={MouseMouse.P3A61.ChaosWindAndWallReturn}
+[2026.12.18-07.49.38:304][396]LogAutomationController: Display: Test Completed. Result={成功} Name={ChargeAimAndCap} Path={MouseMouse.P3A61.ChargeAimAndCap}
+[2026.12.18-07.49.38:336][398]LogAutomationController: Display: Test Completed. Result={成功} Name={HorizontalBody} Path={MouseMouse.P3A61.HorizontalBody}
+[2026.12.18-07.49.38:369][400]LogAutomationController: Display: Test Completed. Result={成功} Name={OverheadContact} Path={MouseMouse.P3A61.OverheadContact}
+[2026.12.18-07.49.38:941][402]LogAutomationController: Display: Test Completed. Result={成功} Name={SetDownAndExpiry} Path={MouseMouse.P3A61.SetDownAndExpiry}
+[2026.12.18-07.49.39:040][404]LogAutomationController: Display: Test Completed. Result={成功} Name={BubbleAndBareWind} Path={MouseMouse.P3A7.BubbleAndBareWind}
+[2026.12.18-07.49.39:189][407]LogAutomationController: Display: Test Completed. Result={成功} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.18-07.49.39:333][408]LogAutomationController: Display: Test Completed. Result={成功} Name={ExpiredBubbleImpactPair} Path={MouseMouse.P3A7.ExpiredBubbleImpactPair}
+[2026.12.18-07.49.39:576][410]LogAutomationController: Display: Test Completed. Result={成功} Name={FlightPausesAIAndSurvives} Path={MouseMouse.P3A7.FlightPausesAIAndSurvives}
+[2026.12.18-07.49.39:642][412]LogAutomationController: Display: Test Completed. Result={成功} Name={LegacyTeamPurchaseAndSupply} Path={MouseMouse.P3A7.LegacyTeamPurchaseAndSupply}
+[2026.12.18-07.49.39:800][414]LogAutomationController: Display: Test Completed. Result={成功} Name={RealVolleyContacts} Path={MouseMouse.P3A7.RealVolleyContacts}
+[2026.12.18-07.49.39:966][416]LogAutomationController: Display: Test Completed. Result={成功} Name={AlternateHomeRoute} Path={MouseMouse.RatAI.AlternateHomeRoute}
+[2026.12.18-07.49.40:255][418]LogAutomationController: Display: Test Completed. Result={成功} Name={BlockedHomeAndRecovery} Path={MouseMouse.RatAI.BlockedHomeAndRecovery}
+[2026.12.18-07.49.40:330][420]LogAutomationController: Display: Test Completed. Result={成功} Name={ThreatSightAndHysteresis} Path={MouseMouse.RatAI.ThreatSightAndHysteresis}
+[2026.12.18-07.49.40:440][422]LogAutomationController: Display: Test Completed. Result={成功} Name={WanderAndFood} Path={MouseMouse.RatAI.WanderAndFood}
+[2026.12.18-07.49.40:444][422]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 51 tests performed.
+
+--- Saved/Automation/P3A7_Regression/index.json · 汇总字段及有警告的用例 ---
+{"succeeded": 39, "succeededWithWarnings": 12, "failed": 0, "notRun": 0, "totalDuration": 4.247272491455078}
+MouseMouse.P1.CaptureValidationAndRoundGates    warnings=1
+MouseMouse.P2B.EmptyRatId    warnings=1
+MouseMouse.P2D.RejectedFilesArePreserved    warnings=4
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave    warnings=1
+MouseMouse.P3A2.DismantleInterruptionsAndContention    warnings=1
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery    warnings=1
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction    warnings=1
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce    warnings=1
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply    warnings=1
+MouseMouse.RatAI.AlternateHomeRoute    warnings=1
+MouseMouse.RatAI.BlockedHomeAndRecovery    warnings=1
+MouseMouse.RatAI.WanderAndFood    warnings=2

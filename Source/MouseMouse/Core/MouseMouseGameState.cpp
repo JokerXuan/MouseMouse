@@ -73,13 +73,19 @@ void AMouseMouseGameState::OnRep_TeamEconomy(const FMouseTeamEconomy& Previous)
 	{
 		OnTeamBlowerUpgradeChanged.Broadcast();
 	}
+	if (Previous.bLaunchPadUnlocked != TeamEconomy.bLaunchPadUnlocked ||
+		Previous.bLaunchPadAvailable != TeamEconomy.bLaunchPadAvailable)
+	{
+		OnTeamLaunchPadChanged.Broadcast();
+	}
 }
 
-void AMouseMouseGameState::ApplySavedBlowerPurchase(int32 NewBalance)
+void AMouseMouseGameState::ApplySavedPurchase(const UMouseTeamSaveGame& Save)
 {
 	const FMouseTeamEconomy Previous = TeamEconomy;
-	TeamEconomy.RatChips = NewBalance;
-	TeamEconomy.bBelchBlowerUnlocked = true;
+	TeamEconomy.RatChips = Save.TeamRatChips;
+	TeamEconomy.bBelchBlowerUnlocked = Save.bBelchBlowerUnlocked;
+	TeamEconomy.bLaunchPadUnlocked = Save.bLaunchPadUnlocked;
 	ForceNetUpdate();
 	OnRep_TeamEconomy(Previous);
 }
@@ -90,6 +96,7 @@ void AMouseMouseGameState::ExportTeamAssets(UMouseTeamSaveGame& Save) const
 	Save.RatCards = TeamRatCardInventory;
 	Save.TeamRatChips = TeamEconomy.RatChips;
 	Save.bBelchBlowerUnlocked = TeamEconomy.bBelchBlowerUnlocked;
+	Save.bLaunchPadUnlocked = TeamEconomy.bLaunchPadUnlocked;
 	Save.FormalCodexCounts.Reset();
 	for (const FRatCodexEntry& Entry : TeamRatCodex)
 	{
@@ -170,6 +177,8 @@ bool AMouseMouseGameState::RestoreTeamAssets(const UMouseTeamSaveGame& Save, FSt
 	TeamEconomy.RatChips = Save.TeamRatChips;
 	TeamEconomy.bBelchBlowerUnlocked = Save.bBelchBlowerUnlocked;
 	TeamEconomy.bBelchBlowerAvailable = Save.bBelchBlowerUnlocked;
+	TeamEconomy.bLaunchPadUnlocked = Save.bLaunchPadUnlocked;
+	TeamEconomy.bLaunchPadAvailable = Save.bLaunchPadUnlocked;
 	ForceNetUpdate();
 	OnRep_TeamRatCardInventory();
 	OnRep_TeamEconomy(Previous);

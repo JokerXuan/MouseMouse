@@ -6,6 +6,7 @@
 #include "Items/Tools/MouseDeflectableFlight.h"
 #include "Items/Tools/MousePackedPropShell.h"
 #include "MouseMouseCharacter.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/RatDefinition.h"
 #include "TimerManager.h"

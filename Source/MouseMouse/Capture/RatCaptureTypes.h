@@ -42,6 +42,12 @@ struct MOUSEMOUSE_API FRatCaptureContext
 	static FRatCaptureContext BubbleCatch();
 	static FRatCaptureContext BubbleImpact(ERatDefeatMethod Method, int32 Multiplier);
 	static FRatCaptureContext WindImpact(ERatDefeatMethod Method, int32 Multiplier);
+	static FRatCaptureContext LaunchPadImpact(ERatDefeatMethod Method, int32 Multiplier);
+
+	/** Only used between an impact and creation of the body's short-lived visual. */
+	UPROPERTY(Transient)
+	bool bHadBubble = false;
+
 	bool HasBubbleResidue() const;
 	bool IsValid() const;
 };

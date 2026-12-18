@@ -441,7 +441,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 			continue;
 		}
 
-		const bool bAirborneTarget = Bubble || Shell || PropFlight || (Rat && (Rat->IsBubbleWrapped() || Rat->IsVolleyRat()));
+		const bool bAirborneTarget = Bubble || Shell || PropFlight || (Rat && (Rat->IsBubbleWrapped() || Rat->IsVolleyRat() || Rat->IsInImpactFlight()));
 		if (HorizontalDirection.IsNearlyZero() && !bAirborneTarget)
 		{
 			continue;
@@ -459,11 +459,11 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		}
 		else if (Rat && Rat->IsBubbleWrapped())
 		{
-			Rat->ApplyBubbleWind(FlightDirection * (StepSeconds * RatAcceleration));
+			Rat->ApplyBubbleWind(FlightDirection * (StepSeconds * RatAcceleration), GetHolder());
 		}
-		else if (Rat && Rat->IsVolleyRat())
+		else if (Rat && (Rat->IsVolleyRat() || Rat->IsInImpactFlight()))
 		{
-			Rat->ApplyVolleyWind(FlightDirection * (StepSeconds * RatAcceleration));
+			Rat->ApplyVolleyWind(FlightDirection * (StepSeconds * RatAcceleration), GetHolder());
 		}
 		else if (Rat)
 		{
@@ -482,7 +482,7 @@ void AMouseRatBlowerActor::ApplyWindPulse(const AMouseMouseCharacter& Holder, co
 		}
 		else if (Shell)
 		{
-			Shell->ApplyPropWind(FlightDirection * (StepSeconds * PropAcceleration));
+			Shell->ApplyPropWind(FlightDirection * (StepSeconds * PropAcceleration), GetHolder());
 		}
 		else if (PropFlight)
 		{

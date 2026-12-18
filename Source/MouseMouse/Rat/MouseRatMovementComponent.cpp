@@ -77,5 +77,9 @@ void UMouseRatMovementComponent::ProcessLanded(const FHitResult& Hit, float Rema
 		Rat->RecordBubbleImpact(Hit, Velocity, true);
 		Rat->FinishImpactFlight();
 	}
+	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(CharacterOwner))
+	{
+		Rat->bAwaitingImpactLanding = false;
+	}
 	Super::ProcessLanded(Hit, RemainingTime, Iterations);
 }

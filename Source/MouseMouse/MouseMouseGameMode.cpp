@@ -6,6 +6,8 @@
 #include "Core/MouseMouseGameState.h"
 #include "Core/MouseRoundExit.h"
 #include "EngineUtils.h"
+#include "Engine/TargetPoint.h"
+#include "Items/Tools/MouseLaunchPad.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -37,8 +39,8 @@ FAutoConsoleCommandWithWorld DumpTeamSaveCommand(
 
 void LogTeamSnapshot(const TCHAR* Label, const UMouseTeamSaveGame& Save)
 {
-	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s version=%d cards=%d chips=%d belchUnlocked=%d"),
-		Label, Save.SaveVersion, Save.RatCards.Num(), Save.TeamRatChips, Save.bBelchBlowerUnlocked);
+	UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s version=%d cards=%d chips=%d belchUnlocked=%d launchPadUnlocked=%d"),
+		Label, Save.SaveVersion, Save.RatCards.Num(), Save.TeamRatChips, Save.bBelchBlowerUnlocked, Save.bLaunchPadUnlocked);
 	for (const FRatCardInstance& Card : Save.RatCards)
 	{
 		UE_LOG(LogMouseMouse, Display, TEXT("TeamSave %s card guid=%s rat=%s seed=%d"),
@@ -124,8 +126,8 @@ void AMouseMouseGameMode::InitGameState()
 	}
 
 	bTeamSaveWritable = true;
-	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' restored: cards=%d codex=%d chips=%d belchUnlocked=%d"),
-		*TeamSaveSlot, Save->RatCards.Num(), Save->FormalCodexCounts.Num(), Save->TeamRatChips, Save->bBelchBlowerUnlocked);
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' restored: cards=%d codex=%d chips=%d belchUnlocked=%d launchPadUnlocked=%d"),
+		*TeamSaveSlot, Save->RatCards.Num(), Save->FormalCodexCounts.Num(), Save->TeamRatChips, Save->bBelchBlowerUnlocked, Save->bLaunchPadUnlocked);
 }
 
 bool AMouseMouseGameMode::SaveTeamAssets()
@@ -160,12 +162,12 @@ bool AMouseMouseGameMode::WriteTeamAssets(UMouseTeamSaveGame& Snapshot)
 		return false;
 	}
 
-	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' written: cards=%d codex=%d chips=%d belchUnlocked=%d"),
-		*TeamSaveSlot, Snapshot.RatCards.Num(), Snapshot.FormalCodexCounts.Num(), Snapshot.TeamRatChips, Snapshot.bBelchBlowerUnlocked);
+	UE_LOG(LogMouseMouse, Display, TEXT("Team save '%s' written: cards=%d codex=%d chips=%d belchUnlocked=%d launchPadUnlocked=%d"),
+		*TeamSaveSlot, Snapshot.RatCards.Num(), Snapshot.FormalCodexCounts.Num(), Snapshot.TeamRatChips, Snapshot.bBelchBlowerUnlocked, Snapshot.bLaunchPadUnlocked);
 	return true;
 }
 
-EMouseBlowerPurchaseResult AMouseMouseGameMode::TryBuyBlowerUpgrade(const AMouseBlowerUpgradeStation& Station,
+EMouseBlowerPurchaseResult AMouseMouseGameMode::TryBuyTeamUpgrade(const AMouseBlowerUpgradeStation& Station,
 	const AMouseMouseCharacter& Buyer)
 {
 	AMouseMouseGameState* State = GetGameState<AMouseMouseGameState>();
@@ -176,7 +178,8 @@ EMouseBlowerPurchaseResult AMouseMouseGameMode::TryBuyBlowerUpgrade(const AMouse
 	{
 		return EMouseBlowerPurchaseResult::Unavailable;
 	}
-	if (State->HasBelchBlowerUnlock())
+	const bool bPad = Station.SellsLaunchPad();
+	if (bPad ? State->HasLaunchPadUnlock() : State->HasBelchBlowerUnlock())
 	{
 		return EMouseBlowerPurchaseResult::Purchased;
 	}
@@ -190,16 +193,23 @@ EMouseBlowerPurchaseResult AMouseMouseGameMode::TryBuyBlowerUpgrade(const AMouse
 	UMouseTeamSaveGame* Snapshot = NewObject<UMouseTeamSaveGame>();
 	State->ExportTeamAssets(*Snapshot);
 	Snapshot->TeamRatChips -= Price;
-	Snapshot->bBelchBlowerUnlocked = true;
+	if (bPad)
+	{
+		Snapshot->bLaunchPadUnlocked = true;
+	}
+	else
+	{
+		Snapshot->bBelchBlowerUnlocked = true;
+	}
 	// Complete the synchronous save before publishing either half of the purchase.
 	if (!WriteTeamAssets(*Snapshot))
 	{
 		return EMouseBlowerPurchaseResult::SaveFailed;
 	}
 
-	State->ApplySavedBlowerPurchase(Snapshot->TeamRatChips);
-	UE_LOG(LogMouseMouse, Display, TEXT("Team purchased belch blower for %d chips (balance %d)"),
-		Price, Snapshot->TeamRatChips);
+	State->ApplySavedPurchase(*Snapshot);
+	UE_LOG(LogMouseMouse, Display, TEXT("Team purchased %s for %d chips (balance %d)"),
+		bPad ? TEXT("launch pad") : TEXT("belch blower"), Price, Snapshot->TeamRatChips);
 	return EMouseBlowerPurchaseResult::Purchased;
 }
 
@@ -305,6 +315,26 @@ void AMouseMouseGameMode::DumpTeamSave(UWorld* World)
 void AMouseMouseGameMode::StartPlay()
 {
 	Super::StartPlay();
+
+	// Exactly one shared pickup in a licensed world. Login and respawn never issue equipment.
+	const auto* State = GetGameState<AMouseMouseGameState>();
+	if (HasAuthority() && State && State->IsLaunchPadAvailable())
+	{
+		for (TActorIterator<AMouseBlowerUpgradeStation> It(GetWorld()); It; ++It)
+		{
+			if (It->SellsLaunchPad() && IsValid(It->SupplyPoint) && It->SupplyClass)
+			{
+				const ATargetPoint* Point = It->SupplyPoint;
+				FActorSpawnParameters Params;
+				Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+				Params.TransformScaleMethod = ESpawnActorScaleMethod::MultiplyWithRoot;
+				auto* Pad = GetWorld()->SpawnActor<AMouseLaunchPad>(It->SupplyClass, Point->GetActorLocation(),
+					Point->GetActorRotation(), Params);
+				UE_LOG(LogMouseMouse, Display, TEXT("Launch pad supply %s at %s"), *GetNameSafe(Pad), *Point->GetActorLocation().ToCompactString());
+				break;
+			}
+		}
+	}
 
 	if (HasAuthority() && bAutoStartRound)
 	{

@@ -7,6 +7,15 @@
 
 class UStaticMeshComponent;
 class UTextRenderComponent;
+class ATargetPoint;
+class AMouseLaunchPad;
+
+UENUM(BlueprintType)
+enum class EMouseTeamUpgrade : uint8
+{
+	BelchBlower,
+	LaunchPad
+};
 
 UENUM(BlueprintType)
 enum class EMouseBlowerPurchaseResult : uint8
@@ -28,12 +37,26 @@ public:
 	virtual void Interact_Implementation(AActor* Interactor) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	int32 GetUpgradePrice() const { return FMath::Max(1, UpgradePrice); }
+	bool SellsLaunchPad() const { return Upgrade == EMouseTeamUpgrade::LaunchPad; }
+	int32 GetUpgradePrice() const { return FMath::Max(1, SellsLaunchPad() ? LaunchPadPrice : UpgradePrice); }
+
+	UPROPERTY(EditAnywhere, Category = "Team Upgrade")
+	EMouseTeamUpgrade Upgrade = EMouseTeamUpgrade::BelchBlower;
+
+	UPROPERTY(EditAnywhere, Category = "Team Upgrade", meta = (ClampMin = "1", EditCondition = "Upgrade == EMouseTeamUpgrade::LaunchPad"))
+	int32 LaunchPadPrice = 3;
+
+	UPROPERTY(EditInstanceOnly, Category = "Team Upgrade", meta = (EditCondition = "Upgrade == EMouseTeamUpgrade::LaunchPad"))
+	TObjectPtr<ATargetPoint> SupplyPoint;
+
+	UPROPERTY(EditAnywhere, Category = "Team Upgrade", meta = (EditCondition = "Upgrade == EMouseTeamUpgrade::LaunchPad"))
+	TSubclassOf<AMouseLaunchPad> SupplyClass;
 
 	UFUNCTION(BlueprintPure, Category = "Blower|Upgrade")
 	EMouseBlowerPurchaseResult GetLastResult() const { return LastResult; }
 
 protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
 
@@ -56,7 +79,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Blower|Upgrade")
 	TObjectPtr<UTextRenderComponent> Sign;
 
-	UPROPERTY(EditAnywhere, Category = "Blower|Upgrade", meta = (ClampMin = "1"))
+	UPROPERTY(EditAnywhere, Category = "Blower|Upgrade", meta = (ClampMin = "1", EditCondition = "Upgrade == EMouseTeamUpgrade::BelchBlower"))
 	int32 UpgradePrice = 2;
 
 	UPROPERTY(ReplicatedUsing = RefreshSign)

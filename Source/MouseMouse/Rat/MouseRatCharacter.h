@@ -26,6 +26,13 @@ class UMouseBubbleVisualComponent;
 class UMouseWorldStatusComponent;
 class URatDefinition;
 
+enum class ERatFlightSource : uint8
+{
+	Bubble,
+	Wind,
+	LaunchPad
+};
+
 UCLASS()
 class MOUSEMOUSE_API AMouseRatCharacter : public ACharacter, public IMouseInteractable
 {
@@ -148,8 +155,12 @@ public:
 	bool IsBubbleWrapped() const { return bBubbleWrapped; }
 
 	bool TryWrapInBubble(APawn* Source = nullptr);
-	bool ApplyBubbleWind(const FVector& VelocityChange);
-	bool ApplyVolleyWind(const FVector& VelocityChange);
+	bool ApplyBubbleWind(const FVector& VelocityChange, APawn* Source = nullptr);
+	bool ApplyVolleyWind(const FVector& VelocityChange, APawn* Source = nullptr);
+	bool CanReceiveExternalLaunch() const;
+	bool ApplyExternalLaunch(const FVector& Velocity, APawn* Deployer);
+	bool IsInImpactFlight() const { return bImpactFlight; }
+	const AMouseRatCharacter* GetLastFlightDefender() const { return LastBubbleDefender; }
 	void SetBubbleCarried(bool bCarried);
 	void ReleaseBubbleCarry(const FVector& Velocity, APawn* Source);
 	void RedirectBubbleFlight(const FVector& Velocity, AMouseRatCharacter* Defender, AMouseMouseCharacter* Target);
@@ -357,7 +368,8 @@ private:
 	void RecordBubbleImpact(const FHitResult& Hit, const FVector& IncomingVelocity, bool bLanding);
 	void TrackBubbleHeight(double LocationZ);
 	void ResetBubbleHeight();
-	void StartImpactFlight(const FVector& Velocity, bool bFromBubble);
+	void StartImpactFlight(const FVector& Velocity, ERatFlightSource Source);
+	void ClearFlightContact();
 	bool FindBubbleSupport(FHitResult& Floor) const;
 	void FinishImpactFlight();
 	bool HandleBubbleFlightContact(const FHitResult& Hit, const FVector& Velocity);
@@ -405,7 +417,9 @@ private:
 	double NextBubbleDriftTime = 0.0;
 	double IgnoreFlightContactUntil = 0.0;
 	bool bImpactFlight = false;
-	bool bBubbleImpactSource = false;
+	ERatFlightSource FlightSource = ERatFlightSource::Bubble;
+	bool bFlightHadBubble = false;
+	bool bAwaitingImpactLanding = false;
 	double BubblePeakZ = 0.0;
 	FTimerHandle BubbleExpiryTimer;
 	FTimerHandle BubbleDefeatTimer;

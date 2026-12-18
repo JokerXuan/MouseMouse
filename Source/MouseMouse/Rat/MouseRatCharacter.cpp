@@ -628,7 +628,7 @@ bool AMouseRatCharacter::ApplyExternalHorizontalVelocityChange(const FVector& Ve
 
 bool AMouseRatCharacter::IsExternalMovementActive() const
 {
-	return bBubbleWrapped || bImpactFlight || PendingBubbleDefeat.IsSet() || GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
+	return bBubbleWrapped || bImpactFlight || bAwaitingImpactLanding || PendingBubbleDefeat.IsSet() || GetWorld()->GetTimeSeconds() < ExternalMovementEndTime;
 }
 
 bool AMouseRatCharacter::TryCapture()

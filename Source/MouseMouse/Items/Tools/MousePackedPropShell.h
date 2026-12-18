@@ -27,8 +27,9 @@ public:
 
 	AActor* GetPayload() const { return Payload; }
 	bool IsFreeForVolley() const;
+	bool LaunchFromPad(const FVector& Velocity, APawn* Deployer);
 	bool VolleyFrom(AMouseRatCharacter& Rat);
-	void ApplyPropWind(const FVector& VelocityChange);
+	void ApplyPropWind(const FVector& VelocityChange, APawn* Source);
 	void StartReleaseCharge(AMouseMouseCharacter& Player);
 	void FinishReleaseCharge(AMouseMouseCharacter& Player, bool bCanceled);
 	void ShowLocalCharge(float Fraction);

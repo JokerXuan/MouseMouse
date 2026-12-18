@@ -77,7 +77,8 @@ AMousePackedPropShell* AMousePackedPropShell::FindForActor(const AActor& Actor)
 	Actor.GetAttachedActors(Attached);
 	for (AActor* Child : Attached)
 	{
-		if (AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(Child))
+		// A player holding a bubble also has an attached shell, but is not its payload.
+		if (auto* Shell = Cast<AMousePackedPropShell>(Child); Shell && Shell->GetPayload() == &Actor)
 		{
 			return Shell;
 		}
@@ -514,7 +515,27 @@ void AMousePackedPropShell::UpdatePropFloat(float DeltaSeconds)
 	Body->SetPhysicsLinearVelocity(FMath::VInterpTo(Body->GetPhysicsLinearVelocity(), Desired, DeltaSeconds, 4.3));
 }
 
-void AMousePackedPropShell::ApplyPropWind(const FVector& VelocityChange)
+bool AMousePackedPropShell::LaunchFromPad(const FVector& Velocity, APawn* Deployer)
+{
+	if (!HasAuthority() || !IsFreeForVolley() || Payload->GetAttachParentActor())
+	{
+		return false;
+	}
+	if (AMouseRatCharacter* Rat = Cast<AMouseRatCharacter>(Payload))
+	{
+		return Rat->ApplyExternalLaunch(Velocity, Deployer);
+	}
+	if (!UMouseDeflectableFlight::LaunchPhysicalActor(*Payload, Deployer, Velocity))
+	{
+		return false;
+	}
+	// UpdatePropFloat already yields while the swept driver owns the body.
+	CastChecked<UPrimitiveComponent>(Payload->GetRootComponent())->SetEnableGravity(true);
+	PropStrongUntil = GetWorld()->GetTimeSeconds() + 0.20;
+	return true;
+}
+
+void AMousePackedPropShell::ApplyPropWind(const FVector& VelocityChange, APawn* Source)
 {
 	if (!HasAuthority() || !IsFreeForVolley() || Cast<AMouseRatCharacter>(Payload) || VelocityChange.ContainsNaN())
 	{
@@ -532,7 +553,7 @@ void AMousePackedPropShell::ApplyPropWind(const FVector& VelocityChange)
 		{
 			PropStrongUntil = GetWorld()->GetTimeSeconds() + 1.15;
 			Body->SetEnableGravity(true);
-			if (UMouseDeflectableFlight::LaunchPhysicalActor(*Payload, Payload->GetInstigator(), Velocity))
+			if (UMouseDeflectableFlight::LaunchPhysicalActor(*Payload, Source, Velocity))
 			{
 				return;
 			}

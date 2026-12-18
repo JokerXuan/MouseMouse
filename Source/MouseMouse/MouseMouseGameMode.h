@@ -64,7 +64,7 @@ private:
 
 	bool SaveTeamAssets();
 	bool WriteTeamAssets(UMouseTeamSaveGame& Snapshot);
-	EMouseBlowerPurchaseResult TryBuyBlowerUpgrade(const AMouseBlowerUpgradeStation& Station,
+	EMouseBlowerPurchaseResult TryBuyTeamUpgrade(const AMouseBlowerUpgradeStation& Station,
 		const AMouseMouseCharacter& Buyer);
 	bool RequestNextRound(APlayerController& Requester, AMouseRoundExit& Exit);
 	void ContinueNextRound();

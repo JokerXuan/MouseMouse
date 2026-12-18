@@ -28,6 +28,12 @@ AMouseBlowerUpgradeStation::AMouseBlowerUpgradeStation()
 	RefreshSign();
 }
 
+void AMouseBlowerUpgradeStation::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	RefreshSign();
+}
+
 void AMouseBlowerUpgradeStation::BeginPlay()
 {
 	Super::BeginPlay();
@@ -49,6 +55,7 @@ void AMouseBlowerUpgradeStation::BindGameState(AGameStateBase* NewState)
 	{
 		BoundGameState = State;
 		State->OnTeamBlowerUpgradeChanged.AddUniqueDynamic(this, &ThisClass::RefreshSign);
+		State->OnTeamLaunchPadChanged.AddUniqueDynamic(this, &ThisClass::RefreshSign);
 		State->OnRoundStateChanged.AddUniqueDynamic(this, &ThisClass::HandleRoundChanged);
 		State->OnTeamRatChipsChanged.AddUniqueDynamic(this, &ThisClass::HandleBalanceChanged);
 	}
@@ -60,6 +67,7 @@ void AMouseBlowerUpgradeStation::UnbindGameState()
 	if (AMouseMouseGameState* State = BoundGameState.Get())
 	{
 		State->OnTeamBlowerUpgradeChanged.RemoveDynamic(this, &ThisClass::RefreshSign);
+		State->OnTeamLaunchPadChanged.RemoveDynamic(this, &ThisClass::RefreshSign);
 		State->OnRoundStateChanged.RemoveDynamic(this, &ThisClass::HandleRoundChanged);
 		State->OnTeamRatChipsChanged.RemoveDynamic(this, &ThisClass::HandleBalanceChanged);
 	}
@@ -82,7 +90,7 @@ void AMouseBlowerUpgradeStation::Interact_Implementation(AActor* Interactor)
 	AMouseMouseGameMode* Mode = HasAuthority() ? GetWorld()->GetAuthGameMode<AMouseMouseGameMode>() : nullptr;
 	if (Mode && Buyer)
 	{
-		LastResult = Mode->TryBuyBlowerUpgrade(*this, *Buyer);
+		LastResult = Mode->TryBuyTeamUpgrade(*this, *Buyer);
 		RefreshSign();
 		ForceNetUpdate();
 	}
@@ -99,11 +107,12 @@ void AMouseBlowerUpgradeStation::RefreshSign()
 	const AMouseMouseGameState* State = BoundGameState.Get();
 	const int32 Balance = State ? State->GetTeamRatChips() : 0;
 	FText Status = LOCTEXT("WinFirst", "Win the round to buy");
-	if (State && State->IsBelchBlowerAvailable())
+	const bool bPad = SellsLaunchPad();
+	if (State && (bPad ? State->IsLaunchPadAvailable() : State->IsBelchBlowerAvailable()))
 	{
-		Status = LOCTEXT("Available", "UNLOCKED   Hold RMB to suck");
+		Status = bPad ? LOCTEXT("PadAvailable", "UNLOCKED   One shared pad") : LOCTEXT("Available", "UNLOCKED   Hold RMB to suck");
 	}
-	else if (State && State->HasBelchBlowerUnlock())
+	else if (State && (bPad ? State->HasLaunchPadUnlock() : State->HasBelchBlowerUnlock()))
 	{
 		Status = LOCTEXT("Purchased", "PURCHASED   Available next round");
 	}
@@ -123,7 +132,8 @@ void AMouseBlowerUpgradeStation::RefreshSign()
 		}
 	}
 
-	Sign->SetText(FText::Format(LOCTEXT("Station", "BELCH VACUUM UPGRADE\n{0} chips   Team balance {1}\n{2}"),
+	Sign->SetText(FText::Format(bPad ? LOCTEXT("PadStation", "LAUNCH PAD LICENSE\n{0} chips   Team balance {1}\n{2}") :
+		LOCTEXT("Station", "BELCH VACUUM UPGRADE\n{0} chips   Team balance {1}\n{2}"),
 		FText::AsNumber(GetUpgradePrice()), FText::AsNumber(Balance), Status));
 }
 

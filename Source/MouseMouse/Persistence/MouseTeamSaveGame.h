@@ -25,6 +25,10 @@ public:
 	UPROPERTY(SaveGame)
 	bool bBelchBlowerUnlocked = false;
 
+	/** Optional in v1. The round's physical supply and availability are never saved. */
+	UPROPERTY(SaveGame)
+	bool bLaunchPadUnlocked = false;
+
 	UPROPERTY(SaveGame)
 	TMap<FName, int32> FormalCodexCounts;
 

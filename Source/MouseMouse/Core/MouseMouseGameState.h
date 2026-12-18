@@ -68,6 +68,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamRatCardInventoryChanged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTeamRatChipsChanged, int32, NewBalance);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamBlowerUpgradeChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTeamLaunchPadChanged);
 
 USTRUCT()
 struct FMouseTeamEconomy
@@ -82,6 +83,12 @@ struct FMouseTeamEconomy
 
 	UPROPERTY()
 	bool bBelchBlowerAvailable = false;
+
+	UPROPERTY()
+	bool bLaunchPadUnlocked = false;
+
+	UPROPERTY()
+	bool bLaunchPadAvailable = false;
 };
 
 /** One team-wide capture record for a rat definition. */
@@ -169,6 +176,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Blower|Upgrade")
 	FOnTeamBlowerUpgradeChanged OnTeamBlowerUpgradeChanged;
 
+	UFUNCTION(BlueprintPure, Category = "Launch Pad")
+	bool HasLaunchPadUnlock() const { return TeamEconomy.bLaunchPadUnlocked; }
+
+	UFUNCTION(BlueprintPure, Category = "Launch Pad")
+	bool IsLaunchPadAvailable() const { return TeamEconomy.bLaunchPadAvailable; }
+
+	UPROPERTY(BlueprintAssignable, Category = "Launch Pad")
+	FOnTeamLaunchPadChanged OnTeamLaunchPadChanged;
+
 	/** Persistent, team-shared codex. Late joiners receive this through replication. */
 	UPROPERTY(Replicated, VisibleInstanceOnly, BlueprintReadOnly, Category = "Rat Codex")
 	TArray<FRatCodexEntry> TeamRatCodex;
@@ -220,7 +236,7 @@ private:
 
 	bool CanCreditRatChips(const FGuid& SourceCardId, int32 Yield) const;
 	bool TryCommitRatChips(const AMouseRatPressActor& Press, AMouseCapturedRatActor& Body, const FGuid& SourceCardId, int32 Yield);
-	void ApplySavedBlowerPurchase(int32 NewBalance);
+	void ApplySavedPurchase(const UMouseTeamSaveGame& Save);
 
 	void NotifyTeamRatChips();
 
