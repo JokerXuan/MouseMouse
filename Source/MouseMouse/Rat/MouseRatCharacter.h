@@ -159,6 +159,7 @@ public:
 	bool ApplyVolleyWind(const FVector& VelocityChange, APawn* Source = nullptr);
 	bool CanReceiveExternalLaunch() const;
 	bool ApplyExternalLaunch(const FVector& Velocity, APawn* Deployer);
+	/** Server-side flight lifetime, including the descent after a damaging wall hit. */
 	bool IsInImpactFlight() const { return bImpactFlight; }
 	const AMouseRatCharacter* GetLastFlightDefender() const { return LastBubbleDefender; }
 	void SetBubbleCarried(bool bCarried);
@@ -417,9 +418,9 @@ private:
 	double NextBubbleDriftTime = 0.0;
 	double IgnoreFlightContactUntil = 0.0;
 	bool bImpactFlight = false;
+	bool bImpactDamageConsumed = false;
 	ERatFlightSource FlightSource = ERatFlightSource::Bubble;
 	bool bFlightHadBubble = false;
-	bool bAwaitingImpactLanding = false;
 	double BubblePeakZ = 0.0;
 	FTimerHandle BubbleExpiryTimer;
 	FTimerHandle BubbleDefeatTimer;

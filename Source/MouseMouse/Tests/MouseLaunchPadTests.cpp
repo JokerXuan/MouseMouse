@@ -77,9 +77,9 @@ struct FCourt : FFixture
 		PlaceBubbleTestRat(Rat, Floor + FVector(0, 0, 13));
 	}
 
-	AStaticMeshActor* Crate(double Y = 0)
+	AStaticMeshActor* Crate(double Y = 0, double Z = 37)
 	{
-		auto* Box = World->SpawnActor<AStaticMeshActor>(Floor + FVector(0, Y, 37), FRotator::ZeroRotator);
+		auto* Box = World->SpawnActor<AStaticMeshActor>(Floor + FVector(0, Y, Z), FRotator::ZeroRotator);
 		UStaticMeshComponent* Root = Box->GetStaticMeshComponent();
 		Root->SetMobility(EComponentMobility::Movable);
 		Root->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
@@ -165,6 +165,171 @@ bool FPadContactTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Drop instead of placing"), F.Player->ReleaseHeldPickup(F.Pad));
 	F.Advance(65);
 	TestEqual(TEXT("No stale timer after ordinary drop"), F.Pad->GetPadState(), EMousePadState::Inactive);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPadSurfaceTest, "MouseMouse.P3A7.SurfaceObstruction",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPadSurfaceTest::RunTest(const FString& Parameters)
+{
+	using namespace MousePadTests;
+	FCourt F;
+	if (!F.Deploy(*this)) { return false; }
+	// Only the off-centre crate sits on this shelf. Its bottom is 44 cm above the plate.
+	auto* Platform = AddBubbleTestSurface(*F.World, F.Floor + FVector(0, 40, 54), FVector(40, 29, 2));
+	Platform->GetRootComponent()->SetMobility(EComponentMobility::Static);
+	auto* Box = F.Crate(40, 76);
+	F.Advance(12);
+	const double Bottom = Box->GetStaticMeshComponent()->Bounds.GetBox().Min.Z;
+	AddInfo(FString::Printf(TEXT("Shelf crate bottom %.1f, pad state %d"), Bottom, int32(F.Pad->GetPadState())));
+	TestTrue(TEXT("Solid shelf blocks discharge inside trigger height"),
+		FMath::IsNearlyEqual(Bottom, 56.0, 2.0) && Box->GetStaticMeshComponent()->IsSimulatingPhysics() &&
+		!Box->FindComponentByClass<UMouseDeflectableFlight>() && F.Pad->GetPadState() == EMousePadState::Ready);
+	Platform->Destroy();
+	if (!TestTrue(TEXT("Same crate launches on the next unobstructed scan without re-entry"), F.TickUntil([&]
+	{
+		auto* Flight = Box->FindComponentByClass<UMouseDeflectableFlight>();
+		return Flight && Flight->IsPhysicalFlightActive() && Flight->Velocity.Z > 450;
+	}, 5))) { return false; }
+	if (!F.TickUntil([&] { return F.Pad->GetPadState() == EMousePadState::Ready; })) { return false; }
+	auto* GroundBox = F.Crate(0, 20);
+	F.Advance(12);
+	AddInfo(FString::Printf(TEXT("Ground crate %s"), *GroundBox->GetActorLocation().ToCompactString()));
+	TestTrue(TEXT("Floor-level physical crate still fires"), GroundBox->GetActorLocation().Z > 90);
+	if (!F.TickUntil([&] { return F.Pad->GetPadState() == EMousePadState::Ready; })) { return false; }
+	auto* Rat = F.SpawnRat();
+	PlaceBubbleTestRat(*Rat, F.Floor + FVector(0, 0, 72));
+	if (!TestTrue(TEXT("Free low bubble"), Rat->TryWrapInBubble())) { return false; }
+	auto* Shell = AMousePackedPropShell::FindForActor(*Rat);
+	TestTrue(TEXT("Low floating original payload launches through the full height"), F.TickUntil([&]
+	{
+		return Rat->IsInImpactFlight() && Rat->GetVelocity().Z > 450 && IsValid(Shell) && Shell->GetPayload() == Rat;
+	}, 5));
+	AddInfo(FString::Printf(TEXT("Low bubble %s state %d"), *Rat->GetActorLocation().ToCompactString(), int32(F.Pad->GetPadState())));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPadWallTest, "MouseMouse.P3A7.ContinuousFlightAfterWall",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPadWallTest::RunTest(const FString& Parameters)
+{
+	using namespace MousePadTests;
+	for (bool bVolley : {false, true})
+	{
+		FCourt F;
+		if (!F.Deploy(*this)) { return false; }
+		AddBubbleTestSurface(*F.World, F.Floor + FVector(145, 0, 350), FVector(10, 400, 350))
+			->GetRootComponent()->SetMobility(EComponentMobility::Static);
+		auto* Rat = F.SpawnRat();
+		auto* AI = F.World->SpawnActor<AMouseRatAIController>();
+		AI->Possess(Rat);
+		F.OnDeck(*Rat);
+		if (bVolley && !Rat->TryWrapInBubble()) { return false; }
+		if (!TestTrue(TEXT("Real wall impact during ascent"), F.TickUntil([&]
+		{
+			return Rat->GetHealth() < 100 && Rat->GetHealth() > 0 && Rat->GetVelocity().Z > 0;
+		}, 25))) { return false; }
+		const float AfterWall = Rat->GetHealth();
+		AddInfo(FString::Printf(TEXT("Volley %d wall %s HP %.1f V=%s"), bVolley,
+			*Rat->GetActorLocation().ToCompactString(), AfterWall, *Rat->GetVelocity().ToCompactString()));
+		TestTrue(TEXT("Shell cleared but flight survives"), !Rat->IsBubbleWrapped() && Rat->IsInImpactFlight());
+		F.Advance(19);
+		if (bVolley)
+		{
+			// A receiver below the rising rat can only intercept on the way down.
+			F.Definition = NewObject<URatDefinition>(F.World);
+			F.Definition->RatId = TEXT("Rat.Volley");
+			F.Definition->Volley.bEnabled = true;
+			auto* Defender = F.SpawnRat();
+			F.Player->SetActorLocation(F.Floor + FVector(-280, -540, 98));
+			PlaceBubbleTestRat(*Defender, F.Floor + FVector(98, 46, 0));
+			TestTrue(TEXT("Real descending capsule contact returns original rat"), F.TickUntil([&]
+			{
+				return Rat->GetLastFlightDefender() == Defender && Rat->GetVelocity().Y < -100;
+			}, 60));
+		}
+		else
+		{
+			auto* Peer = F.SpawnPlayer();
+			auto* PC = F.World->SpawnActor<APlayerController>();
+			PC->Possess(Peer);
+			Peer->SetActorLocation(F.Floor + FVector(0, -230, 98));
+			auto* Fan = F.World->SpawnActor<AMouseRatBlowerActor>();
+			if (!Peer->TryPickupActor(Fan)) { return false; }
+			const FVector Eye = Peer->GetPawnViewLocation();
+			const FRotator Aim = (Rat->GetActorLocation() - Eye).Rotation();
+			PC->SetControlRotation(Aim);
+			PC->SetViewTarget(F.World->SpawnActor<ACameraActor>(Eye, Aim));
+			PC->PlayerCameraManager->UpdateCamera(.02f);
+			const FVector Before = Rat->GetVelocity();
+			Fan->PrimaryUseStarted();
+			F.Advance(7);
+			Fan->PrimaryUseCompleted();
+			AddInfo(FString::Printf(TEXT("Peer wind %s -> %s"), *Before.ToCompactString(), *Rat->GetVelocity().ToCompactString()));
+			TestTrue(TEXT("Bare rat accepts lateral and upward wind"), Rat->GetVelocity().Y > 150 && Rat->GetVelocity().Z > Before.Z);
+		}
+		AddInfo(FString::Printf(TEXT("Follow-up %s V=%s"), *Rat->GetActorLocation().ToCompactString(), *Rat->GetVelocity().ToCompactString()));
+		TestTrue(TEXT("Continuation keeps original launcher and paused AI"), Rat->IsInImpactFlight() &&
+			Rat->GetInstigator() == F.Player && AI->GetMoveStatus() == EPathFollowingStatus::Idle);
+		bool bInterrupted = false;
+		TestTrue(TEXT("Real landing and recovery"), F.TickUntil([&]
+		{
+			if (Rat->GetCharacterMovement()->IsFalling())
+			{
+				bInterrupted |= !Rat->IsInImpactFlight() || AI->GetMoveStatus() != EPathFollowingStatus::Idle ||
+					AI->GetFoodBehaviorState() != ERatFoodBehaviorState::SeekingFood;
+			}
+			return Rat->GetCharacterMovement()->IsMovingOnGround() && !Rat->IsExternalMovementActive();
+		}, 200));
+		TestFalse(TEXT("No mid-flight AI recovery"), bInterrupted);
+		TestTrue(TEXT("Landing clears flight, launcher and contact"),
+			!Rat->IsInImpactFlight() && !Rat->GetInstigator() && !Rat->GetLastFlightDefender());
+		TestEqual(TEXT("No second damage on landing"), Rat->GetHealth(), AfterWall);
+		TestFalse(TEXT("No capture products"), bool(TActorIterator<AMouseCapturedRatActor>(F.World)) ||
+			bool(TActorIterator<AMouseRatCardActor>(F.World)));
+		if (!bVolley)
+		{
+			// A new launch after returning to the ground must have its own damage opportunity.
+			TestTrue(TEXT("New flight can deal landing damage"), Rat->ApplyExternalLaunch(FVector(0, 0, 710), F.Player) &&
+				F.TickUntil([&] { return Rat->GetHealth() < AfterWall && Rat->GetCharacterMovement()->IsMovingOnGround(); }));
+			AddInfo(FString::Printf(TEXT("Separate launch landed with %.1f HP"), Rat->GetHealth()));
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPadReturnTest, "MouseMouse.P3A7.AirbornePadReentry",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPadReturnTest::RunTest(const FString& Parameters)
+{
+	using namespace MousePadTests;
+	FCourt F;
+	if (!F.Deploy(*this)) { return false; }
+	// Leave room for the capsule to fall back into the trigger above a recovered pad.
+	AddBubbleTestSurface(*F.World, F.Floor + FVector(100, 0, 350), FVector(10, 400, 350))
+		->GetRootComponent()->SetMobility(EComponentMobility::Static);
+	auto* Rat = F.SpawnRat();
+	F.OnDeck(*Rat);
+	if (!TestTrue(TEXT("First launch hits wall"), F.TickUntil([&]
+	{
+		return Rat->GetHealth() < 100 && Rat->IsInImpactFlight();
+	}, 25))) { return false; }
+	const float HP = Rat->GetHealth();
+	if (!TestTrue(TEXT("Descending over ready plate"), F.TickUntil([&]
+	{
+		return F.Pad->GetPadState() == EMousePadState::Ready && Rat->GetVelocity().Z < -100;
+	}))) { return false; }
+	if (!TestTrue(TEXT("Re-entry launches before landing"), F.TickUntil([&]
+	{
+		return F.Pad->GetPadState() == EMousePadState::Recovering && Rat->IsInImpactFlight() && Rat->GetVelocity().Z > 500;
+	}, 40))) { return false; }
+	F.Advance(6);
+	AddInfo(FString::Printf(TEXT("Re-entry HP %.1f -> %.1f, V=%s"), HP, Rat->GetHealth(), *Rat->GetVelocity().ToCompactString()));
+	TestTrue(TEXT("Second ascent against the wall"), Rat->GetVelocity().Z > 300 && FMath::Abs(Rat->GetVelocity().X) < 10);
+	TestEqual(TEXT("Airborne re-entry cannot grant another hit"), Rat->GetHealth(), HP);
 	return true;
 }
 

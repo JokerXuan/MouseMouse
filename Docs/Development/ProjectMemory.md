@@ -30,6 +30,8 @@
 
 - **P3-A7 鼠鼠起飞板与组合捕鼠**使用独立入口 `/Game/MouseGame/Maps/Lvl_P3A7_LaunchPadPlaytest`。旧存档的板许可默认关闭。胜利后花 3 鼠片买团队许可，保存后解锁，下局由服务器在 TEAM SUPPLY 发 1 块，晚加入不增发。E 拿板，长按左键预览，松开沿箭头部署，Q 丢弃保持未部署。玩家、三种鼠、自由泡泡、箱子和可用本体均可起飞。板发射记 `Capture.Method.LaunchPadImpact`，风和反击保留来源与峰值，泡泡残留单独记录。2026-12-18 UE 5.6.1 Win64 Development 游戏及编辑器构建通过，导航已保存，Map Check 0 错误、0 警告。专项 6 项、全量 51 项通过，12 项带警告。程序输入驱动的单人和双人 Listen Server PIE 验证首局压片购买、换局单板、双方换手送装鼠泡泡上板、补风、回球命中、误踩、登高和晚加入。最后修复手持泡泡时玩家被误过滤的问题，正式构建和自动化已复测。见 [P3-A7 实施报告](P3A7_LaunchPad_ImplementationReport.md) 和 [验证摘录](P3A7_Verification.txt)。
 
+- **P3-A7.1 连续空中交互**沿用 `Lvl_P3A7_LaunchPadPlaytest`，只更新两处提示文字。服务器用 `bImpactFlight` 维持到落地的飞行资格，`bImpactDamageConsumed` 限制本段只结算一次正伤害。非致死墙撞后仍能补风、被顶回，空中再次进板也不重复扣血。板按原物底面检查静态遮挡，并处理贴地箱的零深度接触。2026-12-22 游戏和编辑器 Win64 Development 构建成功，专项 9/9、全量 54/54，分别 1、12 项带警告，Map Check 0 错误、0 警告。程序输入驱动的双人 Listen Server PIE 通过双方抱鼠踩板、分工送泡泡补风、裸鼠撞墙后补风、撞墙后回球、晚加入、三鼠捕获压片及购买换局。回球场景在 PIE 开始时临时加墙，未存入地图。未做真人手操。见 [P3-A7.1 报告](P3A71_ContinuousFlightFix_Report.md) 与 [验证摘录](P3A71_Verification.txt)。
+
 ## 团队共享决定
 
 鼠卡和经济均归团队共享。持有场景鼠卡的玩家控制当前物理道具，鼠卡入库后的归属仍是团队。后续经济功能沿用此归属。

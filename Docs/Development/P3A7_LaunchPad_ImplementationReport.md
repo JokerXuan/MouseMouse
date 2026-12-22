@@ -2,6 +2,8 @@
 
 2026-12-18 · UE 5.6.1 · Windows Win64 · 基线 `5652a5e`
 
+**2026-12-22 更新**　[P3-A7.1 连续飞行修复与验收](P3A71_ContinuousFlightFix_Report.md) 记录了后续源码、双人抱鼠踩板、撞墙接力和复测结果。下文标注 12 月 18 日的实测数据保留为历史记录。
+
 从内容浏览器打开 [Lvl_P3A7_LaunchPadPlaytest](../../Content/MouseGame/Maps/Lvl_P3A7_LaunchPadPlaytest.umap)。资源路径为 `/Game/MouseGame/Maps/Lvl_P3A7_LaunchPadPlaytest`。原默认地图和 P3-A6.1 关卡保持原样。目标仍为本局拾取三张正式鼠卡，无强制倒计时。
 
 ## 第一次试玩
@@ -34,9 +36,11 @@
 
 先把壳换成原鼠或原物，再以根组件中心在140 × 140 cm 板面的局部 XY 内、中心高于板面和底部高度范围筛选，给贴地箱保留底座厚度与少量接触容差。已附着、持有、加工中的本体被排除。候选表以 Actor 为键，`LaunchedHere` 用弱引用记住当前接触。先转 Recovering，再遍历这一次的所有候选。目标必须实际离开判定区后再进入。玩家用 `LaunchCharacter(V, true, true)`，仍用原视角和空中控制。
 
+P3-A7.1 在候选入表前增加 `IsSurfaceBlocked`。从物理板面检查到原物碰撞体的底面。有相互阻挡的静态平台时，板保持就绪，撤掉平台后下一次扫描即可发射。78 cm 范围不变。贴地刚体移交给飞行组件时做一次向上 0.5 cm 的扫掠，避免地面零深度接触让弹道立即停止。
+
 ## 外力、反击和捕获
 
-[MouseRatBubble.cpp](../../Source/MouseMouse/Rat/MouseRatBubble.cpp) 的 `ApplyExternalLaunch` 检查权威、回合、生命和移动模式，放下偷来的工具，调用 AI 的 `InterruptForExternalMovement` 停止路径和当前任务，然后切入 CharacterMovement 的 Falling 并写速度。原 AI 每次决策都看 `IsExternalMovementActive`。飞行期间持续暂停。伤害性墙撞已消耗本次撞击机会时，`bAwaitingImpactLanding` 在 `ProcessLanded` 清除，等落地和硬直都结束才恢复寻路。
+[MouseRatBubble.cpp](../../Source/MouseMouse/Rat/MouseRatBubble.cpp) 的 `ApplyExternalLaunch` 检查权威、回合、生命和移动模式，放下偷来的工具，调用 AI 的 `InterruptForExternalMovement` 停止路径和当前任务，然后切入 CharacterMovement 的 Falling 并写速度。AI 每次决策都看 `IsExternalMovementActive`。P3-A7.1 起，非致死墙撞只消耗 `bImpactDamageConsumed` 所记录的伤害机会，`bImpactFlight` 继续覆盖裸鼠补风与排球反击。空中再进板区可重新起飞，不能重复扣血。真正落地后结束飞行，硬直结束才能恢复寻路。
 
 | 问题 | 依据 |
 | --- | --- |
@@ -146,3 +150,4 @@ Select-String -Path $log -Pattern 'MapCheck:'
 2. Play 选 1 人 Standalone 或 2 人 Play As Listen Server，同进程、新编辑器窗口。按本文开头流程完成首局。在控制台运行 `MouseMouse.DumpTeamSave`，核对付款前后 3 → 0 和 `launchPadUnlocked=1`。确认换局前场地无板，NEXT ROUND 后两端各看见同一块。
 3. 一人部署到蓝框，另一人踩上高台。用 E 回收，Q 丢地等两秒，确认踩过不弹。再部署到侧路，完成泡泡接力，交换操作者。等绿色再踩，手持物应留在原槽。让第三位玩家晚加入，核对板数量、状态、位置和团队许可。
 4. 在排球鼠附近用泡泡枪试一次回球。要试板上抛球，先让排球鼠站在弧线途经的台阶或落点处。检查被顶回的原载荷、真正命中后的反应和高坠产物。直接命令行复现稳定碰撞场景可运行上面的专项测试。
+5. 换手复测抱鼠踩板。E 拾枪、左键包普通鼠、短 Q 放枪、E 拿泡泡，保持持有，直接 W 踩就绪板。观察者核对同一只鼠及其可见外壳在升空和落地后仍跟着持有者。交换 Host 和 Client 重试。另用短 Q 放到板上，由队友朝侧上方补风。撞墙后的摆位和验收数值见 [P3-A7.1](P3A71_ContinuousFlightFix_Report.md)。

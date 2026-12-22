@@ -62,9 +62,8 @@ bool AMouseRatCharacter::TryWrapInBubble(APawn* Source)
 		return false;
 	}
 	bBubbleWrapped = true;
-	bAwaitingImpactLanding = false;
-	SetInstigator(Source);
 	FinishImpactFlight();
+	SetInstigator(Source);
 	DropCarriedTool();
 	if (AMouseRatAIController* AI = Cast<AMouseRatAIController>(GetController()))
 	{
@@ -120,6 +119,7 @@ bool AMouseRatCharacter::ApplyExternalLaunch(const FVector& Velocity, APawn* Dep
 	{
 		AI->InterruptForExternalMovement();
 	}
+	// A pad takes attribution, but an airborne return to the plate is still the same flight.
 	ClearFlightContact();
 	SetInstigator(Deployer);
 	StartImpactFlight(Velocity, ERatFlightSource::LaunchPad);
@@ -144,7 +144,7 @@ bool AMouseRatCharacter::ApplyBubbleWind(const FVector& VelocityChange, APawn* S
 	{
 		SetInstigator(Source);
 	}
-	StartImpactFlight(Result, bImpactFlight ? FlightSource : ERatFlightSource::Wind);
+	StartImpactFlight(Result, ERatFlightSource::Wind);
 	return true;
 }
 
@@ -169,8 +169,8 @@ bool AMouseRatCharacter::ApplyVolleyWind(const FVector& VelocityChange, APawn* S
 	{
 		Result.Z = FMath::Max(Result.Z, 110.0);
 	}
-	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + 0.45;
-	StartImpactFlight(Result, bImpactFlight ? FlightSource : ERatFlightSource::Wind);
+	ExternalMovementEndTime = FMath::Max(ExternalMovementEndTime, GetWorld()->GetTimeSeconds() + 0.45);
+	StartImpactFlight(Result, ERatFlightSource::Wind);
 	return true;
 }
 
@@ -206,13 +206,17 @@ void AMouseRatCharacter::ReleaseBubbleCarry(const FVector& Velocity, APawn* Sour
 
 void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, ERatFlightSource Source)
 {
+	// A wind pulse or volley on an existing flight changes only its velocity.
+	if (!bImpactFlight || Source == ERatFlightSource::LaunchPad)
+	{
+		FlightSource = Source;
+	}
 	if (!bImpactFlight)
 	{
+		bImpactFlight = true;
+		bFlightHadBubble = bBubbleWrapped || Source == ERatFlightSource::Bubble;
 		ResetBubbleHeight();
 	}
-	bImpactFlight = true;
-	FlightSource = Source;
-	bFlightHadBubble |= bBubbleWrapped || Source == ERatFlightSource::Bubble;
 	DeferredBubbleRedirect.Reset();
 	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	GetCharacterMovement()->Velocity = Velocity;
@@ -220,7 +224,14 @@ void AMouseRatCharacter::StartImpactFlight(const FVector& Velocity, ERatFlightSo
 
 void AMouseRatCharacter::FinishImpactFlight()
 {
+	if (!bImpactFlight)
+	{
+		return;
+	}
 	bImpactFlight = false;
+	bImpactDamageConsumed = false;
+	FlightSource = ERatFlightSource::Bubble;
+	SetInstigator(nullptr);
 	bFlightHadBubble = false;
 	ClearFlightContact();
 	ResetBubbleHeight();
@@ -287,7 +298,7 @@ void AMouseRatCharacter::RedirectBubbleFlight(const FVector& Velocity, AMouseRat
 	IgnoredFlightContact = Defender;
 	IgnoreFlightContactUntil = GetWorld()->GetTimeSeconds() + 0.09;
 	GetCapsuleComponent()->IgnoreActorWhenMoving(Defender, true);
-	StartImpactFlight(Velocity, bImpactFlight ? FlightSource : ERatFlightSource::Bubble);
+	StartImpactFlight(Velocity, ERatFlightSource::Bubble);
 	ForceNetUpdate();
 }
 
@@ -337,7 +348,7 @@ void AMouseRatCharacter::UpdateBubbleFlightContact()
 
 void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector& IncomingVelocity, bool bLanding)
 {
-	if (!bImpactFlight || bBubbleCarried || !CanBeginBubbleCapture() || !Hit.IsValidBlockingHit())
+	if (!bImpactFlight || bImpactDamageConsumed || bBubbleCarried || !CanBeginBubbleCapture() || !Hit.IsValidBlockingHit())
 	{
 		return;
 	}
@@ -355,6 +366,8 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 		return;
 	}
 
+	// Consume only positive damage, before any shell/health callbacks can re-enter.
+	bImpactDamageConsumed = true;
 	const float Previous = Health;
 	Health = FMath::Max(0.0f, Health - Impact.Damage);
 	if (Health <= 0.0f)
@@ -381,10 +394,12 @@ void AMouseRatCharacter::RecordBubbleImpact(const FHitResult& Hit, const FVector
 		// Refresh the cage after CharacterMovement has finished updating overlaps.
 		GetWorldTimerManager().SetTimerForNextTick(this, &ThisClass::RetryOverlappingLiveCaptureAreas);
 	}
-	// A damaging wall contact consumes the hit. Keep path following suspended during the descent.
-	bAwaitingImpactLanding = !bLanding && GetCharacterMovement()->IsFalling();
 	ExternalMovementEndTime = GetWorld()->GetTimeSeconds() + BubbleStaggerSeconds;
-	FinishImpactFlight();
+	// ProcessLanded ends surviving flights after giving a defender first refusal.
+	if (Health <= 0.0f)
+	{
+		FinishImpactFlight();
+	}
 	ClearBubble();
 	OnRep_Health(Previous);
 	ForceNetUpdate();

@@ -1,0 +1,500 @@
+MouseMouse P3-A7.1 · 2026-12-22 · Windows / UE 5.6.1-44394996
+按本机日志名摘录，保留引擎时间和帧号，省略未选行。双人状态中斜线分隔 Host / Client，t 是当前脚本阶段内的秒数。
+flight 和 inst 读取服务器。按键来自视口输入。这里的 PIE 包含自动化操作和附加的临时墙场景。
+
+--- Saved/Logs/P3A71_Game.log ---
+[1/12] Compile [x64] MouseRatMovementComponent.cpp
+[2/12] Compile [x64] MouseRatVolley.cpp
+[3/12] Compile [x64] MouseRatCharacter.cpp
+[4/12] Compile [x64] MouseRatBubble.cpp
+[5/12] Compile [x64] Module.MouseMouse.1.cpp
+[6/12] Compile [x64] Module.MouseMouse.2.cpp
+[7/12] Compile [x64] MouseLaunchPad.cpp
+[8/12] Compile [x64] MouseLaunchPadTests.cpp
+[9/12] Compile [x64] Module.MouseMouse.5.cpp
+[10/12] Compile [x64] Module.MouseMouse.4.cpp
+[11/12] Link [x64] MouseMouse.exe
+[12/12] WriteMetadata MouseMouse.target (UBA disabled)
+Result: Succeeded
+Total execution time: 28.11 seconds
+
+--- Saved/Logs/P3A71_Editor.log ---
+[1/5] Compile [x64] Module.MouseMouse.5.cpp
+[2/5] Compile [x64] Module.MouseMouse.4.cpp
+[3/5] Link [x64] UnrealEditor-MouseMouse.lib
+[4/5] Link [x64] UnrealEditor-MouseMouse.dll
+[5/5] WriteMetadata MouseMouseEditor.target (UBA disabled)
+Result: Succeeded
+Total execution time: 27.33 seconds
+
+--- Saved/Logs/P3A71_Signs2.log ---
+[2026.12.22-02.47.59:114][  0]LogPython: P3A71 Verified P3A7_Combo 02    /    BANK SHOT / HIT WALL   >   BLOW UPWARD / OR AIM FOR A RETURN
+[2026.12.22-02.47.59:114][  0]LogPython: P3A71 Verified Controls LAUNCH PAD TRIAL   /   3 CARDS / E GUN   >   LMB WRAP   >   TAP Q DROP GUN / E BUBBLE   >   WALK ONTO PAD TOGETHER / OR TAP Q ON PAD   >   TEAMMATE BLOWS UP / PRESS 3 BODIES   >   BUY PAD FOR NEXT ROUND
+[2026.12.22-02.47.59:117][  0]LogPython: P3A71 signs saved, actors=161
+[2026.12.22-02.47.59:117][  0]LogInit: Display: LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.22-02.47.59:117][  0]LogInit: Display: Success - 0 error(s), 1 warning(s)
+
+--- Saved/Logs/P3A71_MapCheck.log ---
+[2026.12.22-03.07.37:271][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-03.07.37:271][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-03.07.38:416][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.048毫秒。
+[2026.12.22-03.07.39:483][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.938毫秒。
+
+--- Saved/Logs/P3A71_Repro.log ---
+[2026.12.22-02.43.22:227][308]LogAutomationController: Error: Test Completed. Result={失败} Name={ContinuousFlightAfterWall} Path={MouseMouse.P3A7.ContinuousFlightAfterWall}
+[2026.12.22-02.43.22:227][308]LogAutomationController: Volley 0 wall V(X=114.27, Z=223.88) HP 86.6 V=V(Z=516.15)
+[2026.12.22-02.43.22:227][308]LogAutomationController: Peer wind V(Z=143.75) -> V(X=196.47, Y=450.28, Z=6.55)
+[2026.12.22-02.43.22:227][308]LogAutomationController: Error: Expected 'Real descending capsule contact returns original rat' to be true. [D:\Code_UE\MouseMouse\Source\MouseMouse\Tests\MouseLaunchPadTests.cpp(251)]
+[2026.12.22-02.43.23:179][320]LogAutomationController: Error: Test Completed. Result={失败} Name={SurfaceObstruction} Path={MouseMouse.P3A7.SurfaceObstruction}
+[2026.12.22-02.43.23:179][320]LogAutomationController: Shelf crate bottom 56.0, pad state 4
+
+Saved\Automation\P3A71_Verify\index.json
+succeeded=8  succeededWithWarnings=1  failed=0  notRun=0
+MouseMouse.P3A7.AirbornePadReentry                                   Success warnings=0 errors=0
+MouseMouse.P3A7.BubbleAndBareWind                                    Success warnings=0 errors=0
+MouseMouse.P3A7.ContinuousFlightAfterWall                            Success warnings=0 errors=0
+MouseMouse.P3A7.DeployContactAndRecovery                             Success warnings=0 errors=0
+MouseMouse.P3A7.ExpiredBubbleImpactPair                              Success warnings=0 errors=0
+MouseMouse.P3A7.FlightPausesAIAndSurvives                            Success warnings=0 errors=0
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply                          Success warnings=1 errors=0
+MouseMouse.P3A7.RealVolleyContacts                                   Success warnings=0 errors=0
+MouseMouse.P3A7.SurfaceObstruction                                   Success warnings=0 errors=0
+
+Saved\Automation\P3A71_Regression\index.json
+succeeded=42  succeededWithWarnings=12  failed=0  notRun=0
+MouseMouse.P1.CaptureValidationAndRoundGates                         Success warnings=1 errors=0
+MouseMouse.P1.PreplacedCardsAndRepeatedPickup                        Success warnings=0 errors=0
+MouseMouse.P1.SharedCollectionAndVictory                             Success warnings=0 errors=0
+MouseMouse.P2A.RatCardInstance.BreedingParentData                    Success warnings=0 errors=0
+MouseMouse.P2A.RatCardInstance.InvalidIdentity                       Success warnings=0 errors=0
+MouseMouse.P2A.RatCardInstance.ValidIdentity                         Success warnings=0 errors=0
+MouseMouse.P2B.EmptyRatId                                            Success warnings=1 errors=0
+MouseMouse.P2B.TeamInventoryDedupAndHandoff                          Success warnings=0 errors=0
+MouseMouse.P2B.WildCaptureAssetIdentity                              Success warnings=0 errors=0
+MouseMouse.P2C.CapturePairAndRollback                                Success warnings=0 errors=0
+MouseMouse.P2C.PressCancellationAndDuplicateCredit                   Success warnings=0 errors=0
+MouseMouse.P2C.ProcessingOrdersAndSettlement                         Success warnings=0 errors=0
+MouseMouse.P2C.UniformYield                                          Success warnings=0 errors=0
+MouseMouse.P2D.CardFieldsAndIndependentCodexRoundTrip                Success warnings=0 errors=0
+MouseMouse.P2D.FailedReplaceKeepsLastSnapshot                        Success warnings=0 errors=0
+MouseMouse.P2D.FormalPickupAndConsecutivePressSaves                  Success warnings=0 errors=0
+MouseMouse.P2D.RejectedFilesArePreserved                             Success warnings=4 errors=0
+MouseMouse.P3A1.WindConeAndAIRecovery                                Success warnings=0 errors=0
+MouseMouse.P3A1.WindIntoCaptureAndProps                              Success warnings=0 errors=0
+MouseMouse.P3A1.WindOwnershipAndCombinedCap                          Success warnings=0 errors=0
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave                      Success warnings=1 errors=0
+MouseMouse.P3A2.DismantleInterruptionsAndContention                  Success warnings=1 errors=0
+MouseMouse.P3A2.GenericHolderCleanupAndHandoff                       Success warnings=0 errors=0
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery                   Success warnings=1 errors=0
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction                   Success warnings=1 errors=0
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce                            Success warnings=1 errors=0
+MouseMouse.P3A4.SuctionReleaseAndOneBackfire                         Success warnings=0 errors=0
+MouseMouse.P3A4.WindMovesWorldObjects                                Success warnings=0 errors=0
+MouseMouse.P3A5.FlightAndPackedPropUseSharedWind                     Success warnings=0 errors=0
+MouseMouse.P3A5.ProjectileAndLiveCatch                               Success warnings=0 errors=0
+MouseMouse.P3A5.RealImpactsAndSettlement                             Success warnings=0 errors=0
+MouseMouse.P3A51.CageRechecksAlreadyOverlappingRat                   Success warnings=0 errors=0
+MouseMouse.P3A51.LiveCaptureHealthBoundaries                         Success warnings=0 errors=0
+MouseMouse.P3A6.BubbleFloatCarryAndRelease                           Success warnings=0 errors=0
+MouseMouse.P3A6.ReturnedPayloadAndWindDefeat                         Success warnings=0 errors=0
+MouseMouse.P3A6.ReturnedShotHitsTeammate                             Success warnings=0 errors=0
+MouseMouse.P3A61.ChaosWindAndWallReturn                              Success warnings=0 errors=0
+MouseMouse.P3A61.ChargeAimAndCap                                     Success warnings=0 errors=0
+MouseMouse.P3A61.HorizontalBody                                      Success warnings=0 errors=0
+MouseMouse.P3A61.OverheadContact                                     Success warnings=0 errors=0
+MouseMouse.P3A61.SetDownAndExpiry                                    Success warnings=0 errors=0
+MouseMouse.P3A7.AirbornePadReentry                                   Success warnings=0 errors=0
+MouseMouse.P3A7.BubbleAndBareWind                                    Success warnings=0 errors=0
+MouseMouse.P3A7.ContinuousFlightAfterWall                            Success warnings=0 errors=0
+MouseMouse.P3A7.DeployContactAndRecovery                             Success warnings=0 errors=0
+MouseMouse.P3A7.ExpiredBubbleImpactPair                              Success warnings=0 errors=0
+MouseMouse.P3A7.FlightPausesAIAndSurvives                            Success warnings=0 errors=0
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply                          Success warnings=1 errors=0
+MouseMouse.P3A7.RealVolleyContacts                                   Success warnings=0 errors=0
+MouseMouse.P3A7.SurfaceObstruction                                   Success warnings=0 errors=0
+MouseMouse.RatAI.AlternateHomeRoute                                  Success warnings=1 errors=0
+MouseMouse.RatAI.BlockedHomeAndRecovery                              Success warnings=1 errors=0
+MouseMouse.RatAI.ThreatSightAndHysteresis                            Success warnings=0 errors=0
+MouseMouse.RatAI.WanderAndFood                                       Success warnings=2 errors=0
+
+--- Saved/Logs/P3A71_Verify.log ---
+[2026.12.22-03.07.01:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-03.07.01:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-03.07.08:864][306]LogAutomationController: Re-entry HP 64.3 -> 64.3, V=V(Z=594.55)
+[2026.12.22-03.07.09:151][312]LogAutomationController: Volley 0 wall V(X=114.27, Z=223.88) HP 86.6 V=V(Z=516.15)
+[2026.12.22-03.07.09:151][312]LogAutomationController: Peer wind V(Z=143.75) -> V(X=157.46, Y=360.88, Z=300.36)
+[2026.12.22-03.07.09:151][312]LogAutomationController: Follow-up V(X=114.27, Z=359.78) V=V(X=157.46, Y=360.88, Z=300.36)
+[2026.12.22-03.07.09:151][312]LogAutomationController: Separate launch landed with 34.4 HP
+[2026.12.22-03.07.09:151][312]LogAutomationController: Volley 1 wall V(X=114.27, Y=0.06, Z=225.94) HP 86.6 V=V(Z=516.15)
+[2026.12.22-03.07.09:151][312]LogAutomationController: Follow-up V(X=114.27, Y=0.06, Z=249.18) V=V(X=-460.27, Y=-653.52, Z=-182.95)
+[2026.12.22-03.07.09:973][325]LogAutomationController: Shelf crate bottom 56.0, pad state 3
+[2026.12.22-03.07.09:973][325]LogAutomationController: Ground crate V(X=178.96, Z=163.19)
+[2026.12.22-03.07.09:973][325]LogAutomationController: Low bubble V(X=13.91, Z=162.00) state 4
+
+--- Saved/Logs/P3A71_ClientFinal.log ---
+[2026.12.22-03.00.13:594][  1]LogMouseMouse: Display: Team save 'P3A71_ClientFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-03.00.15:486][104]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.17:621][232]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.17:655][234]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.18:056][258]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.18:089][260]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.18:922][310]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.18:988][314]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.00.19:054][318]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.19:087][320]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.00.20:288][392]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.20:320][394]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.21:389][458]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.21:422][460]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.22:987][554]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.23:020][556]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.24:587][650]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.24:620][652]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.25:554][708]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.25:955][732]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.00.26:922][790]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.00.27:520][826]LogMouseMouse: Display: P3A7 Combo Client placed with E + hold LMB; ready both V(X=716.12, Y=-776.35, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.22-03.00.27:554][828]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-03.00.29:054][918]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-03.00.29:086][920]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-03.00.30:621][ 12]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-03.00.30:655][ 14]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-03.00.30:888][ 28]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-03.00.30:921][ 30]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-03.00.30:987][ 34]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-03.00.31:021][ 36]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-03.00.31:220][ 48]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-03.00.31:254][ 50]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.31:389][ 58]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.31:421][ 60]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.00.31:487][ 64]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.31:521][ 66]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.00.31:622][ 72]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.31:653][ 74]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.32:021][ 96]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.32:355][116]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.00.32:454][123]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.00.32:622][133]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.00.32:723][139]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.00.33:020][156]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.00.33:087][160]LogMouseMouse: Display: P3A71 S319 t0.033 Client pad=3/3 player=V(X=1223.43, Y=-776.05, Z=221.57)/V(X=1223.44, Y=-776.03, Z=221.57) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1453.66, Y=-779.21, Z=193.90)/V(X=1453.46, Y=-779.16, Z=194.43) v=V(X=-12.22, Y=2.90, Z=32.36)/V(X=-12.00, Y=3.00, Z=32.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.33:087][160]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.33:119][162]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.00.33:254][170]LogMouseMouse: Display: P3A71 S319 t0.200 Client pad=3/3 player=V(X=1244.80, Y=-779.50, Z=238.57)/V(X=1250.06, Y=-779.67, Z=240.66) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1451.58, Y=-778.71, Z=198.72)/V(X=1451.36, Y=-778.66, Z=199.16) v=V(X=-12.99, Y=3.08, Z=24.70)/V(X=-13.00, Y=3.00, Z=26.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.33:355][177]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.33:388][178]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.00.33:420][180]LogMouseMouse: Display: P3A71 S319 t0.367 Client pad=3/3 player=V(X=1305.05, Y=-779.98, Z=242.15)/V(X=1306.04, Y=-779.97, Z=242.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1393.77, Y=-778.88, Z=297.88)/V(X=1378.80, Y=-779.10, Z=240.38) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.33:420][181]LogMouseMouse: Display: P3A7 Combo Client E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-03.00.33:454][182]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.33:488][184]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.00.34:323][235]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.34:356][236]LogMouseMouse: Display: P3A71 S321 t0.033 Client pad=3/3 player=V(X=880.09, Y=-776.49, Z=98.15)/V(X=875.71, Y=-776.44, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=797.65, Y=-775.85, Z=153.93)/V(X=781.16, Y=-775.70, Z=153.93) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.34:356][236]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-03.00.34:581][250]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=-687.49, Y=-17.34, Z=712.15)
+[2026.12.22-03.00.34:720][259]LogMouseMouse: Display: P3A71 Ride Client host/client frames=1 playerZ=196.4/205.9 slot=holder shell=payload hand=shared visible=1/1 ratFlight=0 playerIsPayload=0/0
+[2026.12.22-03.00.34:720][259]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-03.00.35:021][277]LogMouseMouse: Display: P3A71 Ride Client host/client frames=10 playerZ=326.7/331.4 slot=holder shell=payload hand=shared visible=1/1 ratFlight=0 playerIsPayload=0/0
+[2026.12.22-03.00.35:221][288]LogMouseMouse: Display: P3A71 S321 t0.898 Client pad=4/4 player=V(X=558.01, Y=-780.58, Z=364.63)/V(X=558.01, Y=-780.58, Z=366.02) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=463.54, Y=-779.67, Z=417.55)/V(X=463.46, Y=-779.67, Z=421.79) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.36:088][340]LogMouseMouse: Display: P3A71 S321 t1.766 Client pad=3/3 player=V(X=558.01, Y=-780.58, Z=98.15)/V(X=558.01, Y=-780.58, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=463.46, Y=-779.68, Z=154.44)/V(X=463.46, Y=-779.67, Z=153.93) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.00.36:088][341]LogMouseMouse: Display: P3A71 Ride Client landed both held visible=1/1 frames=26
+[2026.12.22-03.00.36:088][341]LogMouseMouse: Display: P3A7 PIE PASS ride through landing  stage=321 W=4/14 elapsed=22.8
+
+--- Saved/Logs/P3A71_HostFinal.log ---
+[2026.12.22-02.59.35:916][  1]LogMouseMouse: Display: Team save 'P3A71_HostFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-02.59.37:799][103]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.39:368][197]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.39:400][199]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.39:801][223]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.39:834][225]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.40:667][275]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.40:734][279]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.40:800][283]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.40:835][285]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.42:034][357]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.42:067][359]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.43:136][423]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.43:169][425]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.44:735][520]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.44:768][521]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.46:335][615]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.46:367][617]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.47:301][673]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.47:702][697]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.48:669][755]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.49:236][789]LogMouseMouse: Display: P3A7 Combo Host placed with E + hold LMB; ready both V(X=716.09, Y=-776.35, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.22-02.59.49:269][791]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-02.59.50:368][857]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-02.59.50:402][859]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-02.59.51:934][951]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-02.59.51:967][953]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-02.59.52:201][967]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-02.59.52:234][969]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-02.59.52:301][973]LogMouseMouse: Display: P3A71 Input Client W 1
+[2026.12.22-02.59.52:334][975]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-02.59.52:535][987]LogMouseMouse: Display: P3A71 Input Client W 0
+[2026.12.22-02.59.52:568][989]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.52:701][997]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.52:734][999]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.52:801][  3]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.52:834][  5]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.52:934][ 11]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.52:967][ 13]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.53:334][ 35]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.53:635][ 54]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.53:734][ 60]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.53:902][ 70]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.54:002][ 76]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.54:301][ 94]LogMouseMouse: Display: P3A71 Input Host Q 1
+[2026.12.22-02.59.54:368][ 97]LogMouseMouse: Display: P3A71 S319 t0.034 Host pad=3/3 player=V(X=1223.50, Y=-776.04, Z=221.59)/V(X=1223.50, Y=-776.04, Z=221.59) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1457.96, Y=-783.51, Z=194.43)/V(X=1458.00, Y=-783.71, Z=194.97) v=V(X=3.34, Y=-12.22, Z=31.75)/V(X=3.00, Y=-12.00, Z=32.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.54:368][ 97]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.54:401][ 99]LogMouseMouse: Display: P3A71 Input Host Q 0
+[2026.12.22-02.59.54:567][109]LogMouseMouse: Display: P3A71 S319 t0.234 Host pad=3/3 player=V(X=1262.35, Y=-781.82, Z=241.91)/V(X=1268.73, Y=-782.29, Z=241.91) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1458.65, Y=-786.02, Z=199.90)/V(X=1458.72, Y=-786.23, Z=200.29) v=V(X=3.56, Y=-13.00, Z=22.12)/V(X=4.00, Y=-13.00, Z=23.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.54:669][116]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.54:701][117]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.54:734][119]LogMouseMouse: Display: P3A71 S319 t0.400 Host pad=3/3 player=V(X=1327.43, Y=-786.08, Z=241.91)/V(X=1331.28, Y=-786.33, Z=241.91) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1398.20, Y=-787.12, Z=237.61)/V(X=1427.65, Y=-789.70, Z=297.52) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.54:734][120]LogMouseMouse: Display: P3A7 Combo Host E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-02.59.54:768][121]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.54:801][124]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.55:701][178]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.55:734][179]LogMouseMouse: Display: P3A71 S321 t0.033 Host pad=3/3 player=V(X=857.57, Y=-776.22, Z=98.15)/V(X=848.43, Y=-776.01, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=763.04, Y=-774.24, Z=153.93)/V(X=751.65, Y=-773.61, Z=153.92) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.55:734][179]LogMouseMouse: Display: P3A71 Input Host W 1
+[2026.12.22-02.59.55:911][190]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-687.49, Y=-17.36, Z=712.15)
+[2026.12.22-02.59.56:034][198]LogMouseMouse: Display: P3A71 Ride Host host/client frames=1 playerZ=186.6/196.5 slot=holder shell=payload hand=shared visible=1/1 ratFlight=0 playerIsPayload=0/0
+[2026.12.22-02.59.56:034][198]LogMouseMouse: Display: P3A71 Input Host W 0
+[2026.12.22-02.59.56:335][216]LogMouseMouse: Display: P3A71 Ride Host host/client frames=10 playerZ=321.8/326.9 slot=holder shell=payload hand=shared visible=1/1 ratFlight=0 playerIsPayload=0/0
+[2026.12.22-02.59.56:568][229]LogMouseMouse: Display: P3A71 S321 t0.866 Host pad=4/4 player=V(X=579.88, Y=-779.87, Z=366.02)/V(X=579.88, Y=-779.87, Z=367.27) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=485.33, Y=-779.58, Z=421.80)/V(X=484.80, Y=-779.89, Z=423.73) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.57:401][279]LogMouseMouse: Display: P3A71 S321 t1.700 Host pad=3/3 player=V(X=579.88, Y=-779.87, Z=98.15)/V(X=579.88, Y=-779.87, Z=98.14) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=485.33, Y=-779.58, Z=153.93)/V(X=485.33, Y=-779.87, Z=154.30) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.57:401][280]LogMouseMouse: Display: P3A71 Ride Host landed both held visible=1/1 frames=27
+[2026.12.22-02.59.57:402][280]LogMouseMouse: Display: P3A7 PIE PASS ride through landing  stage=321 W=14/4 elapsed=21.8
+
+--- Saved/Logs/P3A71_RelayFinal.log ---
+[2026.12.22-03.00.52:300][  1]LogMouseMouse: Display: Team save 'P3A71_RelayFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-03.00.57:690][313]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.00.57:789][319]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.01.04:690][733]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.01.05:623][789]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.01.06:223][825]LogMouseMouse: Display: P3A7 Combo Client placed with E + hold LMB; ready both V(X=716.17, Y=-776.36, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.22-03.01.09:624][ 29]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-03.01.09:723][ 35]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-03.01.10:123][ 59]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.01.10:223][ 65]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.01.11:058][115]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.01.11:157][122]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.01.11:325][131]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.01.11:424][138]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.01.11:724][155]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.01.11:791][159]LogMouseMouse: Display: P3A71 S319 t0.033 Client pad=3/3 player=V(X=1223.40, Y=-776.06, Z=221.55)/V(X=1223.47, Y=-776.04, Z=221.58) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1453.70, Y=-779.06, Z=193.90)/V(X=1453.50, Y=-779.01, Z=194.45) v=V(X=-12.07, Y=3.45, Z=32.36)/V(X=-12.00, Y=3.00, Z=33.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.11:824][161]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.01.11:956][169]LogMouseMouse: Display: P3A71 S319 t0.199 Client pad=3/3 player=V(X=1244.77, Y=-779.47, Z=238.55)/V(X=1250.09, Y=-779.63, Z=240.67) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1451.64, Y=-778.47, Z=198.72)/V(X=1451.42, Y=-778.40, Z=199.14) v=V(X=-12.84, Y=3.67, Z=24.70)/V(X=-13.00, Y=4.00, Z=25.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.12:091][177]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.01.12:124][179]LogMouseMouse: Display: P3A71 S319 t0.367 Client pad=3/3 player=V(X=1305.00, Y=-779.81, Z=242.15)/V(X=1306.06, Y=-779.78, Z=241.90) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1393.73, Y=-778.61, Z=297.88)/V(X=1378.90, Y=-778.83, Z=240.24) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.12:124][180]LogMouseMouse: Display: P3A7 Combo Client E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-03.01.12:191][184]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.01.13:059][235]LogMouseMouse: Display: P3A71 S321 t0.035 Client pad=3/3 player=V(X=880.05, Y=-776.50, Z=98.15)/V(X=875.73, Y=-776.44, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=797.61, Y=-775.88, Z=153.93)/V(X=781.18, Y=-775.74, Z=153.93) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.13:356][253]LogMouseMouse: Display: P3A71 S321 t0.333 Client pad=3/3 player=V(X=871.19, Y=-776.43, Z=98.15)/V(X=871.26, Y=-776.41, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=776.64, Y=-776.39, Z=153.93)/V(X=781.28, Y=-776.38, Z=129.83) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.13:457][259]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.01.13:556][266]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.01.13:600][268]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=-687.49, Y=-17.34, Z=712.15)
+[2026.12.22-03.01.13:625][269]LogMouseMouse: Display: P3A71 S321 t0.602 Client pad=4/4 player=V(X=871.19, Y=-776.43, Z=98.15)/V(X=871.26, Y=-776.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=760.64, Y=-776.69, Z=85.69)/V(X=749.64, Y=-776.97, Z=97.29) v=V(X=-659.99, Y=-16.65, Z=695.81)/V(X=-660.00, Y=-17.00, Z=679.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.13:625][270]LogMouseMouse: Display: P3A7 Combo Client TAP Q to pad: V(X=760.64, Y=-776.69, Z=85.69) same rat V=V(X=-659.99, Y=-16.65, Z=695.81) Instigator=BP_FirstPersonCharacter_C_1
+[2026.12.22-03.01.13:659][271]LogMouseMouse: Display: P3A71 S322 t0.034 Client pad=4/4 player=V(X=871.19, Y=-776.43, Z=98.15)/V(X=871.26, Y=-776.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=739.52, Y=-777.23, Z=108.34)/V(X=729.39, Y=-777.48, Z=119.39) v=V(X=-608.25, Y=-15.34, Z=663.15)/V(X=-608.00, Y=-15.00, Z=646.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.13:958][289]LogMouseMouse: Display: P3A71 S322 t0.333 Client pad=4/4 player=V(X=871.19, Y=-776.43, Z=98.15)/V(X=871.26, Y=-776.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=610.27, Y=-780.49, Z=263.19)/V(X=605.10, Y=-780.63, Z=269.46) v=V(X=-291.72, Y=-7.36, Z=369.14)/V(X=-304.00, Y=-8.00, Z=352.33) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.13:959][289]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-03.01.14:092][298]LogMouseMouse: Display: P3A71 Lift previousVz=271.1 V=V(X=-75.72, Y=-492.57, Z=491.13)
+[2026.12.22-03.01.14:190][304]LogMouseMouse: Display: P3A71 Lift previousVz=425.8 V=V(X=27.19, Y=-838.68, Z=672.62)
+[2026.12.22-03.01.14:258][307]LogMouseMouse: Display: P3A71 S322 t0.633 Client pad=4/4 player=V(X=871.19, Y=-776.43, Z=98.15)/V(X=871.26, Y=-776.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=575.80, Y=-892.61, Z=399.44)/V(X=576.18, Y=-904.48, Z=409.56) v=V(X=23.09, Y=-712.33, Z=607.28)/V(X=23.00, Y=-712.00, Z=590.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.01.14:258][308]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-03.01.14:258][308]LogMouseMouse: Display: P3A7 Combo Client original airborne on both V(X=575.80, Y=-892.61, Z=399.44)/V(X=576.18, Y=-904.48, Z=409.56), peer wind V=V(X=23.09, Y=-712.33, Z=607.28) frames=16
+[2026.12.22-03.01.14:623][330]LogMouseMouse: Display: P3A71 Input Host Q 1
+[2026.12.22-03.01.14:724][335]LogMouseMouse: Display: P3A71 Input Host Q 0
+[2026.12.22-03.01.15:157][361]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.01.15:258][367]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.01.15:883][405]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=-687.49, Y=-17.34, Z=712.15)
+[2026.12.22-03.01.15:933][408]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::HighFall damage 95.0 HP 5.0 height 549.6
+[2026.12.22-03.01.16:057][416]LogMouseMouse: Display: P3A7 Combo Client misstep with gun held V(X=661.32, Y=-769.93, Z=224.24)/V(X=671.32, Y=-769.60, Z=215.23)
+[2026.12.22-03.01.17:323][485]LogMouseMouse: Display: P3A71 Late pad=V(X=716.17, Y=-776.36, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw=-178.56/-178.59/-178.59 Ready
+[2026.12.22-03.01.17:323][486]LogMouseMouse: Display: P3A7 PIE PASS Client rat on pad Host wind and Client misstep keeps gun late join one pad  stage=325 W=4/15 elapsed=25.4
+
+--- Saved/Logs/P3A71_Split.log ---
+[2026.12.22-03.04.46:605][  1]LogMouseMouse: Display: Team save 'P3A71_Split' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-03.04.51:426][279]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-03.04.51:527][285]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-03.04.58:394][697]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-03.04.59:359][755]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-03.04.59:926][789]LogMouseMouse: Display: P3A7 Combo Host placed with E + hold LMB; ready both V(X=716.09, Y=-776.35, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw -178.6/-178.6
+[2026.12.22-03.04.59:961][791]LogMouseMouse: Display: P3A71 Split carrier=BP_FirstPersonCharacter_C_1 deployer=BP_FirstPersonCharacter_C_0 blower=BP_FirstPersonCharacter_C_0
+[2026.12.22-03.05.00:593][829]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-03.05.00:695][835]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-03.05.05:293][111]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.05.05:395][117]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.05.06:395][177]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.05.06:495][183]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.05.06:662][193]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.05.06:760][199]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.05.07:060][218]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.05.07:127][221]LogMouseMouse: Display: P3A71 S319 t0.033 Client pad=3/3 player=V(X=1227.82, Y=-780.30, Z=223.04)/V(X=1227.82, Y=-780.30, Z=223.04) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1453.59, Y=-781.27, Z=194.43)/V(X=1453.39, Y=-781.34, Z=194.96) v=V(X=-11.88, Y=-4.41, Z=31.75)/V(X=-12.00, Y=-4.00, Z=32.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.05.07:162][223]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.05.07:294][231]LogMouseMouse: Display: P3A71 S319 t0.200 Client pad=3/3 player=V(X=1249.17, Y=-783.40, Z=240.38)/V(X=1254.42, Y=-783.52, Z=241.69) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1451.57, Y=-782.02, Z=199.13)/V(X=1451.35, Y=-782.10, Z=199.53) v=V(X=-12.56, Y=-4.66, Z=23.84)/V(X=-13.00, Y=-5.00, Z=24.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.05.07:429][239]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.05.07:460][241]LogMouseMouse: Display: P3A71 S319 t0.367 Client pad=3/3 player=V(X=1309.36, Y=-783.38, Z=242.15)/V(X=1310.35, Y=-783.37, Z=242.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1398.10, Y=-782.96, Z=297.90)/V(X=1382.38, Y=-783.01, Z=239.43) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.05.07:460][242]LogMouseMouse: Display: P3A7 Combo Client E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-03.05.07:528][246]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.05.08:427][299]LogMouseMouse: Display: P3A71 S321 t0.033 Client pad=3/3 player=V(X=864.44, Y=-776.36, Z=98.15)/V(X=860.05, Y=-776.29, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=782.01, Y=-775.08, Z=153.93)/V(X=765.51, Y=-774.82, Z=153.93) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.05.08:728][317]LogMouseMouse: Display: P3A71 S321 t0.333 Client pad=3/3 player=V(X=855.58, Y=-776.22, Z=98.15)/V(X=855.59, Y=-776.22, Z=98.15) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=761.03, Y=-776.31, Z=153.93)/V(X=766.34, Y=-776.31, Z=127.53) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-03.05.08:828][323]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.05.08:926][330]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.05.08:971][332]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-687.49, Y=-17.36, Z=712.15)
+[2026.12.22-03.05.08:994][333]LogMouseMouse: Display: P3A71 S321 t0.601 Client pad=4/4 player=V(X=855.73, Y=-771.86, Z=98.15)/V(X=855.73, Y=-771.86, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=745.18, Y=-772.25, Z=85.69)/V(X=734.18, Y=-772.53, Z=97.29) v=V(X=-659.99, Y=-16.67, Z=695.81)/V(X=-660.00, Y=-17.00, Z=679.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-03.05.08:994][334]LogMouseMouse: Display: P3A7 Combo Client TAP Q to pad: V(X=745.18, Y=-772.25, Z=85.69) same rat V=V(X=-659.99, Y=-16.67, Z=695.81) Instigator=BP_FirstPersonCharacter_C_0
+[2026.12.22-03.05.09:028][335]LogMouseMouse: Display: P3A71 S322 t0.033 Client pad=4/4 player=V(X=859.10, Y=-773.73, Z=99.84)/V(X=855.69, Y=-771.75, Z=100.35) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=724.05, Y=-772.79, Z=108.34)/V(X=713.92, Y=-773.04, Z=119.39) v=V(X=-608.25, Y=-15.36, Z=663.15)/V(X=-608.00, Y=-15.00, Z=646.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-03.05.09:326][353]LogMouseMouse: Display: P3A71 S322 t0.332 Client pad=4/4 player=V(X=867.48, Y=-761.56, Z=98.15)/V(X=867.48, Y=-761.56, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=594.80, Y=-776.05, Z=263.19)/V(X=589.63, Y=-776.19, Z=269.46) v=V(X=-291.72, Y=-7.37, Z=369.14)/V(X=-304.00, Y=-8.00, Z=352.33) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-03.05.09:326][353]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-03.05.09:461][362]LogMouseMouse: Display: P3A71 Lift previousVz=271.1 V=V(X=-91.28, Y=-496.49, Z=483.02)
+[2026.12.22-03.05.09:561][368]LogMouseMouse: Display: P3A71 Lift previousVz=417.7 V=V(X=1.74, Y=-845.15, Z=655.57)
+[2026.12.22-03.05.09:628][371]LogMouseMouse: Display: P3A71 S322 t0.633 Client pad=4/4 player=V(X=864.30, Y=-764.75, Z=109.62)/V(X=866.99, Y=-765.75, Z=102.12) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=556.90, Y=-889.05, Z=397.21)/V(X=556.92, Y=-901.02, Z=407.04) v=V(X=1.48, Y=-717.82, Z=590.24)/V(X=1.00, Y=-718.00, Z=573.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-03.05.09:628][371]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-03.05.09:628][372]LogMouseMouse: Display: P3A7 Combo Client original airborne on both V(X=556.90, Y=-889.05, Z=397.21)/V(X=556.92, Y=-901.02, Z=407.04), peer wind V=V(X=1.48, Y=-717.82, Z=590.24) frames=16
+[2026.12.22-03.05.09:994][394]LogMouseMouse: Display: P3A71 Input Host Q 1
+[2026.12.22-03.05.10:095][399]LogMouseMouse: Display: P3A71 Input Host Q 0
+[2026.12.22-03.05.10:194][405]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.05.10:294][411]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.05.10:570][428]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_1 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-687.49, Y=-17.36, Z=712.15)
+[2026.12.22-03.05.10:728][438]LogMouseMouse: Display: P3A7 Combo Client misstep with gun held V(X=667.73, Y=-766.64, Z=215.09)/V(X=677.73, Y=-766.28, Z=205.80)
+[2026.12.22-03.05.11:287][468]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::HighFall damage 95.0 HP 5.0 height 537.2
+[2026.12.22-03.05.11:986][507]LogMouseMouse: Display: P3A71 Late pad=V(X=716.09, Y=-776.35, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00)/V(X=716.00, Y=-776.00, Z=7.00) yaw=-178.55/-178.59/-178.59 Ready
+[2026.12.22-03.05.11:986][508]LogMouseMouse: Display: P3A7 PIE PASS Client rat on pad Host wind and Client misstep keeps gun late join one pad  stage=325 W=10/9 elapsed=25.8
+
+--- Saved/Logs/P3A71_Wind2.log ---
+[2026.12.22-02.58.01:363][  1]LogMouseMouse: Display: Team save 'P3A71_Wind2' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-02.58.06:759][312]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-02.58.06:860][318]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-02.58.13:159][696]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-02.58.14:123][754]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-02.58.14:725][790]LogMouseMouse: Display: P3A7 Combo Client placed with E + hold LMB; ready both V(X=693.45, Y=-1202.00, Z=7.00)/V(X=693.00, Y=-1202.00, Z=7.00) yaw -88.4/-88.6
+[2026.12.22-02.58.18:959][ 44]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.58.19:059][ 50]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.58.20:525][138]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-02.58.20:625][144]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-02.58.21:458][194]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-02.58.21:558][201]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-02.58.21:724][211]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-02.58.21:825][217]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-02.58.22:125][235]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-02.58.22:192][238]LogMouseMouse: Display: P3A71 S319 t0.033 Client pad=3/3 player=V(X=1235.66, Y=-777.80, Z=231.89)/V(X=1235.61, Y=-777.74, Z=231.84) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1460.63, Y=-779.81, Z=194.43)/V(X=1460.85, Y=-779.79, Z=194.97) v=V(X=12.66, Y=0.65, Z=31.75)/V(X=13.00, Y=1.00, Z=32.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.22:226][240]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-02.58.22:392][250]LogMouseMouse: Display: P3A71 S319 t0.233 Client pad=3/3 player=V(X=1268.07, Y=-781.33, Z=242.02)/V(X=1274.41, Y=-781.33, Z=242.02) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1463.23, Y=-779.68, Z=199.90)/V(X=1463.44, Y=-779.66, Z=200.29) v=V(X=13.46, Y=0.69, Z=22.12)/V(X=13.00, Y=1.00, Z=23.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.22:526][258]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-02.58.22:559][260]LogMouseMouse: Display: P3A71 S319 t0.400 Client pad=3/3 player=V(X=1338.14, Y=-780.69, Z=242.02)/V(X=1339.41, Y=-780.60, Z=242.02) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1425.92, Y=-779.97, Z=297.79)/V(X=1408.93, Y=-779.98, Z=236.20) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.22:559][261]LogMouseMouse: Display: P3A7 Combo Client E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-02.58.22:625][265]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-02.58.33:785][934]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_1 velocity=V(X=19.51, Y=-687.43, Z=712.15)
+[2026.12.22-02.58.33:793][935]LogMouseMouse: Display: P3A71 C launch wrapped=0 HP=100.0 V=V(X=19.51, Y=-687.43, Z=712.15)
+[2026.12.22-02.58.33:826][936]LogMouseMouse: Display: P3A71 S331 t0.034 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=693.88, Y=-1197.22, Z=97.02)/V(X=694.18, Y=-1207.79, Z=108.34) v=V(X=17.98, Y=-633.54, Z=679.48)/V(X=18.00, Y=-634.00, Z=662.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.33:926][942]LogMouseMouse: Display: P3A71 S331 t0.134 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=695.47, Y=-1253.42, Z=160.07)/V(X=695.70, Y=-1261.69, Z=169.75) v=V(X=14.08, Y=-495.91, Z=581.48)/V(X=14.00, Y=-496.00, Z=564.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.33:968][945]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::WallImpact damage 16.9 HP 83.1 height 0.0
+[2026.12.22-02.58.33:991][946]LogMouseMouse: Display: P3A71 S331 t0.199 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=696.33, Y=-1274.07, Z=196.60)/V(X=696.53, Y=-1274.07, Z=205.33) v=V(X=11.96, Z=516.15)/V(X=12.00, Z=499.33) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.33:991][947]LogMouseMouse: Display: P3A71 C wall HP=83.14 z=196.6 V=V(X=11.96, Z=516.15)
+[2026.12.22-02.58.34:025][948]LogMouseMouse: Display: P3A71 S332 t0.034 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=696.72, Y=-1274.07, Z=213.27)/V(X=696.90, Y=-1274.07, Z=221.46) v=V(X=11.02, Z=483.48)/V(X=11.00, Z=467.33) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.34:193][959]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.58.34:293][964]LogMouseMouse: Display: P3A71 S332 t0.302 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=698.88, Y=-1274.07, Z=307.35)/V(X=698.98, Y=-1274.07, Z=311.17) v=V(X=5.73, Z=222.14)/V(X=6.00, Z=205.33) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.34:325][966]LogMouseMouse: Display: P3A71 S332 t0.334 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=706.15, Y=-1272.32, Z=317.76)/V(X=713.18, Y=-1270.60, Z=324.48) v=V(X=422.14, Y=103.42, Z=402.65)/V(X=422.00, Y=103.00, Z=386.67) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.34:325][967]LogMouseMouse: Display: P3A71 C upward pulse 222.1 -> V(X=422.14, Y=103.42, Z=402.65) AI=0
+[2026.12.22-02.58.34:359][968]LogMouseMouse: Display: P3A71 S332 t0.368 Client pad=4/4 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=719.67, Y=-1269.00, Z=330.64)/V(X=726.15, Y=-1267.42, Z=336.81) v=V(X=389.05, Y=95.31, Z=369.98)/V(X=389.00, Y=95.00, Z=353.67) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.34:392][971]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.58.34:826][996]LogMouseMouse: Display: P3A71 S332 t0.835 Client pad=3/3 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=827.88, Y=-1242.49, Z=396.59)/V(X=829.95, Y=-1241.99, Z=395.14) v=V(X=124.10, Y=30.40, Z=-87.35)/V(X=124.00, Y=30.00, Z=-103.33) hp=83.14/83.14 flight=1 inst=BP_FirstPersonCharacter_C_1 def=None/None
+[2026.12.22-02.58.35:624][ 44]LogMouseMouse: Display: P3A71 S332 t1.634 Client pad=3/3 player=V(X=692.31, Y=-1075.91, Z=98.15)/V(X=692.26, Y=-1075.85, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=870.88, Y=-1231.96, Z=39.11)/V(X=870.88, Y=-1231.96, Z=39.11) v=V(0)/V(0) hp=83.14/83.14 flight=0 inst=None def=None/None
+[2026.12.22-02.58.35:624][ 45]LogMouseMouse: Display: P3A71 C landed saw=1/1 HP=83.14/83.14 AI=0 frames=48 cards=0 bodies=0
+[2026.12.22-02.58.35:624][ 45]LogMouseMouse: Display: P3A7 PIE PASS wall to real wind  stage=332 W=4/15 elapsed=34.7
+
+--- Saved/Logs/P3A71_Volley2.log ---
+[2026.12.22-02.58.51:804][  1]LogMouseMouse: Display: Team save 'P3A71_Volley2' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-02.58.53:028][ 63]LogMouseMouse: Display: P3A71 setup temporary wall center=(1211,85,313) half=(8,110,210), both PIE worlds, before input
+[2026.12.22-02.58.57:189][313]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.58.57:288][319]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.01:921][597]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.02:855][653]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.03:422][687]LogMouseMouse: Display: P3A7 Combo Host placed with E + hold LMB; ready both V(X=1113.97, Y=84.95, Z=7.00)/V(X=1114.00, Y=85.00, Z=7.00) yaw -0.2/-0.0
+[2026.12.22-02.59.09:554][ 55]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-02.59.09:653][ 61]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-02.59.10:089][ 87]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.10:189][ 93]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.10:990][142]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.11:089][148]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.11:254][158]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 1
+[2026.12.22-02.59.11:357][164]LogMouseMouse: Display: P3A71 Input Host LeftMouseButton 0
+[2026.12.22-02.59.11:621][179]LogMouseMouse: Display: P3A71 Input Host Q 1
+[2026.12.22-02.59.11:687][183]LogMouseMouse: Display: P3A71 S319 t0.032 Host pad=3/3 player=V(X=1225.65, Y=-776.27, Z=222.39)/V(X=1225.65, Y=-776.27, Z=222.39) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1460.32, Y=-780.87, Z=193.90)/V(X=1460.52, Y=-780.92, Z=194.43) v=V(X=12.14, Y=-3.19, Z=32.36)/V(X=12.00, Y=-3.00, Z=32.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.11:723][185]LogMouseMouse: Display: P3A71 Input Host Q 0
+[2026.12.22-02.59.11:887][195]LogMouseMouse: Display: P3A71 S319 t0.232 Host pad=3/3 player=V(X=1264.49, Y=-780.83, Z=242.10)/V(X=1270.87, Y=-781.08, Z=242.10) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1462.82, Y=-781.53, Z=199.52)/V(X=1463.04, Y=-781.58, Z=199.90) v=V(X=13.00, Y=-3.41, Z=22.98)/V(X=13.00, Y=-3.00, Z=23.00) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.12:021][203]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.12:054][205]LogMouseMouse: Display: P3A71 S319 t0.399 Host pad=3/3 player=V(X=1329.57, Y=-782.20, Z=242.10)/V(X=1333.38, Y=-782.25, Z=242.10) slot=MousePackedPropShell_0/MousePackedPropShell_0 shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1400.90, Y=-782.13, Z=238.48)/V(X=1430.38, Y=-782.45, Z=297.61) v=V(0)/V(0) hp=100.00/100.00 flight=0 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.12:055][206]LogMouseMouse: Display: P3A7 Combo Host E carried original bubble rat BP_P3A4_PracticeRat_C_0 both attached
+[2026.12.22-02.59.12:121][210]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.17:287][519]LogMouseMouse: Display: P3A71 Input Host Q 1
+[2026.12.22-02.59.17:388][526]LogMouseMouse: Display: P3A71 Input Host Q 0
+[2026.12.22-02.59.17:414][527]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=1 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Y=-2.46, Z=712.15)
+[2026.12.22-02.59.17:422][528]LogMouseMouse: Display: P3A71 C launch wrapped=1 HP=100.0 V=V(X=687.71, Y=-2.46, Z=712.15)
+[2026.12.22-02.59.17:455][529]LogMouseMouse: Display: P3A71 S331 t0.033 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1098.96, Y=84.59, Z=97.15)/V(X=1109.53, Y=84.56, Z=108.47) v=V(X=633.79, Y=-2.27, Z=679.48)/V(X=634.00, Y=-2.00, Z=662.67) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.17:555][535]LogMouseMouse: Display: P3A71 S331 t0.132 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=MousePackedPropShell_0/MousePackedPropShell_0 visible=1/1 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1155.18, Y=84.39, Z=160.20)/V(X=1163.97, Y=84.35, Z=170.03) v=V(X=496.10, Y=-1.77, Z=581.48)/V(X=517.00, Y=-2.00, Z=565.33) hp=100.00/100.00 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.17:630][540]LogMouseMouse: Verbose: Rat flight impact on 'BP_P3A4_PracticeRat_C_0': ERatDefeatMethod::WallImpact damage 10.4 HP 89.6 height 0.0
+[2026.12.22-02.59.17:655][541]LogMouseMouse: Display: P3A71 S331 t0.233 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1188.08, Y=84.23, Z=213.36)/V(X=1188.08, Y=84.21, Z=221.41) v=V(Y=-1.39, Z=483.48)/V(Y=-1.00, Z=466.67) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.17:656][542]LogMouseMouse: Display: P3A71 C wall HP=89.64 z=213.4 V=V(Y=-1.39, Z=483.48)
+[2026.12.22-02.59.17:687][543]LogMouseMouse: Display: P3A71 S332 t0.033 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1188.08, Y=84.19, Z=228.93)/V(X=1188.08, Y=84.17, Z=236.45) v=V(Y=-1.28, Z=450.81)/V(Y=-1.00, Z=434.67) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.18:789][609]LogMouseMouse: Display: P3A71 S332 t1.134 Host pad=3/3 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1188.08, Y=83.70, Z=131.92)/V(X=1188.08, Y=83.70, Z=121.60) v=V(Y=-0.09, Z=-627.20)/V(Z=-643.67) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.18:823][611]LogMouseMouse: Display: P3A71 S332 t1.167 Host pad=3/3 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1185.64, Y=83.55, Z=112.79)/V(X=1180.16, Y=83.22, Z=107.12) v=V(X=-329.20, Y=-19.67, Z=-339.72)/V(X=-329.00, Y=-20.00, Z=-356.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.18:854][613]LogMouseMouse: Display: P3A71 S332 t1.199 Host pad=3/3 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1159.47, Y=83.64, Z=110.02)/V(X=1146.92, Y=83.69, Z=108.37) v=V(X=-753.21, Y=2.54, Z=-99.33)/V(X=-753.00, Y=3.00, Z=-115.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.18:864][614]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_P3A4_PracticeRat_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=687.71, Y=-2.46, Z=712.15)
+[2026.12.22-02.59.18:888][615]LogMouseMouse: Display: P3A71 S332 t1.232 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1158.40, Y=83.64, Z=119.96)/V(X=1170.10, Y=83.61, Z=131.69) v=V(X=660.20, Y=-2.36, Z=695.81)/V(X=688.00, Y=-2.00, Z=679.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.18:956][619]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.19:054][626]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.19:221][635]LogMouseMouse: Display: P3A71 S332 t1.566 Host pad=4/4 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=None/None shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1188.04, Y=83.10, Z=297.44)/V(X=1188.04, Y=83.08, Z=303.59) v=V(Y=-1.04, Z=369.14)/V(Y=-1.00, Z=352.67) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.19:221][635]LogMouseMouse: Display: P3A71 Input Host E 1
+[2026.12.22-02.59.19:322][642]LogMouseMouse: Display: P3A71 Input Host E 0
+[2026.12.22-02.59.20:289][699]LogMouseMouse: Display: P3A71 S332 t2.634 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1188.04, Y=82.71, Z=133.68)/V(X=1188.04, Y=82.71, Z=122.41) v=V(Y=-0.08, Z=-676.20)/V(Z=-692.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=None/None
+[2026.12.22-02.59.20:321][701]LogMouseMouse: Display: P3A71 S332 t2.666 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1185.73, Y=82.46, Z=112.77)/V(X=1179.86, Y=81.84, Z=106.62) v=V(X=-352.20, Y=-36.89, Z=-369.17)/V(X=-352.00, Y=-37.00, Z=-385.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.20:354][703]LogMouseMouse: Display: P3A71 S332 t2.699 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1166.71, Y=64.38, Z=111.71)/V(X=1157.58, Y=55.70, Z=110.91) v=V(X=-547.56, Y=-520.65, Z=-47.99)/V(X=-548.00, Y=-521.00, Z=-64.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.20:389][705]LogMouseMouse: Display: P3A71 S332 t2.734 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1149.18, Y=47.71, Z=109.57)/V(X=1140.76, Y=39.71, Z=108.22) v=V(X=-504.63, Y=-479.83, Z=-80.66)/V(X=-505.00, Y=-480.00, Z=-97.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.20:423][707]LogMouseMouse: Display: P3A71 S332 t2.768 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1133.02, Y=32.35, Z=106.33)/V(X=1125.27, Y=24.98, Z=104.45) v=V(X=-465.07, Y=-442.21, Z=-113.33)/V(X=-465.00, Y=-442.00, Z=-129.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.20:454][709]LogMouseMouse: Display: P3A71 S332 t2.799 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1118.13, Y=18.19, Z=102.01)/V(X=1110.98, Y=11.39, Z=99.58) v=V(X=-428.61, Y=-407.54, Z=-145.99)/V(X=-429.00, Y=-408.00, Z=-162.33) hp=89.64/89.64 flight=1 inst=BP_FirstPersonCharacter_C_0 def=BP_Rat_Volley_C_0/BP_Rat_Volley_C_0
+[2026.12.22-02.59.20:723][725]LogMouseMouse: Display: P3A71 S332 t3.067 Host pad=1/1 player=V(X=977.65, Y=84.41, Z=98.15)/V(X=977.65, Y=84.41, Z=98.15) slot=BP_LaunchPad_C_0/BP_LaunchPad_C_0 shell=None/None visible=0/0 rat=BP_P3A4_PracticeRat_C_0/BP_P3A4_PracticeRat_C_0 pos=V(X=1036.31, Y=-59.61, Z=39.11)/V(X=1034.33, Y=-61.49, Z=39.11) v=V(X=-118.57, Y=-112.74)/V(X=-119.00, Y=-113.00) hp=89.64/89.64 flight=0 inst=None def=None/None
+[2026.12.22-02.59.20:723][725]LogMouseMouse: Display: P3A71 C landed saw=1/1 HP=89.64/89.64 AI=0 frames=91 cards=0 bodies=0
+[2026.12.22-02.59.20:723][726]LogMouseMouse: Display: P3A7 PIE PASS wall to real volley  stage=332 W=16/4 elapsed=29.3
+
+--- Saved/Logs/P3A71_Active2.log ---
+[2026.12.22-03.05.30:411][144]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.05.30:511][150]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.05.34:146][368]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.05.34:246][374]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.05.34:414][384]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.05.34:511][390]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.05.39:336][680]LogMouseMouse: Verbose: Rat 'BP_Rat_Volley_C_0': ERatFoodBehaviorState::ApproachingBubble -> ERatFoodBehaviorState::PreparingVolley.
+[2026.12.22-03.05.39:587][695]LogMouseMouse: Verbose: Rat 'BP_Rat_Volley_C_0': ERatFoodBehaviorState::PreparingVolley -> ERatFoodBehaviorState::Wandering.
+[2026.12.22-03.05.39:611][696]LogMouseMouse: Display: P3A7 PIE PASS actual shot wrapped light crate, roaming volley rat approached and redirected the same free payload  stage=103 W=0/3 elapsed=12.1
+
+--- Saved/Logs/P3A71_Charge.log ---
+[2026.12.22-03.02.29:549][129]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.02.29:649][135]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.02.32:584][311]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 1
+[2026.12.22-03.02.32:684][317]LogMouseMouse: Display: P3A71 Input Client LeftMouseButton 0
+[2026.12.22-03.02.32:851][327]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.02.32:950][333]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.02.33:117][343]LogMouseMouse: Display: P3A71 Input Client E 1
+[2026.12.22-03.02.33:216][349]LogMouseMouse: Display: P3A71 Input Client E 0
+[2026.12.22-03.02.33:517][367]LogMouseMouse: Display: P3A71 Input Client Q 1
+[2026.12.22-03.02.34:717][439]LogMouseMouse: Display: P3A71 Input Client Q 0
+[2026.12.22-03.02.34:749][441]LogMouseMouse: Display: P3A7 PIE real Q released original physical crate at V(X=996.94, Y=-464.87, Z=-16.33)
+[2026.12.22-03.02.34:749][442]LogMouseMouse: Display: P3A7 PIE PASS client actual E picked original prop, held Q kept slot, release threw capped flight  stage=106 W=0/2 elapsed=7.9
+
+--- Saved/Logs/P3A71_Economy.log ---
+[2026.12.22-03.02.52:421][ 63]LogMouseMouse: Display: P3A7 PIE fresh start locked 0 chips 0 pads listen
+[2026.12.22-03.02.59:886][511]LogMouseMouse: Display: P3A7 PIE real return collision on Client, server and local player controlled, defender HP=100.0
+[2026.12.22-03.03.02:579][673]LogMouseMouse: Verbose: Rat flight impact on 'BP_Rat_Volley_C_0': ERatDefeatMethod::WallImpact damage 95.0 HP 5.0 height 1.0
+[2026.12.22-03.03.02:588][673]LogMouseMouse: Display: P3A7 PIE wind damage 5.000000
+[2026.12.22-03.03.08:221][ 11]LogMouseMouse: Display: P3A71 matched pair Rat.Volley GUID=1D2304464507F3DCE06F5A93A91B2046 reward=1
+[2026.12.22-03.03.14:221][372]LogMouseMouse: Display: P3A7 PIE Rat.Volley card and associated body pressed, balance=1
+[2026.12.22-03.03.21:088][783]LogMouseMouse: Display: P3A71 matched pair Rat.Normal GUID=F37C619A437CDA0117D37E8279AB6CD2 reward=1
+[2026.12.22-03.03.41:089][983]LogMouseMouse: Display: P3A71 matched pair Rat.Thief GUID=412589904F6239DF79B0CF9030C29239 reward=1
+[2026.12.22-03.04.00:339][137]LogMouseMouse: Display: P3A7 PIE three cards and three pressed bodies chips=3 phase=2
+[2026.12.22-03.04.01:509][207]LogMouseMouse: Display: P3A7 PIE Client paid 3, both unlocked but waiting, chips=0
+[2026.12.22-03.04.13:919][950]LogMouseMouse: Display: Team save 'P3A71_Economy' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.22-03.04.14:136][961]LogMouseMouse: Display: P3A7 PIE PASS 3 cards 3 bodies NEXT ROUND both peers 0/3 unlocked available exactly one inactive pad at supply  stage=51 W=16/15 elapsed=83.3

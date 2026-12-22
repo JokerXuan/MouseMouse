@@ -77,6 +77,7 @@ private:
 	void SetPadState(EMousePadState Next);
 	void BecomeReady();
 	void ScanSurface();
+	bool IsSurfaceBlocked(UPrimitiveComponent& Body, double SurfaceZ) const;
 	bool CanLaunch(AActor& Target, AMousePackedPropShell* Shell) const;
 	bool Launch(AActor& Target, AMousePackedPropShell* Shell);
 

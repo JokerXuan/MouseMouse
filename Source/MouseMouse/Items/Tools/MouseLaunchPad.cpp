@@ -198,20 +198,59 @@ bool AMouseLaunchPad::CanLaunch(AActor& Target, AMousePackedPropShell* Shell) co
 bool AMouseLaunchPad::Launch(AActor& Target, AMousePackedPropShell* Shell)
 {
 	const FVector Velocity = GetLaunchVelocity();
-	if (Shell)
-	{
-		return Shell->LaunchFromPad(Velocity, LastDeployer.Get());
-	}
 	if (auto* Rat = Cast<AMouseRatCharacter>(&Target))
 	{
-		return Rat->ApplyExternalLaunch(Velocity, LastDeployer.Get());
+		return Shell ? Shell->LaunchFromPad(Velocity, LastDeployer.Get()) : Rat->ApplyExternalLaunch(Velocity, LastDeployer.Get());
 	}
 	if (auto* Player = Cast<AMouseMouseCharacter>(&Target))
 	{
 		Player->LaunchCharacter(Velocity, true, true);
 		return true;
 	}
-	return UMouseDeflectableFlight::LaunchPhysicalActor(Target, LastDeployer.Get(), Velocity);
+	const bool bLaunched = Shell ? Shell->LaunchFromPad(Velocity, LastDeployer.Get()) :
+		UMouseDeflectableFlight::LaunchPhysicalActor(Target, LastDeployer.Get(), Velocity);
+	if (bLaunched && Target.GetRootComponent()->Bounds.GetBox().Min.Z <= Mesh->Bounds.GetBox().Max.Z)
+	{
+		// Non-bouncing ProjectileMovement stops even on a zero-depth initial floor contact.
+		// Sweep a small separation after Chaos releases the crate, without bypassing a ceiling.
+		Target.AddActorWorldOffset(FVector::UpVector * 0.5, true);
+	}
+	return bLaunched;
+}
+
+bool AMouseLaunchPad::IsSurfaceBlocked(UPrimitiveComponent& Body, double SurfaceZ) const
+{
+	// Project the payload's collision bounds onto the physical plate, not the animated trim.
+	const FVector Center = Body.Bounds.Origin;
+	const FVector Surface(Center.X, Center.Y, SurfaceZ);
+	FVector Bottom = Center - FVector::UpVector * Body.Bounds.BoxExtent.Z;
+	// A rotated box can have a much lower bounds corner than its underside above this point.
+	FHitResult Underside;
+	if (Body.LineTraceComponent(Underside, Bottom - FVector::UpVector, Center,
+		FCollisionQueryParams(SCENE_QUERY_STAT(LaunchPadUnderside), false)))
+	{
+		Bottom = Underside.ImpactPoint;
+	}
+	if (Bottom.Z <= SurfaceZ)
+	{
+		return false; // Pawns can touch the plate and floor-level crates can straddle it.
+	}
+
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(LaunchPadObstruction), false, this);
+	Query.AddIgnoredActor(Body.GetOwner());
+	TArray<FHitResult> Obstacles;
+	GetWorld()->LineTraceMultiByObjectType(Obstacles, Surface, Bottom + FVector::UpVector,
+		FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects), Query);
+	for (const FHitResult& Hit : Obstacles)
+	{
+		UPrimitiveComponent* Other = Hit.GetComponent();
+		if (Other && (Other->Mobility == EComponentMobility::Static || Other->GetCollisionObjectType() == ECC_WorldStatic) &&
+			Body.GetCollisionResponseToComponent(Other) == ECR_Block)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void AMouseLaunchPad::ScanSurface()
@@ -240,11 +279,16 @@ void AMouseLaunchPad::ScanSurface()
 		{
 			Actor = Shell->GetPayload();
 		}
-		if (!IsValid(Actor) || Actor == this || !Actor->GetRootComponent() || Present.Contains(Actor))
+		if (!IsValid(Actor) || Actor == this || Present.Contains(Actor))
 		{
 			continue;
 		}
-		const FBoxSphereBounds& Bounds = Actor->GetRootComponent()->Bounds;
+		auto* Body = Cast<UPrimitiveComponent>(Actor->GetRootComponent());
+		if (!Body)
+		{
+			continue;
+		}
+		const FBoxSphereBounds& Bounds = Body->Bounds;
 		const FVector Local = GetActorQuat().UnrotateVector(Bounds.Origin - GetActorLocation());
 		const double Bottom = Local.Z - Bounds.BoxExtent.Z;
 		if (FMath::Abs(Local.X) > Half.X || FMath::Abs(Local.Y) > Half.Y || Local.Z < Half.Z ||
@@ -256,7 +300,7 @@ void AMouseLaunchPad::ScanSurface()
 		if (PadState == EMousePadState::Ready && !LaunchedHere.Contains(Actor))
 		{
 			Shell = Shell ? Shell : AMousePackedPropShell::FindForActor(*Actor);
-			if (CanLaunch(*Actor, Shell))
+			if (CanLaunch(*Actor, Shell) && !IsSurfaceBlocked(*Body, GetActorLocation().Z + Half.Z))
 			{
 				Candidates.Add(Actor, Shell);
 			}
