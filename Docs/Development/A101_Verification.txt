@@ -1,0 +1,231 @@
+A101 House | UE 5.6.1 | Win64 Development | 2026-12-22
+Map SHA256 F874469CFFB0B9C61E3EA730CF4A09C9AE5894E17D7E73C81745BA421F2F534E
+
+以下按场次摘录原始日志和自动化结果。独立存档，程序驱动，测试条件和边界见同目录实施报告。
+各端 Actor 名字是本地实例名，持有关系在各自世界按角色和持有槽校验。
+
+[A101_Game.log]
+Result: Succeeded
+Total execution time: 35.14 seconds
+
+[A101_Editor.log]
+Result: Succeeded
+Total execution time: 28.78 seconds
+
+[A101_MapCheck.log]
+[2026.12.22-08.37.59:692][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.063毫秒。
+[2026.12.22-08.38.00:783][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.435毫秒。
+
+[A101_Nav.log]
+[2026.12.22-08.31.06:700][  0]LogContentCommandlet: Display: Building navigation data for /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.22-08.31.06:700][  0]LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 35.0.
+[2026.12.22-08.31.06:926][  0]LogSavePackage: Moving output files for package: /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.22-08.31.06:947][  0]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.22-08.31.06:969][  0]LogInit: Display: LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.22-08.31.06:969][  0]LogInit: Display: Success - 0 error(s), 1 warning(s)
+
+[A101_RouteFinal.log]
+[2026.12.22-08.34.34:885][ 52]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' deposited food 'BP_Bread_C_4' in nest 'MouseRatNest_0' (+1.00, total 1.00).
+[2026.12.22-08.34.35:134][ 67]LogMouseMouse: Rat 'BP_A101_Volley_C_1' deposited food 'BP_Bread_C_5' in nest 'MouseRatNest_2' (+1.00, total 1.00).
+[2026.12.22-08.34.35:384][ 82]LogMouseMouse: Rat 'BP_A101_Normal_C_2' deposited food 'BP_Bread_C_3' in nest 'MouseRatNest_1' (+1.00, total 1.00).
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav MainNest 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=661.00, Y=969.00, Z=3.00) end=V(X=661.00, Y=969.00, Z=1.00) length=725.6
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav KitchenNest 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=50.00, Y=940.00, Z=3.00) end=V(X=50.00, Y=940.00, Z=1.00) length=1218.5
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav BedHide 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=1083.00, Y=88.00, Z=3.00) end=V(X=1083.00, Y=88.00, Z=1.00) length=600.9
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav MouseTunnel 1 V(X=415.00, Y=845.00, Z=5.00) -> V(X=590.00, Y=845.00, Z=5.00) end=V(X=590.00, Y=845.00, Z=1.00) length=175.0
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav Balcony 1 V(X=386.00, Y=625.00, Z=5.00) -> V(X=362.00, Y=1190.00, Z=6.00) end=V(X=362.00, Y=1190.00, Z=1.00) length=565.5
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav Bath 1 V(X=1072.00, Y=534.00, Z=5.00) -> V(X=1098.00, Y=739.00, Z=6.00) end=V(X=1098.00, Y=739.00, Z=1.00) length=206.6
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav Hall 1 V(X=-125.00, Y=182.00, Z=5.00) -> V(X=665.00, Y=820.00, Z=5.00) end=V(X=665.00, Y=820.00, Z=1.00) length=1117.3
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav Bed 1 V(X=-125.00, Y=182.00, Z=5.00) -> V(X=969.00, Y=186.00, Z=5.00) end=V(X=969.00, Y=186.00, Z=1.00) length=1095.7
+[2026.12.22-08.34.35:655][ 98]LogMouseMouse: Display: A101 Nav TV 1 V(X=320.00, Y=165.00, Z=5.00) -> V(X=320.00, Y=-61.00, Z=5.00) end=V(X=320.00, Y=-61.00, Z=1.00) length=226.0
+[2026.12.22-08.34.36:123][127]LogMouseMouse: Display: A101 Route 0 V(X=-92.02, Y=181.51, Z=98.15)
+[2026.12.22-08.34.36:590][155]LogMouseMouse: Display: A101 Route 1 V(X=17.21, Y=202.11, Z=98.15)
+[2026.12.22-08.34.37:090][185]LogMouseMouse: Display: A101 Route 2 V(X=149.59, Y=199.51, Z=98.15)
+[2026.12.22-08.34.37:457][206]LogMouseMouse: Display: A101 Route 3 V(X=204.20, Y=178.81, Z=98.15)
+[2026.12.22-08.34.38:022][241]LogMouseMouse: Display: A101 Route 4 V(X=367.08, Y=154.07, Z=98.15)
+[2026.12.22-08.34.38:523][271]LogMouseMouse: Display: A101 Route 5 V(X=498.83, Y=164.21, Z=98.15)
+[2026.12.22-08.34.39:123][307]LogMouseMouse: Display: A101 Route 6 V(X=545.47, Y=334.51, Z=98.15)
+[2026.12.22-08.34.39:657][339]LogMouseMouse: Display: A101 Route 7 V(X=544.46, Y=486.83, Z=98.15)
+[2026.12.22-08.34.40:189][371]LogMouseMouse: Display: A101 Route 8 V(X=422.79, Y=521.17, Z=98.15)
+[2026.12.22-08.34.40:723][403]LogMouseMouse: Display: A101 Route 9 V(X=387.94, Y=657.58, Z=98.15)
+[2026.12.22-08.34.41:357][441]LogMouseMouse: Display: A101 Route 10 V(X=369.28, Y=869.41, Z=98.15)
+[2026.12.22-08.34.42:356][501]LogMouseMouse: Display: A101 Route 11 V(X=349.92, Y=1127.73, Z=98.15)
+[2026.12.22-08.34.42:921][535]LogMouseMouse: Display: A101 Route 12 V(X=359.93, Y=995.00, Z=98.15)
+[2026.12.22-08.34.43:623][577]LogMouseMouse: Display: A101 Route 13 V(X=384.99, Y=743.65, Z=98.15)
+[2026.12.22-08.34.44:158][609]LogMouseMouse: Display: A101 Route 14 V(X=516.42, Y=711.52, Z=98.15)
+[2026.12.22-08.34.44:656][639]LogMouseMouse: Display: A101 Route 15 V(X=648.70, Y=717.63, Z=98.15)
+[2026.12.22-08.34.45:090][665]LogMouseMouse: Display: A101 Route 16 V(X=740.76, Y=708.16, Z=98.15)
+[2026.12.22-08.34.45:655][699]LogMouseMouse: Display: A101 Route 17 V(X=779.38, Y=556.66, Z=98.15)
+[2026.12.22-08.34.46:223][733]LogMouseMouse: Display: A101 Route 18 V(X=665.69, Y=500.83, Z=98.15)
+[2026.12.22-08.34.46:657][759]LogMouseMouse: Display: A101 Route 19 V(X=580.96, Y=500.98, Z=98.15)
+[2026.12.22-08.34.47:323][799]LogMouseMouse: Display: A101 Route 20 V(X=763.97, Y=516.68, Z=98.15)
+[2026.12.22-08.34.47:923][835]LogMouseMouse: Display: A101 Route 21 V(X=955.73, Y=529.31, Z=98.15)
+[2026.12.22-08.34.48:355][861]LogMouseMouse: Display: A101 Route 22 V(X=1047.31, Y=544.19, Z=98.15)
+[2026.12.22-08.34.48:855][891]LogMouseMouse: Display: A101 Route 23 V(X=1073.34, Y=657.54, Z=98.15)
+[2026.12.22-08.34.49:356][921]LogMouseMouse: Display: A101 Route 24 V(X=1073.54, Y=573.90, Z=98.15)
+[2026.12.22-08.34.49:789][947]LogMouseMouse: Display: A101 Route 25 V(X=1011.01, Y=518.56, Z=98.15)
+[2026.12.22-08.34.50:355][981]LogMouseMouse: Display: A101 Route 26 V(X=994.65, Y=359.03, Z=98.15)
+[2026.12.22-08.34.50:823][  9]LogMouseMouse: Display: A101 Route 27 V(X=985.82, Y=246.81, Z=98.15)
+[2026.12.22-08.34.51:257][ 35]LogMouseMouse: Display: A101 Route 28 V(X=935.08, Y=173.36, Z=98.15)
+[2026.12.22-08.34.51:757][ 65]LogMouseMouse: Display: A101 Route 29 V(X=812.27, Y=143.54, Z=98.15)
+[2026.12.22-08.34.52:291][ 97]LogMouseMouse: Display: A101 Route 30 V(X=659.85, Y=140.07, Z=98.15)
+[2026.12.22-08.34.52:323][ 98]LogMouseMouse: Display: A101 PASS both circuits + 2 branches through W input  stage=1 W=31/0 elapsed=18.8
+
+[A101_DuoFinal.log]
+[2026.12.22-08.35.42:117][ 94]LogMouseMouse: Display: A101 Verify players V(X=-106.00, Y=226.00, Z=98.15)/V(X=-177.00, Y=135.00, Z=98.20) doors=9 props=35 target=3
+[2026.12.22-08.35.43:419][172]LogMouseMouse: Display: A101 Verify Entry driver=Host open=0/0 server=V(X=-8.00, Y=200.00, Z=115.00) client=V(X=-8.00, Y=200.00, Z=115.00) blocks=1
+[2026.12.22-08.35.44:750][252]LogMouseMouse: Display: A101 Verify Entry driver=Host open=1/1 server=V(X=56.00, Y=264.00, Z=115.00) client=V(X=56.00, Y=264.00, Z=115.00) blocks=0
+[2026.12.22-08.35.46:116][334]LogMouseMouse: Display: A101 Verify PantryKitchen driver=Client open=0/0 server=V(X=508.00, Y=700.00, Z=115.00) client=V(X=508.00, Y=700.00, Z=115.00) blocks=1
+[2026.12.22-08.35.47:420][412]LogMouseMouse: Display: A101 Verify PantryKitchen driver=Client open=1/1 server=V(X=572.00, Y=636.00, Z=115.00) client=V(X=572.00, Y=636.00, Z=115.00) blocks=0
+[2026.12.22-08.35.48:753][492]LogMouseMouse: Display: A101 Verify PantryHall driver=Host open=0/0 server=V(X=793.00, Y=608.00, Z=115.00) client=V(X=793.00, Y=608.00, Z=115.00) blocks=1
+[2026.12.22-08.35.50:084][572]LogMouseMouse: Display: A101 Verify PantryHall driver=Host open=1/1 server=V(X=857.00, Y=672.00, Z=115.00) client=V(X=857.00, Y=672.00, Z=115.00) blocks=0
+[2026.12.22-08.35.51:452][654]LogMouseMouse: Display: A101 Verify BedroomHall driver=Client open=0/0 server=V(X=993.00, Y=412.00, Z=115.00) client=V(X=993.00, Y=412.00, Z=115.00) blocks=1
+[2026.12.22-08.35.52:785][734]LogMouseMouse: Display: A101 Verify BedroomHall driver=Client open=1/1 server=V(X=929.00, Y=348.00, Z=115.00) client=V(X=929.00, Y=348.00, Z=115.00) blocks=0
+[2026.12.22-08.35.54:118][814]LogMouseMouse: Display: A101 Verify BedroomLiving driver=Host open=0/0 server=V(X=708.00, Y=132.00, Z=115.00) client=V(X=708.00, Y=132.00, Z=115.00) blocks=1
+[2026.12.22-08.35.55:451][894]LogMouseMouse: Display: A101 Verify BedroomLiving driver=Host open=1/1 server=V(X=772.00, Y=68.00, Z=115.00) client=V(X=772.00, Y=68.00, Z=115.00) blocks=0
+[2026.12.22-08.35.56:786][974]LogMouseMouse: Display: A101 Verify BathHall driver=Client open=0/0 server=V(X=1075.00, Y=608.00, Z=115.00) client=V(X=1075.00, Y=608.00, Z=115.00) blocks=1
+[2026.12.22-08.35.56:786][974]LogMouseMouse: Display: A101 Nav Closed 0 V(X=1062.00, Y=524.00, Z=5.00) -> V(X=1102.00, Y=747.00, Z=6.00) end=V(X=1102.00, Y=560.00, Z=1.00) length=53.8
+[2026.12.22-08.35.58:118][ 54]LogMouseMouse: Display: A101 Verify BathHall driver=Client open=1/1 server=V(X=1011.00, Y=672.00, Z=115.00) client=V(X=1011.00, Y=672.00, Z=115.00) blocks=0
+[2026.12.22-08.35.58:118][ 54]LogMouseMouse: Display: A101 Nav Reopened 1 V(X=1062.00, Y=524.00, Z=5.00) -> V(X=1102.00, Y=747.00, Z=6.00) end=V(X=1102.00, Y=740.00, Z=1.00) length=219.7
+[2026.12.22-08.35.59:453][134]LogMouseMouse: Display: A101 Verify Balcony driver=Host open=0/0 server=V(X=363.00, Y=1074.00, Z=115.00) client=V(X=363.00, Y=1074.00, Z=115.00) blocks=1
+[2026.12.22-08.36.00:785][214]LogMouseMouse: Display: A101 Verify Balcony driver=Host open=1/1 server=V(X=427.00, Y=1010.00, Z=115.00) client=V(X=427.00, Y=1010.00, Z=115.00) blocks=0
+[2026.12.22-08.36.02:118][294]LogMouseMouse: Display: A101 Verify FridgeDoor driver=Client open=1/1 server=V(X=215.00, Y=991.00, Z=101.00) client=V(X=215.00, Y=991.00, Z=101.00) blocks=0
+[2026.12.22-08.36.03:452][374]LogMouseMouse: Display: A101 Verify FridgeDoor driver=Client open=0/0 server=V(X=170.00, Y=946.00, Z=101.00) client=V(X=170.00, Y=946.00, Z=101.00) blocks=1
+[2026.12.22-08.36.04:785][454]LogMouseMouse: Display: A101 Verify WasherDoor driver=Client open=1/1 server=V(X=71.75, Y=1152.95, Z=46.00) client=V(X=71.75, Y=1152.95, Z=46.00) blocks=0
+[2026.12.22-08.36.06:117][534]LogMouseMouse: Display: A101 Verify WasherDoor driver=Client open=0/0 server=V(X=107.00, Y=1180.00, Z=46.00) client=V(X=107.00, Y=1180.00, Z=46.00) blocks=0
+[2026.12.22-08.36.06:651][566]LogMouseMouse: Display: A101 held ShoeBox server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.22-08.36.06:984][586]LogMouseMouse: Display: A101 Input Client Q 1
+[2026.12.22-08.36.07:519][618]LogMouseMouse: Display: A101 Verify prop ShoeBox sim=1/1 after=V(X=-130.46, Y=151.55, Z=12.00)/V(X=-132.43, Y=151.42, Z=14.28)
+[2026.12.22-08.36.08:052][650]LogMouseMouse: Display: A101 held Novel server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.22-08.36.08:353][668]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.22-08.36.08:884][700]LogMouseMouse: Display: A101 Verify prop Novel sim=1/1 after=V(X=687.00, Y=21.82, Z=30.60)/V(X=685.62, Y=18.20, Z=32.73)
+[2026.12.22-08.36.09:419][732]LogMouseMouse: Display: A101 held Apple server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.22-08.36.09:751][752]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.36.10:285][784]LogMouseMouse: Display: A101 Verify prop Apple sim=1/1 after=V(X=482.91, Y=661.81, Z=20.31)/V(X=473.44, Y=663.02, Z=21.68)
+[2026.12.22-08.36.10:818][816]LogMouseMouse: Display: A101 held Tin server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.22-08.36.11:152][836]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.22-08.36.11:686][868]LogMouseMouse: Display: A101 Verify prop Tin sim=1/1 after=V(X=622.03, Y=767.49, Z=22.35)/V(X=619.87, Y=767.70, Z=29.34)
+[2026.12.22-08.36.12:219][900]LogMouseMouse: Display: A101 held Paper server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.22-08.36.12:550][920]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.36.13:084][952]LogMouseMouse: Display: A101 Verify prop Paper sim=1/1 after=V(X=1213.47, Y=435.01, Z=73.78)/V(X=1170.36, Y=438.83, Z=74.94)
+[2026.12.22-08.36.13:619][984]LogMouseMouse: Display: A101 held StudyBook server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.22-08.36.13:920][  2]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.22-08.36.14:453][ 34]LogMouseMouse: Display: A101 Verify prop StudyBook sim=1/1 after=V(X=562.97, Y=106.99, Z=17.41)/V(X=549.79, Y=104.61, Z=17.62)
+[2026.12.22-08.36.14:987][ 66]LogMouseMouse: Display: A101 held Towel server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.22-08.36.15:320][ 86]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.36.15:854][118]LogMouseMouse: Display: A101 Verify prop Towel sim=1/1 after=V(X=1210.01, Y=667.57, Z=102.00)/V(X=1210.85, Y=666.81, Z=102.00)
+[2026.12.22-08.36.16:386][150]LogMouseMouse: Display: A101 held Soap server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.22-08.36.16:687][168]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.22-08.36.17:221][200]LogMouseMouse: Display: A101 Verify prop Soap sim=1/1 after=V(X=363.77, Y=1214.09, Z=26.64)/V(X=362.85, Y=1212.63, Z=33.21)
+[2026.12.22-08.36.19:577][330]LogMouseMouse: Display: A101 PASS 9 doors physical and network; 8 rooms props; late join sees open fridge  stage=3 W=0/0 elapsed=39.7
+
+[A101_Pressure.log]
+[2026.12.22-08.40.06:998][411]LogPython: A101 Pressure Base KitchenRat fleeing=1 maxMove=332.5 minZ=39.1 end=(262.7,91.6)
+[2026.12.22-08.40.08:448][498]LogPython: A101 Pressure Base Thief fleeing=1 maxMove=320.6 minZ=39.1 end=(252.6,99.0)
+[2026.12.22-08.40.09:898][585]LogPython: A101 Pressure Base Volley fleeing=1 maxMove=308.8 minZ=39.1 end=(242.5,106.3)
+[2026.12.22-08.40.11:334][671]LogPython: A101 Pressure Lounge KitchenRat fleeing=1 maxMove=273.7 minZ=39.1 end=(731.0,551.3)
+[2026.12.22-08.40.12:766][757]LogPython: A101 Pressure Lounge Thief fleeing=1 maxMove=338.4 minZ=39.1 end=(211.9,360.2)
+[2026.12.22-08.40.14:199][843]LogPython: A101 Pressure Lounge Volley fleeing=1 maxMove=324.3 minZ=39.1 end=(764.4,589.3)
+[2026.12.22-08.40.15:650][930]LogPython: A101 Pressure Kitchen KitchenRat fleeing=1 maxMove=279.5 minZ=39.1 end=(640.7,702.7)
+[2026.12.22-08.40.17:082][ 16]LogPython: A101 Pressure Kitchen Thief fleeing=1 maxMove=286.5 minZ=39.1 end=(647.8,701.9)
+[2026.12.22-08.40.18:516][102]LogPython: A101 Pressure Kitchen Volley fleeing=1 maxMove=320.3 minZ=39.1 end=(681.4,696.7)
+[2026.12.22-08.40.19:966][189]LogPython: A101 Pressure Pantry KitchenRat fleeing=1 maxMove=300.7 minZ=39.1 end=(413.8,910.9)
+[2026.12.22-08.40.21:416][276]LogPython: A101 Pressure Pantry Thief fleeing=1 maxMove=291.4 minZ=39.1 end=(421.5,905.5)
+[2026.12.22-08.40.22:849][362]LogPython: A101 Pressure Pantry Volley fleeing=1 maxMove=274.9 minZ=39.1 end=(435.2,895.9)
+[2026.12.22-08.40.24:283][448]LogPython: A101 Pressure Hall KitchenRat fleeing=1 maxMove=237.1 minZ=39.1 end=(720.7,489.4)
+[2026.12.22-08.40.25:716][534]LogPython: A101 Pressure Hall Thief fleeing=1 maxMove=278.8 minZ=39.1 end=(683.2,463.7)
+[2026.12.22-08.40.27:166][621]LogPython: A101 Pressure Hall Volley fleeing=1 maxMove=269.1 minZ=39.1 end=(691.6,470.9)
+[2026.12.22-08.40.28:599][707]LogPython: A101 Pressure Bedroom KitchenRat fleeing=1 maxMove=282.7 minZ=39.1 end=(538.7,238.0)
+[2026.12.22-08.40.30:033][793]LogPython: A101 Pressure Bedroom Thief fleeing=1 maxMove=255.2 minZ=39.1 end=(570.6,242.5)
+[2026.12.22-08.40.31:466][879]LogPython: A101 Pressure Bedroom Volley fleeing=1 maxMove=283.6 minZ=39.1 end=(518.4,133.1)
+[2026.12.22-08.40.32:914][966]LogPython: A101 Pressure Bath KitchenRat fleeing=1 maxMove=298.6 minZ=39.1 end=(982.2,386.2)
+[2026.12.22-08.40.34:366][ 53]LogPython: A101 Pressure Bath Thief fleeing=1 maxMove=288.2 minZ=39.1 end=(984.1,396.5)
+[2026.12.22-08.40.35:800][139]LogPython: A101 Pressure Bath Volley fleeing=1 maxMove=314.2 minZ=39.1 end=(999.6,365.0)
+[2026.12.22-08.40.37:233][225]LogPython: A101 Pressure Laundry KitchenRat fleeing=1 maxMove=299.3 minZ=39.1 end=(492.3,869.1)
+[2026.12.22-08.40.38:683][312]LogPython: A101 Pressure Laundry Thief fleeing=1 maxMove=282.4 minZ=39.1 end=(474.0,878.8)
+[2026.12.22-08.40.40:116][398]LogPython: A101 Pressure Laundry Volley fleeing=1 maxMove=278.5 minZ=39.1 end=(470.9,882.3)
+[2026.12.22-08.40.40:116][398]LogPython: A101 Completed 24
+
+[A101_Loose.log]
+[2026.12.22-08.33.58:824][128]LogMouseMouse: Display: A101 toss A101_ShoeBox held=0 v=950.0 sim=1
+[2026.12.22-08.33.59:323][158]LogMouseMouse: Display: A101 toss A101_Magazine held=0 v=950.0 sim=1
+[2026.12.22-08.33.59:823][188]LogMouseMouse: Display: A101 toss A101_Planter held=0 v=950.0 sim=1
+[2026.12.22-08.34.00:323][218]LogMouseMouse: Display: A101 toss A101_Parcel held=0 v=950.0 sim=1
+[2026.12.22-08.34.00:824][248]LogMouseMouse: Display: A101 toss A101_Pillow held=0 v=950.0 sim=1
+[2026.12.22-08.34.01:323][278]LogMouseMouse: Display: A101 toss A101_Remote held=0 v=950.0 sim=1
+[2026.12.22-08.34.01:823][308]LogMouseMouse: Display: A101 toss A101_Novel held=0 v=950.0 sim=1
+[2026.12.22-08.34.02:324][338]LogMouseMouse: Display: A101 toss A101_Mug held=0 v=950.0 sim=1
+[2026.12.22-08.34.02:824][368]LogMouseMouse: Display: A101 toss A101_Keepsake held=0 v=950.0 sim=1
+[2026.12.22-08.34.03:323][398]LogMouseMouse: Display: A101 toss A101_Apple held=0 v=950.0 sim=1
+[2026.12.22-08.34.03:824][428]LogMouseMouse: Display: A101 toss A101_Milk held=0 v=950.0 sim=1
+[2026.12.22-08.34.04:323][458]LogMouseMouse: Display: A101 toss A101_Plate held=0 v=950.0 sim=1
+[2026.12.22-08.34.04:824][488]LogMouseMouse: Display: A101 toss A101_PotLid held=0 v=950.0 sim=1
+[2026.12.22-08.34.05:323][518]LogMouseMouse: Display: A101 toss A101_TowelRoll held=0 v=950.0 sim=1
+[2026.12.22-08.34.05:824][548]LogMouseMouse: Display: A101 toss A101_SmallCarton held=0 v=950.0 sim=1
+[2026.12.22-08.34.06:322][578]LogMouseMouse: Display: A101 toss A101_Pail held=0 v=950.0 sim=1
+[2026.12.22-08.34.06:823][608]LogMouseMouse: Display: A101 toss A101_Tin held=0 v=950.0 sim=1
+[2026.12.22-08.34.07:323][638]LogMouseMouse: Display: A101 toss A101_Spray held=0 v=950.0 sim=1
+[2026.12.22-08.34.07:823][668]LogMouseMouse: Display: A101 toss A101_Slipper held=0 v=950.0 sim=1
+[2026.12.22-08.34.08:323][698]LogMouseMouse: Display: A101 toss A101_Sandal held=0 v=950.0 sim=1
+[2026.12.22-08.34.08:823][728]LogMouseMouse: Display: A101 toss A101_Paper held=0 v=950.0 sim=1
+[2026.12.22-08.34.09:323][758]LogMouseMouse: Display: A101 toss A101_Figure held=0 v=950.0 sim=1
+[2026.12.22-08.34.09:823][788]LogMouseMouse: Display: A101 toss A101_PackedBox held=0 v=950.0 sim=1
+[2026.12.22-08.34.10:325][818]LogMouseMouse: Display: A101 toss A101_BedPillow held=0 v=950.0 sim=1
+[2026.12.22-08.34.10:823][848]LogMouseMouse: Display: A101 toss A101_Alarm held=0 v=950.0 sim=1
+[2026.12.22-08.34.11:324][878]LogMouseMouse: Display: A101 toss A101_StudyBook held=0 v=950.0 sim=1
+[2026.12.22-08.34.11:823][908]LogMouseMouse: Display: A101 toss A101_Bear held=0 v=950.0 sim=1
+[2026.12.22-08.34.12:324][938]LogMouseMouse: Display: A101 toss A101_Towel held=0 v=950.0 sim=1
+[2026.12.22-08.34.12:823][968]LogMouseMouse: Display: A101 toss A101_Shampoo held=0 v=950.0 sim=1
+[2026.12.22-08.34.13:323][998]LogMouseMouse: Display: A101 toss A101_Roll held=0 v=950.0 sim=1
+[2026.12.22-08.34.13:823][ 28]LogMouseMouse: Display: A101 toss A101_Tub held=0 v=950.0 sim=1
+[2026.12.22-08.34.14:324][ 58]LogMouseMouse: Display: A101 toss A101_Soap held=0 v=950.0 sim=1
+[2026.12.22-08.34.14:825][ 88]LogMouseMouse: Display: A101 toss A101_Hanger held=0 v=950.0 sim=1
+[2026.12.22-08.34.15:325][118]LogMouseMouse: Display: A101 toss A101_EmptyBox held=0 v=950.0 sim=1
+[2026.12.22-08.34.15:826][148]LogMouseMouse: Display: A101 toss A101_WashBasin held=0 v=950.0 sim=1
+[2026.12.22-08.34.15:858][150]LogMouseMouse: Display: A101 PASS server API all 35 held then tossed, no reward  stage=2 W=0/0 elapsed=19.7
+
+[A101_Tools01.log]
+[2026.12.22-08.32.02:369][ 98]LogMouseMouse: Display: A101 Verify players V(X=-177.00, Y=135.00, Z=98.15)/V(X=-106.00, Y=226.00, Z=98.20) doors=9 props=35 target=3
+[2026.12.22-08.32.05:270][272]LogMouseMouse: Display: A101 Verify cage armed both V(X=376.79, Y=926.74, Z=44.00)
+[2026.12.22-08.32.13:435][762]LogMouseMouse: Display: A101 Verify both peers see wrapped normal rat hp=100.0
+[2026.12.22-08.32.15:968][914]LogMouseMouse: Display: A101 PASS Client cage Host gun bubble normal and real volley return hit shooter  stage=8 W=0/0 elapsed=15.9
+
+[A101_Hunt03.log]
+[2026.12.22-08.33.09:299][260]LogMouseMouse: Display: A101 Round trap V(X=569.00, Y=367.71, Z=36.00) center=V(X=569.00, Y=367.71, Z=36.00) ext=V(X=51.00, Y=51.00, Z=51.00)
+[2026.12.22-08.33.09:700][284]LogMouseMouse: Display: A101 Round staged A101_LoungeRat at V(X=569.00, Y=251.71, Z=41.00)
+[2026.12.22-08.33.09:700][284]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.11:134][370]LogMouseMouse: Display: A101 Round staged A101_LoungeRat at V(X=569.00, Y=293.85, Z=41.00)
+[2026.12.22-08.33.11:134][370]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.12:068][426]LogMouseMouse: Display: A101 Round pair Rat.Normal 97992A8142284E2390748C9768D164BB card=V(X=595.56, Y=419.16, Z=163.36) body=V(X=644.08, Y=350.59, Z=50.29)
+[2026.12.22-08.33.14:667][582]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.16:837][712]LogMouseMouse: Display: A101 Round press 1/3 shared=1/1 chips=1/1
+[2026.12.22-08.33.19:198][854]LogMouseMouse: Display: A101 Round trap V(X=569.00, Y=367.71, Z=36.00) center=V(X=569.00, Y=367.71, Z=36.00) ext=V(X=51.00, Y=51.00, Z=51.00)
+[2026.12.22-08.33.19:600][878]LogMouseMouse: Display: A101 Round staged A101_Thief at V(X=569.00, Y=251.71, Z=41.00)
+[2026.12.22-08.33.19:600][878]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.20:570][936]LogMouseMouse: Display: A101 Round pair Rat.Thief D172317A4663627CD395F0A1133BAD81 card=V(X=598.37, Y=381.16, Z=163.36) body=V(X=647.07, Y=312.71, Z=50.84)
+[2026.12.22-08.33.23:167][ 92]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.25:336][222]LogMouseMouse: Display: A101 Round press 2/3 shared=2/2 chips=2/2
+[2026.12.22-08.33.27:700][364]LogMouseMouse: Display: A101 Round trap V(X=569.00, Y=367.71, Z=36.00) center=V(X=569.00, Y=367.71, Z=36.00) ext=V(X=51.00, Y=51.00, Z=51.00)
+[2026.12.22-08.33.28:100][388]LogMouseMouse: Display: A101 Round staged A101_Volley at V(X=569.00, Y=251.71, Z=41.00)
+[2026.12.22-08.33.28:100][388]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.28:533][414]LogMouseMouse: Display: A101 Round pair Rat.Volley AAA230DE40AAD6EE8BD08CBBE1D77774 card=V(X=527.00, Y=341.83, Z=151.86) body=V(X=611.00, Y=341.83, Z=50.29)
+[2026.12.22-08.33.31:126][569]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.22-08.33.33:297][699]LogMouseMouse: Display: A101 Round press 3/3 shared=3/3 chips=3/3
+[2026.12.22-08.33.33:784][729]LogMouseMouse: Server accepted interaction with: MouseBlowerUpgradeStation_3
+[2026.12.22-08.33.33:796][729]LogMouseMouse: Display: A101 Round bought pad=1 chips=0/0
+[2026.12.22-08.33.34:368][764]LogMouseMouse: Server accepted interaction with: MouseRoundExit_1
+[2026.12.22-08.33.38:702][ 13]LogMouseMouse: Display: A101 Round 2 both 0/3 cards=3 chips=0 one shared pad UEDPIE_0_Lvl_A101_House
+[2026.12.22-08.33.38:702][ 14]LogMouseMouse: Display: A101 PASS both peers followed NEXT ROUND  stage=51 W=0/0 elapsed=34.5
+
+[A101_Ride01.log]
+[2026.12.22-08.35.20:669][214]LogMouseMouse: Display: A101 Round pad ready V(X=575.56, Y=355.76, Z=7.00)
+[2026.12.22-08.35.21:111][241]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-21.97, Y=687.36, Z=712.15)
+[2026.12.22-08.35.22:803][342]LogMouseMouse: Display: A101 PASS placed supplied pad and walked on; launch landed inside  stage=6 W=1/0 elapsed=6.4
+
+[Saved/Automation/A101_House/index.json]
+{"succeeded":2,"succeededWithWarnings":0,"failed":0,"notRun":0}
+MouseMouse.A101.DoorClearance Success
+MouseMouse.A101.PropUsesExistingSlot Success
+[Saved/Automation/A101_Full/index.json]
+{"succeeded":44,"succeededWithWarnings":12,"failed":0,"notRun":0}
+MouseMouse.A101.DoorClearance Success
+MouseMouse.A101.PropUsesExistingSlot Success

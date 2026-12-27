@@ -13,6 +13,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interaction/MouseInteractionComponent.h"
 #include "Interaction/MouseInteractable.h"
+#include "World/MouseHingedDoor.h"
 #include "Net/UnrealNetwork.h"
 #include "Items/MousePickupActor.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
@@ -497,7 +498,9 @@ void AMouseMouseCharacter::TryExecuteInteraction(
 			const AMousePackedPropShell* Shell = Cast<AMousePackedPropShell>(TargetActor);
 			return Shell && Shell->IsFreeForVolley() && Shell->GetPayload() == Hit.GetActor();
 		};
-		bHasClearInteraction = HitsTarget(TargetActor->GetActorLocation());
+		// The bottom hinge stays fixed while the visible panel swings away from it.
+		const auto* Door = Cast<AMouseHingedDoor>(TargetActor);
+		bHasClearInteraction = HitsTarget(Door ? Door->Panel->GetComponentLocation() : TargetActor->GetActorLocation());
 		if (!bHasClearInteraction && TargetActor->IsA<AMousePickupActor>())
 		{
 			const UPrimitiveComponent* Collision = Cast<UPrimitiveComponent>(TargetActor->GetRootComponent());
