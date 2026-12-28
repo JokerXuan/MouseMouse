@@ -196,6 +196,7 @@ Backup/*
 *.fbx
 *.3ds
 *.blend
+!/ArtSource/A101/A101_Lounge.blend
 *.blend1
 *.blend2
 *.blend3
@@ -227,6 +228,7 @@ Backup/*
 !ProjectBorealis.png
 !Build/Linux/Application.png
 !Documentation/**/*.png
+!/Docs/Development/P3A821/*.png
 !.github/doxygen/logo.png
 
 ## Audio (do not ignore FMOD assets)

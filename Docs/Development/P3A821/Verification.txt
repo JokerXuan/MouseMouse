@@ -1,0 +1,324 @@
+MouseMouse  /  A101  /  UE 5.6.1  /  2026-12-28
+本页按场次摘录 UE 日志。时间戳为原日志记录。关卡、Blender 工程和实拍 PNG 附 SHA-256。
+
+--- A821_Game.log ---
+Target is up to date
+Result: Succeeded
+Total execution time: 1.14 seconds
+
+--- A821_Editor.log ---
+[1/4] Compile [x64] Module.MouseMouse.5.cpp
+[2/4] Link [x64] UnrealEditor-MouseMouse.lib
+[3/4] Link [x64] UnrealEditor-MouseMouse.dll
+[4/4] WriteMetadata MouseMouseEditor.target (UBA disabled)
+Result: Succeeded
+Total execution time: 30.39 seconds
+
+--- A821_Confirm.log ---
+[2026.12.28-08.54.02:830][  0]LogAutomationTest: Error: Condition failed
+[2026.12.28-08.54.02:830][  0]LogAutomationTest: Error: Condition failed
+[2026.12.28-08.54.04:527][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.065毫秒。
+[2026.12.28-08.54.05:499][  0]Cmd: MAP CHECK NODIALOG
+[2026.12.28-08.54.05:501][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.321毫秒。
+[2026.12.28-08.54.05:501][  0]Cmd: QUIT_EDITOR
+[2026.12.28-08.54.09:561][  1]Log file closed, 12/28/26 16:54:09
+
+--- A821_Nav.log ---
+[2026.12.28-08.39.10:953][  0]LogNavigationDataBuild: Display:    RebuildAll building NavData:  Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 35.0.
+[2026.12.28-08.39.11:163][  0]LogSavePackage: Moving output files for package: /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.28-08.39.11:183][  0]LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.28-08.39.11:221][  0]LogInit: Display: LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[2026.12.28-08.39.11:221][  0]LogInit: Display: Success - 0 error(s), 1 warning(s)
+
+--- A821_verify.log ---
+[2026.12.28-08.53.54:088][  0]LogPython: A821 readback count 609
+[2026.12.28-08.53.54:100][  0]LogPython: A821 stable [557, 0, []]
+[2026.12.28-08.53.54:102][  0]LogPython: A821 A101_Pillow mass 0.29 box 0 convex 1 pawn <CollisionResponseType.ECR_IGNORE: 0> CCD True
+[2026.12.28-08.53.54:102][  0]LogPython: A821 A101_Remote mass 0.18 box 1 convex 0 pawn <CollisionResponseType.ECR_IGNORE: 0> CCD True
+[2026.12.28-08.53.54:102][  0]LogPython: A821 A101_Novel mass 0.43 box 1 convex 0 pawn <CollisionResponseType.ECR_IGNORE: 0> CCD True
+[2026.12.28-08.53.54:102][  0]LogPython: A821 A101_Mug mass 0.34 box 0 convex 1 pawn <CollisionResponseType.ECR_IGNORE: 0> CCD True
+[2026.12.28-08.53.54:102][  0]LogPython: A821 A101_Keepsake mass 0.56 box 1 convex 0 pawn <CollisionResponseType.ECR_IGNORE: 0> CCD True
+[2026.12.28-08.53.54:103][  0]LogPython: A821 placed SM 32 total tris 355268
+
+--- Saved/Automation/A821_House/index.json ---
+{'succeeded': 2, 'succeededWithWarnings': 0, 'failed': 0, 'notRun': 0}
+MouseMouse.A101.DoorClearance   Success   warnings 0   errors 0
+MouseMouse.A101.PropUsesExistingSlot   Success   warnings 0   errors 0
+
+--- Saved/Automation/A821_Full/index.json ---
+{'succeeded': 44, 'succeededWithWarnings': 12, 'failed': 0, 'notRun': 0}
+MouseMouse.P1.CaptureValidationAndRoundGates   Success   warnings 1   errors 0
+MouseMouse.P2B.EmptyRatId   Success   warnings 1   errors 0
+MouseMouse.P2D.RejectedFilesArePreserved   Success   warnings 4   errors 0
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave   Success   warnings 1   errors 0
+MouseMouse.P3A2.DismantleInterruptionsAndContention   Success   warnings 1   errors 0
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery   Success   warnings 1   errors 0
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction   Success   warnings 1   errors 0
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce   Success   warnings 1   errors 0
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply   Success   warnings 1   errors 0
+MouseMouse.RatAI.AlternateHomeRoute   Success   warnings 1   errors 0
+MouseMouse.RatAI.BlockedHomeAndRecovery   Success   warnings 1   errors 0
+MouseMouse.RatAI.WanderAndFood   Success   warnings 2   errors 0
+
+--- A821_Walk1.log ---
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Verify players V(X=-177.00, Y=135.00, Z=98.15)/- doors=9 props=35 target=3
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Nav MainNest 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=661.00, Y=969.00, Z=3.00) end=V(X=661.00, Y=969.00, Z=1.00) length=725.6
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Nav KitchenNest 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=50.00, Y=940.00, Z=3.00) end=V(X=50.00, Y=940.00, Z=1.00) length=1218.5
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Nav BedHide 1 V(X=570.00, Y=321.00, Z=6.00) -> V(X=1083.00, Y=88.00, Z=3.00) end=V(X=1083.00, Y=88.00, Z=1.00) length=600.9
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Nav MouseTunnel 1 V(X=415.00, Y=845.00, Z=5.00) -> V(X=590.00, Y=845.00, Z=5.00) end=V(X=590.00, Y=845.00, Z=1.00) length=175.0
+[2026.12.28-08.39.26:227][ 92]LogMouseMouse: Display: A101 Nav Balcony 1 V(X=386.00, Y=625.00, Z=5.00) -> V(X=362.00, Y=1190.00, Z=6.00) end=V(X=362.00, Y=1190.00, Z=1.00) length=565.5
+[2026.12.28-08.39.26:227][ 93]LogMouseMouse: Display: A101 Nav Bath 1 V(X=1072.00, Y=534.00, Z=5.00) -> V(X=1098.00, Y=739.00, Z=6.00) end=V(X=1098.00, Y=739.00, Z=1.00) length=206.6
+[2026.12.28-08.39.26:227][ 93]LogMouseMouse: Display: A101 Nav Hall 1 V(X=-125.00, Y=182.00, Z=5.00) -> V(X=665.00, Y=820.00, Z=5.00) end=V(X=665.00, Y=820.00, Z=1.00) length=1117.3
+[2026.12.28-08.39.26:227][ 93]LogMouseMouse: Display: A101 Nav Bed 1 V(X=-125.00, Y=182.00, Z=5.00) -> V(X=969.00, Y=186.00, Z=5.00) end=V(X=969.00, Y=186.00, Z=1.00) length=1095.7
+[2026.12.28-08.39.26:227][ 93]LogMouseMouse: Display: A101 Nav TV 1 V(X=320.00, Y=165.00, Z=5.00) -> V(X=320.00, Y=-61.00, Z=5.00) end=V(X=320.00, Y=-61.00, Z=1.00) length=226.0
+[2026.12.28-08.39.26:692][121]LogMouseMouse: Display: A101 Route 0 V(X=-92.02, Y=181.51, Z=98.15)
+[2026.12.28-08.39.27:160][149]LogMouseMouse: Display: A101 Route 1 V(X=17.21, Y=202.11, Z=98.15)
+[2026.12.28-08.39.27:660][179]LogMouseMouse: Display: A101 Route 2 V(X=149.59, Y=199.51, Z=98.15)
+[2026.12.28-08.39.28:028][201]LogMouseMouse: Display: A101 Route 3 V(X=204.20, Y=178.81, Z=98.15)
+[2026.12.28-08.39.28:593][234]LogMouseMouse: Display: A101 Route 4 V(X=367.08, Y=154.07, Z=98.15)
+[2026.12.28-08.39.29:094][265]LogMouseMouse: Display: A101 Route 5 V(X=498.92, Y=164.22, Z=98.15)
+[2026.12.28-08.39.29:694][301]LogMouseMouse: Display: A101 Route 6 V(X=545.49, Y=334.53, Z=98.15)
+[2026.12.28-08.39.30:228][332]LogMouseMouse: Display: A101 Route 7 V(X=544.46, Y=486.85, Z=98.15)
+[2026.12.28-08.39.30:761][365]LogMouseMouse: Display: A101 Route 8 V(X=422.79, Y=521.17, Z=98.15)
+[2026.12.28-08.39.31:293][397]LogMouseMouse: Display: A101 Route 9 V(X=387.94, Y=657.58, Z=98.15)
+[2026.12.28-08.39.31:927][435]LogMouseMouse: Display: A101 Route 10 V(X=369.28, Y=869.41, Z=98.15)
+[2026.12.28-08.39.32:794][487]LogMouseMouse: Display: A101 Route 11 V(X=374.75, Y=1128.00, Z=98.15)
+[2026.12.28-08.39.33:360][521]LogMouseMouse: Display: A101 Route 12 V(X=363.67, Y=992.51, Z=98.15)
+[2026.12.28-08.39.34:061][563]LogMouseMouse: Display: A101 Route 13 V(X=385.45, Y=741.07, Z=98.15)
+[2026.12.28-08.39.34:593][595]LogMouseMouse: Display: A101 Route 14 V(X=516.86, Y=710.94, Z=98.15)
+[2026.12.28-08.39.35:094][625]LogMouseMouse: Display: A101 Route 15 V(X=649.15, Y=717.59, Z=98.15)
+[2026.12.28-08.39.35:527][651]LogMouseMouse: Display: A101 Route 16 V(X=741.20, Y=708.11, Z=98.15)
+[2026.12.28-08.39.36:094][685]LogMouseMouse: Display: A101 Route 17 V(X=779.48, Y=556.57, Z=98.15)
+[2026.12.28-08.39.36:661][719]LogMouseMouse: Display: A101 Route 18 V(X=665.71, Y=500.77, Z=98.15)
+[2026.12.28-08.39.37:093][745]LogMouseMouse: Display: A101 Route 19 V(X=581.00, Y=500.98, Z=98.15)
+[2026.12.28-08.39.37:760][785]LogMouseMouse: Display: A101 Route 20 V(X=764.01, Y=516.68, Z=98.15)
+[2026.12.28-08.39.38:362][821]LogMouseMouse: Display: A101 Route 21 V(X=955.77, Y=529.31, Z=98.15)
+[2026.12.28-08.39.38:794][847]LogMouseMouse: Display: A101 Route 22 V(X=1047.35, Y=544.20, Z=98.15)
+[2026.12.28-08.39.39:294][877]LogMouseMouse: Display: A101 Route 23 V(X=1073.35, Y=657.54, Z=98.15)
+[2026.12.28-08.39.39:794][907]LogMouseMouse: Display: A101 Route 24 V(X=1073.55, Y=573.91, Z=98.15)
+[2026.12.28-08.39.40:229][933]LogMouseMouse: Display: A101 Route 25 V(X=1011.01, Y=518.57, Z=98.15)
+[2026.12.28-08.39.40:793][967]LogMouseMouse: Display: A101 Route 26 V(X=994.66, Y=359.03, Z=98.15)
+[2026.12.28-08.39.41:261][995]LogMouseMouse: Display: A101 Route 27 V(X=985.82, Y=246.81, Z=98.15)
+[2026.12.28-08.39.41:696][ 21]LogMouseMouse: Display: A101 Route 28 V(X=935.08, Y=173.36, Z=98.15)
+[2026.12.28-08.39.42:194][ 51]LogMouseMouse: Display: A101 Route 29 V(X=812.27, Y=143.55, Z=98.15)
+[2026.12.28-08.39.42:728][ 83]LogMouseMouse: Display: A101 Route 30 V(X=659.85, Y=140.07, Z=98.15)
+[2026.12.28-08.39.42:760][ 84]LogMouseMouse: Display: A101 PASS both circuits + 2 branches through W input  stage=1 W=31/0 elapsed=18.7
+
+--- A821_Players.log ---
+[2026.12.28-08.41.36:505][  1]PIE: 已登陆客户端
+[2026.12.28-08.41.38:485][ 59]LogMouseMouse: Display: A101 Verify players V(X=-177.00, Y=135.00, Z=98.15)/V(X=-106.00, Y=226.00, Z=98.20) doors=9 props=35 target=3
+[2026.12.28-08.41.38:707][ 68]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.39:028][ 80]LogMouseMouse: Display: ART Check Host at V(X=-98.72, Y=158.15, Z=98.15) auth=V(X=-98.72, Y=158.15, Z=98.15)
+[2026.12.28-08.41.39:225][ 88]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.39:562][103]LogMouseMouse: Display: ART Check Host at V(X=27.38, Y=183.99, Z=98.15) auth=V(X=27.38, Y=183.99, Z=98.15)
+[2026.12.28-08.41.39:761][114]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.40:128][137]LogMouseMouse: Display: ART Check Host at V(X=179.38, Y=182.95, Z=98.15) auth=V(X=179.38, Y=182.95, Z=98.15)
+[2026.12.28-08.41.40:328][148]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.40:595][165]LogMouseMouse: Display: ART Check Host at V(X=270.33, Y=165.27, Z=98.15) auth=V(X=270.33, Y=165.27, Z=98.15)
+[2026.12.28-08.41.40:792][176]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.41:194][201]LogMouseMouse: Display: ART Check Host at V(X=439.97, Y=148.34, Z=98.15) auth=V(X=439.97, Y=148.34, Z=98.15)
+[2026.12.28-08.41.41:396][212]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.41:662][229]LogMouseMouse: Display: ART Check Host at V(X=528.83, Y=170.23, Z=98.15) auth=V(X=528.83, Y=170.23, Z=98.15)
+[2026.12.28-08.41.41:861][240]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.42:261][265]LogMouseMouse: Display: ART Check Host at V(X=563.59, Y=325.90, Z=98.15) auth=V(X=563.59, Y=325.90, Z=98.15)
+[2026.12.28-08.41.42:462][276]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.41.42:795][297]LogMouseMouse: Display: ART Check Host at V(X=553.07, Y=457.65, Z=98.15) auth=V(X=553.07, Y=457.65, Z=98.15)
+[2026.12.28-08.41.42:830][299]LogMouseMouse: Display: ART Check Client at V(X=-106.00, Y=226.00, Z=98.20) auth=V(X=-106.00, Y=226.00, Z=98.15)
+[2026.12.28-08.41.43:029][310]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.28-08.41.43:396][333]LogMouseMouse: Display: ART Check Client at V(X=28.37, Y=199.03, Z=98.20) auth=V(X=18.57, Y=201.01, Z=98.15)
+[2026.12.28-08.41.43:597][344]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.28-08.41.43:896][363]LogMouseMouse: Display: ART Check Client at V(X=139.95, Y=183.84, Z=98.20) auth=V(X=130.02, Y=185.05, Z=98.15)
+[2026.12.28-08.41.44:120][372]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.28-08.41.44:423][390]LogMouseMouse: Display: ART Check Client at V(X=249.47, Y=158.19, Z=98.20) auth=V(X=239.79, Y=160.71, Z=98.15)
+[2026.12.28-08.41.44:621][402]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.28-08.41.44:946][418]LogMouseMouse: Display: ART Check Client at V(X=380.17, Y=156.14, Z=98.20) auth=V(X=370.18, Y=155.86, Z=98.15)
+[2026.12.28-08.41.45:147][429]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.28-08.41.45:447][448]LogMouseMouse: Display: ART Check Client at V(X=486.15, Y=190.80, Z=98.20) auth=V(X=476.86, Y=187.10, Z=98.15)
+[2026.12.28-08.41.45:481][449]LogMouseMouse: Display: ART PASS Listen server W entry both  stage=1 W=8/5 elapsed=9.5
+
+--- A821_Paths.log ---
+[2026.12.28-08.41.08:488][ 93]LogMouseMouse: Display: ART Capsule r=14.28 h=73.92
+[2026.12.28-08.41.08:488][ 93]LogMouseMouse: Display: A101 Nav underTable 1 V(X=373.00, Y=146.00, Z=4.00) -> V(X=373.00, Y=320.00, Z=4.00) end=V(X=373.00, Y=320.00, Z=1.00) length=174.0
+[2026.12.28-08.41.08:488][ 93]LogMouseMouse: Display: A101 Nav sofa 1 V(X=214.00, Y=315.00, Z=4.00) -> V(X=516.00, Y=505.00, Z=4.00) end=V(X=516.00, Y=500.00, Z=1.00) length=449.8
+[2026.12.28-08.41.08:655][103]LogMouseMouse: Display: ART Move 0 V(X=555.00, Y=185.00, Z=39.11) request=2
+[2026.12.28-08.41.09:419][149]LogMouseMouse: Display: ART Check reached 0 V(X=384.60, Y=148.49, Z=39.11)
+[2026.12.28-08.41.09:585][159]LogMouseMouse: Display: ART Move 1 V(X=376.46, Y=146.74, Z=39.11) request=2
+[2026.12.28-08.41.09:986][183]LogMouseMouse: Display: ART Check under table V(X=374.81, Y=229.32, Z=39.11)
+[2026.12.28-08.41.10:286][201]LogMouseMouse: Display: ART Check reached 1 V(X=373.31, Y=304.31, Z=39.11)
+[2026.12.28-08.41.10:453][211]LogMouseMouse: Display: ART Move 2 V(X=373.06, Y=316.80, Z=39.11) request=2
+[2026.12.28-08.41.11:120][251]LogMouseMouse: Display: ART Check reached 2 V(X=223.81, Y=315.11, Z=39.11)
+[2026.12.28-08.41.11:286][261]LogMouseMouse: Display: ART Move 3 V(X=219.64, Y=315.06, Z=39.11) request=2
+[2026.12.28-08.41.12:153][313]LogMouseMouse: Display: ART Check reached 3 V(X=210.72, Y=513.34, Z=39.11)
+[2026.12.28-08.41.12:319][323]LogMouseMouse: Display: ART Move 4 V(X=210.96, Y=525.84, Z=39.11) request=2
+[2026.12.28-08.41.14:887][477]LogMouseMouse: Display: ART Check reached 4 V(X=516.19, Y=490.53, Z=39.11)
+[2026.12.28-08.41.15:054][487]LogMouseMouse: Display: ART Move 5 V(X=516.11, Y=494.70, Z=39.11) request=2
+[2026.12.28-08.41.15:787][531]LogMouseMouse: Display: ART Check reached 5 V(X=510.97, Y=329.02, Z=39.11)
+[2026.12.28-08.41.15:953][541]LogMouseMouse: Display: ART Move 6 V(X=510.47, Y=324.88, Z=39.11) request=2
+[2026.12.28-08.41.16:686][585]LogMouseMouse: Display: ART Check reached 6 V(X=498.15, Y=159.41, Z=39.11)
+[2026.12.28-08.41.16:853][595]LogMouseMouse: Display: ART Move 7 V(X=497.22, Y=146.94, Z=39.11) request=2
+[2026.12.28-08.41.17:586][639]LogMouseMouse: Display: ART Check reached 7 V(X=331.38, Y=141.38, Z=39.11)
+[2026.12.28-08.41.17:752][649]LogMouseMouse: Display: ART Move 8 V(X=323.05, Y=141.10, Z=39.11) request=2
+[2026.12.28-08.41.18:586][699]LogMouseMouse: Display: ART Check reached 8 V(X=320.13, Y=-49.81, Z=39.11)
+[2026.12.28-08.41.18:752][709]LogMouseMouse: Display: ART Move 9 V(X=320.06, Y=-53.97, Z=39.11) request=2
+[2026.12.28-08.41.19:554][757]LogMouseMouse: Display: ART Check reached 9 V(X=320.00, Y=128.63, Z=39.11)
+[2026.12.28-08.41.19:587][759]LogMouseMouse: Display: ART PASS AI through table, sofa circuit, TV hide and exit  stage=2 W=0/0 elapsed=13.3
+
+--- A821_Toss.log ---
+[2026.12.28-08.42.06:544][ 83]LogMouseMouse: Display: A101 Prop A101_Pillow V(X=418.00, Y=400.00, Z=69.10) sim=1 mass=0.29
+[2026.12.28-08.42.06:544][ 83]LogMouseMouse: Display: A101 Prop A101_Remote V(X=331.00, Y=242.00, Z=92.10) sim=1 mass=0.18
+[2026.12.28-08.42.06:544][ 83]LogMouseMouse: Display: A101 Prop A101_Novel V(X=375.00, Y=254.00, Z=93.30) sim=1 mass=0.43
+[2026.12.28-08.42.06:544][ 83]LogMouseMouse: Display: A101 Prop A101_Mug V(X=416.00, Y=240.00, Z=99.60) sim=1 mass=0.34
+[2026.12.28-08.42.06:544][ 83]LogMouseMouse: Display: A101 Prop A101_Keepsake V(X=621.00, Y=562.00, Z=86.50) sim=1 mass=0.56
+[2026.12.28-08.42.07:012][111]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.42.07:046][113]LogMouseMouse: Display: ART Held Remote server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.28-08.42.07:413][135]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.42.08:346][191]LogMouseMouse: Display: ART Check Remote peak=1050.5 sim=1/1 free=1/1 V(X=659.74, Y=428.11, Z=8.24)/V(X=659.85, Y=423.75, Z=8.36) chips=0 cards=0
+[2026.12.28-08.42.08:845][221]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.42.08:878][223]LogMouseMouse: Display: ART Held Novel server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.28-08.42.09:246][245]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.42.10:180][301]LogMouseMouse: Display: ART Check Novel peak=1029.9 sim=1/1 free=1/1 V(X=660.31, Y=405.88, Z=3.80)/V(X=657.81, Y=406.59, Z=3.87) chips=0 cards=0
+[2026.12.28-08.42.10:680][331]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.42.10:714][333]LogMouseMouse: Display: ART Held Mug server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.28-08.42.11:079][355]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.42.12:012][411]LogMouseMouse: Display: ART Check Mug peak=989.3 sim=1/1 free=1/1 V(X=687.78, Y=359.75, Z=14.92)/V(X=687.36, Y=358.90, Z=15.00) chips=0 cards=0
+[2026.12.28-08.42.12:511][441]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.42.12:545][443]LogMouseMouse: Display: ART Held Pillow server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.28-08.42.12:912][465]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.42.13:846][521]LogMouseMouse: Display: ART Check Pillow peak=1005.3 sim=1/1 free=1/1 V(X=553.11, Y=201.28, Z=23.42)/V(X=550.87, Y=199.91, Z=23.38) chips=0 cards=0
+[2026.12.28-08.42.14:346][551]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.42.14:380][553]LogMouseMouse: Display: ART Held Keepsake server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.28-08.42.14:745][575]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.42.15:679][631]LogMouseMouse: Display: ART Check Keepsake peak=1050.5 sim=1/1 free=1/1 V(X=597.68, Y=161.92, Z=38.71)/V(X=597.70, Y=168.36, Z=40.37) chips=0 cards=0
+[2026.12.28-08.42.15:713][633]LogMouseMouse: Display: ART PASS 5x E LMB  stage=1 W=0/0 elapsed=11.6
+
+--- A821_Drop.log ---
+[2026.12.28-08.42.35:644][119]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.42.35:677][121]LogMouseMouse: Display: ART Held Remote server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.28-08.42.36:044][143]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.28-08.42.36:978][199]LogMouseMouse: Display: ART Check Remote peak=488.8 sim=1/1 free=1/1 V(X=340.75, Y=158.80, Z=6.35)/V(X=340.86, Y=159.19, Z=5.92) chips=0 cards=0
+[2026.12.28-08.42.37:479][229]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.42.37:512][231]LogMouseMouse: Display: ART Held Novel server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.28-08.42.37:878][253]LogMouseMouse: Display: A101 Input Client Q 1
+[2026.12.28-08.42.38:812][309]LogMouseMouse: Display: ART Check Novel peak=505.1 sim=1/1 free=1/1 V(X=427.60, Y=176.15, Z=4.17)/V(X=426.75, Y=175.94, Z=4.21) chips=0 cards=0
+[2026.12.28-08.42.39:312][339]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.42.39:346][341]LogMouseMouse: Display: ART Held Mug server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.28-08.42.39:713][363]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.28-08.42.40:644][419]LogMouseMouse: Display: ART Check Mug peak=456.2 sim=1/1 free=1/1 V(X=471.51, Y=172.39, Z=14.30)/V(X=471.74, Y=172.74, Z=14.48) chips=0 cards=0
+[2026.12.28-08.42.41:148][449]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.42.41:181][451]LogMouseMouse: Display: ART Held Pillow server=BP_FirstPersonCharacter_C_1 client=BP_FirstPersonCharacter_C_0
+[2026.12.28-08.42.41:547][473]LogMouseMouse: Display: A101 Input Client Q 1
+[2026.12.28-08.42.42:478][529]LogMouseMouse: Display: ART Check Pillow peak=472.5 sim=1/1 free=1/1 V(X=458.16, Y=314.94, Z=11.56)/V(X=457.45, Y=315.42, Z=11.54) chips=0 cards=0
+[2026.12.28-08.42.42:979][559]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.42.43:012][561]LogMouseMouse: Display: ART Held Keepsake server=BP_FirstPersonCharacter_C_0 client=BP_FirstPersonCharacter_C_1
+[2026.12.28-08.42.43:379][583]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.28-08.42.44:312][639]LogMouseMouse: Display: ART Check Keepsake peak=456.2 sim=1/1 free=1/1 V(X=598.09, Y=400.61, Z=12.50)/V(X=598.13, Y=400.28, Z=12.50) chips=0 cards=0
+[2026.12.28-08.42.44:345][641]LogMouseMouse: Display: ART PASS 5x E Q  stage=1 W=0/0 elapsed=11.6
+
+--- A821_Kits.log ---
+[2026.12.28-08.47.27:538][116]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.47.28:104][150]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.47.29:674][245]LogMouseMouse: Display: ART Check armed A101_Trap at V(X=569.00, Y=367.71, Z=36.00) remote=V(X=569.00, Y=368.00, Z=36.00)
+[2026.12.28-08.47.30:171][274]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.47.30:705][306]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.47.32:305][402]LogMouseMouse: Display: ART Check armed A101_Cage at V(X=591.77, Y=151.32, Z=44.00) remote=V(X=592.00, Y=151.00, Z=44.00)
+[2026.12.28-08.47.32:341][404]LogMouseMouse: Display: ART PASS armed A101 trap and cage in lounge both replicas  stage=1 W=0/0 elapsed=7.6
+
+--- A821_Pad1.log ---
+[2026.12.28-08.40.00:802][  1]LogMouseMouse: Display: Launch pad supply BP_LaunchPad_C_0 at V(X=89.00, Y=481.00, Z=18.00)
+[2026.12.28-08.40.03:041][122]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.40.03:441][147]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.40.04:608][216]LogMouseMouse: Display: A101 Round pad ready V(X=575.56, Y=355.76, Z=7.00)
+[2026.12.28-08.40.04:643][218]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.40.06:726][225]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=-21.97, Y=687.36, Z=712.15)
+[2026.12.28-08.40.08:432][327]LogMouseMouse: Display: A101 PASS placed supplied pad and walked on; launch landed inside  stage=6 W=1/0 elapsed=8.1
+
+--- A821_Carry.log ---
+[2026.12.28-08.44.48:699][117]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.44.48:800][123]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.28-08.44.49:233][149]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.44.49:322][154]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.28-08.44.49:510][165]LogMouseMouse: Display: ART Check wrapped V(X=565.00, Y=331.00, Z=39.11) V(X=565.02, Y=331.00, Z=39.19) hp=100.0
+[2026.12.28-08.44.49:840][185]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.28-08.44.49:942][191]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.28-08.44.50:143][203]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.44.50:541][227]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.28-08.44.50:541][228]LogMouseMouse: Display: ART Contact source=V(X=567.80, Y=332.13, Z=48.87) P=V(X=576.14, Y=335.92, Z=61.36) v=V(X=17.66, Y=30.77, Z=5.55) driver=V(X=571.39, Y=278.96, Z=98.15)
+[2026.12.28-08.44.50:975][253]LogMouseMouse: Display: ART Check push dy=24.3 peak=55.9 remote=V(X=585.51, Y=356.98, Z=62.29)
+[2026.12.28-08.44.51:441][281]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.44.51:475][283]LogMouseMouse: Display: ART Check held rat V(X=582.85, Y=303.58, Z=94.28)/V(X=586.80, Y=326.69, Z=153.93) attached original
+[2026.12.28-08.44.51:509][285]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.28-08.44.51:541][287]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.28-08.44.51:840][305]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.28-08.44.51:841][306]LogMouseMouse: Display: ART Check carried W 116.9 host=V(X=571.84, Y=441.89, Z=135.29) remote=V(X=571.86, Y=451.99, Z=153.93)
+[2026.12.28-08.44.52:241][329]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.28-08.44.53:241][389]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.28-08.44.53:274][391]LogMouseMouse: Display: ART Check thrown V=V(Y=-869.08, Z=-148.45) replica=V(Y=-869.00, Z=-164.33)
+[2026.12.28-08.44.54:307][453]LogMouseMouse: Display: ART PASS shot, W push, E carry, W walk, Q throw  stage=13 W=2/0 elapsed=8.5
+
+--- A821_Blow.log ---
+[2026.12.28-08.45.13:306][120]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.45.13:406][126]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.28-08.45.13:775][148]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.28-08.45.13:875][154]LogMouseMouse: Display: A101 Input Client E 0
+[2026.12.28-08.45.14:540][194]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.45.14:675][202]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.28-08.45.14:675][202]LogMouseMouse: Display: ART Check wind mug V=V(X=-186.18, Y=411.35)
+[2026.12.28-08.45.15:375][244]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.45.15:515][252]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.28-08.45.15:515][252]LogMouseMouse: Display: ART Check wind rat V=V(Y=522.61)
+[2026.12.28-08.45.16:012][282]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.45.16:112][288]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.28-08.45.16:314][300]LogMouseMouse: Display: ART Check wrapped V(X=564.98, Y=331.00, Z=39.19) V(X=564.95, Y=331.00, Z=39.34) hp=100.0
+[2026.12.28-08.45.16:949][338]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.28-08.45.17:080][346]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.28-08.45.17:080][347]LogMouseMouse: Display: ART Check wind bubble V=V(X=-34.41, Y=545.57, Z=-243.70) at V(X=556.65, Y=329.48, Z=58.96)
+[2026.12.28-08.45.17:179][352]LogMouseMouse: Display: ART Check replicated wind V=V(X=-26.00, Y=388.00, Z=5.00) at V(X=553.19, Y=383.39, Z=39.28)
+[2026.12.28-08.45.17:179][352]LogMouseMouse: Display: ART PASS blower client loose mug, bare rat and wrapped rat  stage=24 W=0/0 elapsed=6.7
+
+--- A821_Pictures.log ---
+[2026.12.28-08.43.38:794][395]LogMouseMouse: Display: ART Shot Entrance
+[2026.12.28-08.43.41:141][513]LogMouseMouse: Display: ART Shot Wide
+[2026.12.28-08.43.43:403][639]LogMouseMouse: Display: ART Shot Sofa
+[2026.12.28-08.43.45:672][765]LogMouseMouse: Display: ART Shot TV
+[2026.12.28-08.43.47:936][892]LogMouseMouse: Display: ART Shot Chair
+[2026.12.28-08.43.50:225][ 16]LogMouseMouse: Display: ART Shot Reverse
+[2026.12.28-08.43.52:470][140]LogMouseMouse: Display: ART Shot Window
+[2026.12.28-08.43.54:744][266]LogMouseMouse: Display: ART Shot Inlay
+[2026.12.28-08.43.57:033][391]LogMouseMouse: Display: ART Shot Seat
+[2026.12.28-08.43.57:569][414]LogMouseMouse: Display: ART PASS screens  stage=1 W=0/0 elapsed=26.0
+
+--- A821_ScaleB.log ---
+[2026.12.28-08.45.36:915][121]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.45.37:014][127]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.28-08.45.37:315][145]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.45.37:915][181]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.28-08.45.38:483][215]LogMouseMouse: Display: ART Stage pad ready V(X=575.56, Y=355.76, Z=7.00)
+[2026.12.28-08.45.39:714][289]LogMouseMouse: Display: ART Shot Scale2
+[2026.12.28-08.45.39:714][290]LogMouseMouse: Display: ART Scale h player=192.0 rat=73.9 at V(X=501.00, Y=161.00, Z=98.15) V(X=463.00, Y=322.00, Z=39.11)
+[2026.12.28-08.45.41:012][345]LogMouseMouse: Display: ART Shot Side2
+[2026.12.28-08.45.41:880][387]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.28-08.45.41:979][393]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.28-08.45.42:445][421]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.28-08.45.42:545][427]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.28-08.45.43:545][487]LogMouseMouse: Display: ART Shot Play2
+[2026.12.28-08.45.44:691][545]LogMouseMouse: Display: ART Shot Pad2
+[2026.12.28-08.45.45:852][605]LogMouseMouse: Display: ART Shot Bubble2
+[2026.12.28-08.45.46:280][621]LogMouseMouse: Display: ART PASS real deployed pad and shot  stage=12 W=0/0 elapsed=12.0
+
+--- A821_PlayerView.log ---
+[2026.12.28-08.47.54:679][215]LogMouseMouse: Display: ART Shot Eyes
+[2026.12.28-08.47.56:944][329]LogMouseMouse: Display: ART Shot Player
+[2026.12.28-08.47.57:577][358]LogMouseMouse: Display: ART PASS unaltered player camera  stage=5 W=0/0 elapsed=7.2
+
+--- SHA-256 ---
+a95fbb2634da383572168d9d9854a8a2eebd5b198e0a3c3d8d6ce4b7447bcf8f  Content/MouseGame/Maps/Lvl_A101_House.umap
+56373e11cc6c668630fcdccaf3db9b83f026f38e951b0c482dc107c58f23aa62  ArtSource/A101/A101_Lounge.blend
+5b7143dee01a2d534246dbf093dac95b3b7c37354aa26ca5f3b8aa7e9e24749e  Docs/Development/P3A821/00_Graybox.png
+8666c58760cbe50ee31743a520eefb8a36150ae8713ab6fe42f6329570eb146b  Docs/Development/P3A821/01_Entrance.png
+2368f3e2b236bf0f1201c81c2ee2d08e1ccef7cdfb848a0e885f64b9c2079aef  Docs/Development/P3A821/02_Overview.png
+9de498fa673683f4e8e5cc50fa85dc0858d3dde52f8d4dbe21429461dc5d21f9  Docs/Development/P3A821/03_Sofa.png
+86492eb7d4b6d637e598681929a5a83f0c80338eb3c1b841580c63f153cd3e3f  Docs/Development/P3A821/04_TV.png
+5b422b9841b6522524c1d4539d92b753cb292d0642852c4d896e7beb49402aac  Docs/Development/P3A821/05_Scale.png
+a9c7ca45a64d383e51f761edb0286aef6b1cbf76ef38cfb0fdb1acad754b3360  Docs/Development/P3A821/06_PadBubble.png
+e880b827f262315ca6cd15d785f3e46839f999004e1b57757099cf2e3c627ee2  Docs/Development/P3A821/07_FirstPerson.png
+d2f6bc660d5a599446bfab9255593a245a19c4a551b76be8e89237273a56ad12  Docs/Development/P3A821/08_Props.png
