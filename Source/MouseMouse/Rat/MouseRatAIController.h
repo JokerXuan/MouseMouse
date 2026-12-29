@@ -40,6 +40,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rat|AI")
 	ERatFoodBehaviorState GetFoodBehaviorState() const { return FoodBehaviorState; }
 
+	/** One brief appraisal on entering Fleeing, never restarted by a target change. */
+	bool IsNoticingPlayer() const { return NoticeUpdatesLeft > 0 && GetVisibleThreat() != nullptr; }
+
+	/** The grace period remembers danger but must not track an occluded player. */
+	AMouseMouseCharacter* GetVisibleThreat() const
+	{
+		return FoodBehaviorState == ERatFoodBehaviorState::Fleeing && ThreatSafeStartTime < 0.f
+			? CurrentThreat.Get() : nullptr;
+	}
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void OnUnPossess() override;
@@ -131,6 +141,7 @@ private:
 	float NextHomeMoveRetryTime = 0.0f;
 	float NextHomeSafetyCheckTime = 0.0f;
 	float ThreatSafeStartTime = -1.0f;
+	uint8 NoticeUpdatesLeft = 0;
 	float NextFleeMoveRetryTime = 0.0f;
 	float NextFleeThreatRedirectTime = 0.0f;
 	bool bHasCurrentFleePoint = false;

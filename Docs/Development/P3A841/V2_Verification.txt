@@ -1,0 +1,84 @@
+P3-A8.4.1 奶糖鼠 B 第二版 · 本机采样摘录
+Blender 5.3.1 · Artbuild / VelvetFinalFit
+MilkDrop {'bones': 35, 'objects': 33, 'vertices': 13162, 'triangles': 26192, 'weighted': 3, 'uv': 54104, 'clips': {'Idle': 72, 'Walk': 22, 'Run': 12, 'Sprint': 9, 'Flee': 9, 'Turn': 10, 'Eat': 32, 'LookAround': 52, 'Jump': 16, 'Land': 10, 'Hit': 12, 'Launch': 20, 'Float': 48, 'Wind': 16, 'Rest': 66}}
+SIZE Standard xyz span [52.92490516 87.79851297 56.32557535] torso width 27.714946485732376
+BOWL clearance {'Eat': 0.424, 'Flee': 1.807, 'Float': 1.312, 'Hit': 0.802, 'Idle': 0.668, 'Jump': 0.802, 'Land': 0.802, 'Launch': 1.312, 'LookAround': 0.656, 'Rest': 1.952, 'Run': 1.103, 'Sprint': 1.869, 'Turn': 0.681, 'Walk': 1.103, 'Wind': 1.405}
+FIT Standard 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 3.1085 45.499 72.846
+SIZE Wide xyz span [52.92490516 87.79851297 54.52557623] torso width 34.643682005671636
+FIT Wide 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 1.3085 46.2238 71.046
+SIZE Small xyz span [45.51541843 75.50672115 48.4399948 ] torso width 22.404762416989257
+FIT Small 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 2.6733 41.5417 62.6476
+
+VelvetFinalImport
+[2026.12.29-12.53.16:553][  0]LogPython: RAT841 visual refresh {'AS_Rat_Wind', 'AS_Rat_Float', 'SK_Rat_Normal', 'AS_Rat_Jump', 'AS_Rat_Flee', 'AS_Rat_Land', 'AS_Rat_LookAround', 'AS_Rat_Idle', 'AS_Rat_Eat', 'AS_Rat_Launch', 'AS_Rat_Hit'} <Object '/Game/MouseGame/Characters/Rats/Normal/Skeleton/SKEL_Rat.SKEL_Rat' (0x000001EAAC17C600) Class 'Skeleton'>
+
+VelvetFit
+[2026.12.29-12.53.40:579][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.218毫秒。
+[2026.12.29-12.53.43:076][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.033毫秒。
+[2026.12.29-12.53.51:207][ 15]LogMouseMouse: Display: SPACE Shot Profile
+[2026.12.29-12.53.52:434][ 16]LogMouseMouse: Display: SPACE Shot Face
+[2026.12.29-12.53.54:679][ 35]LogMouseMouse: Display: SPACE Shot Curious
+[2026.12.29-12.53.55:152][ 36]LogMouseMouse: Display: SPACE Shot Ask
+[2026.12.29-12.53.56:324][ 48]LogMouseMouse: Display: SPACE Shot Beauty
+[2026.12.29-12.53.58:298][ 66]LogMouseMouse: Display: RAT841 FIT DA_Rat_Normal_Visual r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=12.868 head=X=925.971 Y=474.110 Z=26.556 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.000 Y=1.000 Z=1.000
+[2026.12.29-12.53.58:298][ 67]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Wide r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=11.068 head=X=1032.971 Y=474.110 Z=24.756 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.250 Y=1.000 Z=1.000
+[2026.12.29-12.53.58:298][ 67]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Small r=14.28 h=36.96 zroot=0.150 zPaw=2.902 zTail=11.088 head=X=1139.975 Y=475.494 Z=22.859 scale=X=0.860 Y=0.860 Z=0.860 torso=X=0.808 Y=0.860 Z=0.860
+[2026.12.29-12.53.58:298][ 67]LogMouseMouse: Display: SPACE Shot Shapes
+[2026.12.29-12.53.59:527][ 75]LogMouseMouse: Display: SPACE Shot Angle
+[2026.12.29-12.54.00:725][ 83]LogMouseMouse: Display: SPACE Shot Running
+[2026.12.29-12.54.01:618][ 91]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Normal_Visual pos=X=889.182 Y=666.043 Z=39.110 yaw=-46.1
+[2026.12.29-12.54.01:619][ 91]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Wide pos=X=996.182 Y=666.043 Z=39.110 yaw=-46.1
+[2026.12.29-12.54.01:620][ 91]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Small pos=X=1103.182 Y=666.043 Z=39.110 yaw=-46.1
+[2026.12.29-12.54.02:847][100]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Normal_Visual state=Float shellr=47.31 head=X=7.055 Y=-6.231 Z=-2.665 tail=X=-13.195 Y=35.620 Z=-14.085 valid=1
+[2026.12.29-12.54.02:847][100]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Wide state=Float shellr=47.31 head=X=7.055 Y=-6.231 Z=-4.465 tail=X=-13.195 Y=35.620 Z=-15.885 valid=1
+[2026.12.29-12.54.02:847][100]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Small state=Float shellr=47.31 head=X=6.068 Y=-5.359 Z=-7.747 tail=X=-11.348 Y=30.633 Z=-17.568 valid=1
+[2026.12.29-12.54.02:847][100]LogMouseMouse: Display: SPACE Shot Shells
+[2026.12.29-12.54.15:466][225]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-12.54.15:466][225]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-12.54.15:466][225]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-12.54.15:466][225]LogMouseMouse: Display: RAT841 linked cards 3
+[2026.12.29-12.54.15:466][225]LogMouseMouse: Display: SPACE Shot Captured
+[2026.12.29-12.54.16:208][231]LogMouseMouse: Display: RAT841 seen Run Turn Idle LookAround Jump Land Float  paired Run Turn Idle LookAround Jump Land Float
+[2026.12.29-12.54.16:208][232]LogMouseMouse: Display: SPACE PASS three variants with sight, navigation, shell, overlap and body  stage=9 W=0/0 elapsed=33.1
+
+VelvetTools
+[2026.12.29-12.54.46:186][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.105毫秒。
+[2026.12.29-12.54.49:004][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.178毫秒。
+[2026.12.29-12.55.01:913][ 57]LogMouseMouse: Display: RAT841 pad ready X=1130.003 Y=525.750 Z=7.000 V=X=0.008 Y=687.712 Z=712.146 fan=BP_FirstPersonCharacter_C_1
+[2026.12.29-12.55.03:435][ 67]LogMouseMouse: Display: SPACE Shot Wind
+[2026.12.29-12.55.05:689][ 83]LogMouseMouse: Display: SPACE Shot Launch
+[2026.12.29-12.55.06:303][ 84]LogMouseMouse: Display: SPACE Shot Flight
+[2026.12.29-12.55.07:361][ 92]LogMouseMouse: Display: SPACE Shot Hurt
+[2026.12.29-12.55.08:464][101]LogMouseMouse: Display: RAT841 landing pos X=1130.006 Y=797.068 Z=39.110 hp 42.1
+[2026.12.29-12.55.11:071][120]LogMouseMouse: Display: SPACE Shot Bubble
+[2026.12.29-12.55.12:813][132]LogMouseMouse: Display: RAT841 airborne wall Health=64.09 V=X=-0.000 Y=-0.000 Z=294.289 at X=1384.824 Y=603.000 Z=82.546
+[2026.12.29-12.55.13:132][136]LogMouseMouse: Display: SPACE Shot Wall
+[2026.12.29-12.55.14:756][149]LogMouseMouse: Display: RAT841 seen Run Idle Turn Jump Land Wind Launch Hit Float  paired Run Idle Turn Jump Land Wind Launch Hit Float
+[2026.12.29-12.55.14:756][149]LogMouseMouse: Display: SPACE PASS Client fan, Host board, bubble, separate wall hit  stage=17 W=0/0 elapsed=25.7
+
+VelvetRebuild · MouseMouseEditor Win64 Development
+Invalidating makefile for MouseMouseEditor (source file removed)
+Result: Succeeded
+Total execution time: 37.30 seconds
+VelvetAll · Automation RunTests MouseMouse
+[2026.12.29-12.57.49:247][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-12.57.49:247][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-12.57.57:197][304]LogAutomationCommandLine: Display: Found 66 automation tests based on 'MouseMouse'
+[2026.12.29-12.58.02:788][449]LogAutomationController: Display: Test Completed. Result={成功} Name={FitBubbleAndCapture} Path={MouseMouse.P3A841.FitBubbleAndCapture}
+[2026.12.29-12.58.02:830][452]LogAutomationController: Display: Test Completed. Result={成功} Name={RigAndActions} Path={MouseMouse.P3A841.RigAndActions}
+[2026.12.29-12.58.03:561][464]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+{"succeeded":54,"succeededWithWarnings":12,"failed":0,"notRun":0}
+MouseMouse.P1.CaptureValidationAndRoundGates Success warnings=1 errors=0
+MouseMouse.P2B.EmptyRatId Success warnings=1 errors=0
+MouseMouse.P2D.RejectedFilesArePreserved Success warnings=4 errors=0
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave Success warnings=1 errors=0
+MouseMouse.P3A2.DismantleInterruptionsAndContention Success warnings=1 errors=0
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery Success warnings=1 errors=0
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction Success warnings=1 errors=0
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce Success warnings=1 errors=0
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply Success warnings=1 errors=0
+MouseMouse.P3A841.FitBubbleAndCapture Success warnings=0 errors=0
+MouseMouse.P3A841.RigAndActions Success warnings=0 errors=0
+MouseMouse.RatAI.AlternateHomeRoute Success warnings=1 errors=0
+MouseMouse.RatAI.BlockedHomeAndRecovery Success warnings=1 errors=0
+MouseMouse.RatAI.WanderAndFood Success warnings=2 errors=0

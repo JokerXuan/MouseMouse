@@ -25,6 +25,7 @@ struct FMouseVolleyResult;
 class UMouseBubbleVisualComponent;
 class UMouseWorldStatusComponent;
 class URatDefinition;
+class UMouseRatVisual;
 
 enum class ERatFlightSource : uint8
 {
@@ -191,7 +192,11 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void PostInitializeComponents() override;
+	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Rat|Appearance")
+	TObjectPtr<UMouseRatVisual> RatVisual;
 
 	/** Point where carried items are attached */
 	UPROPERTY(

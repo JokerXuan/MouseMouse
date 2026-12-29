@@ -1,5 +1,6 @@
 #include "Items/RatBody/MouseCapturedRatActor.h"
 #include "UI/MouseMapText.h"
+#include "Rat/MouseRatVisual.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
@@ -18,6 +19,8 @@ AMouseCapturedRatActor::AMouseCapturedRatActor()
 	Mesh->SetRelativeScale3D(FVector(0.63, 0.37, 0.32));
 	Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
 	Mesh->SetGenerateOverlapEvents(true);
+	RatVisual = CreateDefaultSubobject<UMouseRatVisual>(TEXT("RatVisual"));
+	RatVisual->SetupAttachment(Mesh);
 
 	BubbleResidue = CreateDefaultSubobject<UMouseBubbleVisualComponent>(TEXT("Bubble Residue"));
 	BubbleResidue->SetupAttachment(Mesh);

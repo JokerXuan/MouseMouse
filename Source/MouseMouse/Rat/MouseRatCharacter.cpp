@@ -18,6 +18,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/MouseRatMovementComponent.h"
+#include "Rat/MouseRatVisual.h"
 #include "Rat/RatDefinition.h"
 #include "Rat/MouseRatNest.h"
 #include "TimerManager.h"
@@ -191,6 +192,8 @@ AMouseRatCharacter::AMouseRatCharacter(const FObjectInitializer& ObjectInitializ
 	// The visual mesh remains aligned to the rat body when its capsule is
 	// resized in Blueprint, unlike the capsule-center root component.
 	CarryPoint->SetupAttachment(GetMesh());
+	RatVisual = CreateDefaultSubobject<UMouseRatVisual>(TEXT("RatVisual"));
+	RatVisual->SetupAttachment(GetMesh());
 
 	CarryPoint->SetRelativeLocation(
 		FVector(15.0f, 0.0f, 0.0f)
@@ -268,9 +271,16 @@ void AMouseRatCharacter::GetLifetimeReplicatedProps(
 }
 
 
+void AMouseRatCharacter::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	RatVisual->Configure(RatDefinition ? RatDefinition->VisualProfile.Get() : nullptr);
+}
+
 void AMouseRatCharacter::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
+	RatVisual->Configure(RatDefinition ? RatDefinition->VisualProfile.Get() : nullptr);
 	SpawnLocation = GetActorLocation();
 }
 
@@ -752,6 +762,7 @@ bool AMouseRatCharacter::CommitCapture(const FRatCaptureContext& Context, int32 
 	{
 		return Abort();
 	}
+	Body->RatVisual->Configure(RatVisual->Profile);
 	Body->FinishSpawning(BodyTransform, false, nullptr, Spawn.TransformScaleMethod);
 	if (!IsValid(RatCard) || !IsValid(Body) || !CanCommitInRound() || !CanCommitLifeState() ||
 		MouseGameState->GetRoundState().RoundId != CaptureRoundId)

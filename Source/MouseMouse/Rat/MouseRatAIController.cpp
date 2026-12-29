@@ -12,6 +12,7 @@
 #include "Navigation/PathFollowingComponent.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Rat/MouseRatNest.h"
+#include "Rat/RatDefinition.h"
 #include "TimerManager.h"
 
 
@@ -66,6 +67,7 @@ void AMouseRatAIController::ResetBehavior()
 	NextHomeMoveRetryTime = 0.0f;
 	NextHomeSafetyCheckTime = 0.0f;
 	ThreatSafeStartTime = -1.0f;
+	NoticeUpdatesLeft = 0;
 	NextFleeMoveRetryTime = 0.0f;
 	NextFleeThreatRedirectTime = 0.0f;
 	bHasLoggedMissingHome = false;
@@ -1195,13 +1197,26 @@ void AMouseRatAIController::UpdateFoodBehavior()
 		{
 			CancelToolTheft();
 			EnterFleeing();
+			// StopMovement has cancelled the old route. Only the common rat
+			// hesitates for three decision intervals (0.75 s at the current rate).
+			const URatDefinition* Definition = Rat->GetRatDefinition();
+			static const FName NormalId(TEXT("Rat.Normal"));
+			NoticeUpdatesLeft = Definition && Definition->RatId == NormalId
+				&& !Definition->ToolTheft.bEnabled && !Definition->Volley.bEnabled ? 3 : 0;
 		}
+		else if (NoticeUpdatesLeft > 0)
+		{
+			--NoticeUpdatesLeft;
+		}
+		if (!GetVisibleThreat()) NoticeUpdatesLeft = 0;
+		if (IsNoticingPlayer()) return;
 		UpdateFleeing(Rat);
 		return;
 	}
 
 	if (FoodBehaviorState == ERatFoodBehaviorState::Fleeing)
 	{
+		NoticeUpdatesLeft = 0;
 		ResumeFromFleeing(Rat);
 	}
 

@@ -1,0 +1,212 @@
+P3-A8.4.1   2026-12-29   MouseMouse 52509b6 + 本地变更
+从本机输出摘录。时间沿用日志。PIE 的对照来自同一进程的不同 UWorld。
+
+MouseMouseEditor Win64 Development
+Result: Succeeded
+Total execution time: 30.59 seconds
+MouseMouse Win64 Development
+Result: Succeeded
+Total execution time: 31.68 seconds
+
+自动化 index.json
+Milk841Spec success=2 successWithWarnings=0 failed=0 notRun=0
+MouseMouse.P3A841.FitBubbleAndCapture Success warnings=0
+MouseMouse.P3A841.RigAndActions Success warnings=0
+Milk841All success=54 successWithWarnings=12 failed=0 notRun=0
+MouseMouse.P1.CaptureValidationAndRoundGates Success warnings=1
+MouseMouse.P2B.EmptyRatId Success warnings=1
+MouseMouse.P2D.RejectedFilesArePreserved Success warnings=4
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave Success warnings=1
+MouseMouse.P3A2.DismantleInterruptionsAndContention Success warnings=1
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery Success warnings=1
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction Success warnings=1
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce Success warnings=1
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply Success warnings=1
+MouseMouse.P3A841.FitBubbleAndCapture Success warnings=0
+MouseMouse.P3A841.RigAndActions Success warnings=0
+MouseMouse.RatAI.AlternateHomeRoute Success warnings=1
+MouseMouse.RatAI.BlockedHomeAndRecovery Success warnings=1
+MouseMouse.RatAI.WanderAndFood Success warnings=2
+[2026.12.29-09.54.12:456][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-09.54.12:456][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-09.54.21:177][306]LogAutomationController: Normal_Visual speed 50.0 cm/s, action Walk
+[2026.12.29-09.54.21:177][306]LogAutomationController: Fit_Wide speed 50.0 cm/s, action Walk
+[2026.12.29-09.54.21:177][306]LogAutomationController: Fit_Small speed 50.0 cm/s, action Walk
+
+Blender 输出
+MilkDrop {'bones': 35, 'objects': 45, 'vertices': 8476, 'triangles': 16772, 'weighted': 2, 'uv': 35112, 'clips': {'Idle': 72, 'Walk': 22, 'Run': 12, 'Sprint': 9, 'Flee': 9, 'Turn': 10, 'Eat': 32, 'LookAround': 52, 'Jump': 16, 'Land': 10, 'Hit': 12, 'Launch': 20, 'Float': 48, 'Wind': 16, 'Rest': 66}}
+SIZE Standard xyz span [47.01392881 87.545406   52.4880303 ] torso width 26.399999618530273
+FIT Standard 406 min Z mesh / paw / tail, Float radius -0.0 -0.0 5.1884 45.499
+SIZE Wide xyz span [47.01392881 87.545406   50.688031  ] torso width 32.99999952316284
+FIT Wide 406 min Z mesh / paw / tail, Float radius -0.0 -0.0 3.3884 46.2238
+SIZE Small xyz span [40.43197878 75.28904916 45.13970606] torso width 21.341759637489318
+FIT Small 406 min Z mesh / paw / tail, Float radius -0.0 -0.0 4.462 41.5417
+CONTACT Eat lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.385, 2.222, 0]
+CONTACT Flee lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.591, 5.188, 1.918, 0]
+CONTACT Float lowest paw range, tail min, limbs & belly min, shell radius [13.0, 15.0, 19.343, 14.546, 45.499]
+CONTACT Hit lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 5.962, 2.222, 0]
+CONTACT Idle lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.981, 2.222, 0]
+CONTACT Jump lowest paw range, tail min, limbs & belly min, shell radius [0.0, 5.0, 7.336, 2.222, 0]
+CONTACT Land lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 5.579, 1.95, 0]
+CONTACT Launch lowest paw range, tail min, limbs & belly min, shell radius [3.0, 5.0, 7.604, 4.546, 0]
+CONTACT LookAround lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.888, 2.222, 0]
+CONTACT Rest lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.914, 2.222, 0]
+CONTACT Run lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.223, 6.762, 1.46, 0]
+CONTACT Sprint lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.555, 5.188, 1.915, 0]
+CONTACT Turn lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 7.432, 2.221, 0]
+CONTACT Walk lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.784, 1.811, 0]
+CONTACT Wind lowest paw range, tail min, limbs & belly min, shell radius [-0.0, 0.0, 6.351, 2.222, 0]
+
+MilkSingleE.log   单人   /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.29-09.52.46:421][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.072毫秒。
+[2026.12.29-09.52.51:803][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.915毫秒。
+[2026.12.29-09.52.52:475][  1]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -180.000000 Roll 0.000000
+[2026.12.29-09.52.52:502][  2]LogMouseMouse: Rat 'BP_A101_Normal_C_2' selected food 'BP_Bread_C_3'.
+[2026.12.29-09.52.53:458][  4]LogMouseMouse: Rat 'BP_A101_Normal_C_2' picked up food 'BP_Bread_C_3'.
+[2026.12.29-09.52.54:042][  4]LogMouseMouse: Display: RAT841 FIT DA_Rat_Normal_Visual r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=11.995 head=X=925.981 Y=474.000 Z=26.196 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.000 Y=1.000 Z=1.000
+[2026.12.29-09.52.54:042][  4]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Wide r=14.28 h=36.96 zroot=0.150 zPaw=3.353 zTail=11.054 head=X=1032.855 Y=474.000 Z=24.674 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.250 Y=1.000 Z=1.000
+[2026.12.29-09.52.54:042][  4]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Small r=14.28 h=36.96 zroot=0.150 zPaw=2.904 zTail=11.076 head=X=1139.875 Y=475.400 Z=22.788 scale=X=0.860 Y=0.860 Z=0.860 torso=X=0.808 Y=0.860 Z=0.860
+[2026.12.29-09.52.54:042][  5]LogMouseMouse: Display: SPACE Shot Shapes
+[2026.12.29-09.52.55:266][ 12]LogMouseMouse: Display: SPACE Shot Angle
+[2026.12.29-09.52.56:440][ 22]LogMouseMouse: Display: SPACE Shot Running
+[2026.12.29-09.52.57:340][ 30]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Normal_Visual pos=X=889.911 Y=662.442 Z=39.110 yaw=-60.5
+[2026.12.29-09.52.57:341][ 30]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Wide pos=X=996.911 Y=662.442 Z=39.110 yaw=-60.5
+[2026.12.29-09.52.57:342][ 30]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Small pos=X=1103.911 Y=662.442 Z=39.110 yaw=-60.5
+[2026.12.29-09.52.58:564][ 59]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Normal_Visual state=Float shellr=47.31 head=X=5.363 Y=-7.722 Z=-2.803 tail=X=-4.407 Y=38.289 Z=-14.150 valid=1
+[2026.12.29-09.52.58:564][ 60]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Wide state=Float shellr=47.31 head=X=5.363 Y=-7.722 Z=-4.603 tail=X=-4.406 Y=38.289 Z=-15.950 valid=1
+[2026.12.29-09.52.58:564][ 60]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Small state=Float shellr=47.31 head=X=4.612 Y=-6.641 Z=-7.865 tail=X=-3.790 Y=32.928 Z=-17.623 valid=1
+[2026.12.29-09.52.58:564][ 60]LogMouseMouse: Display: SPACE Shot Shells
+[2026.12.29-09.52.59:343][ 95]LogMouseMouse: Rat 'BP_A101_Normal_C_2' deposited food 'BP_Bread_C_3' in nest 'MouseRatNest_1' (+1.00, total 1.00).
+[2026.12.29-09.53.10:936][784]LogMouseMouse: Display: RAT841 caught Rat.Normal C7E77A8F4130819E9D7492ADF1725DEC profile=DA_Rat_Normal_Visual motion=Rest pos=X=881.914 Y=409.737 Z=16.000 root=X=882.010 Y=409.737 Z=0.000
+[2026.12.29-09.53.10:936][784]LogMouseMouse: Display: RAT841 caught Rat.Normal 0011132349646BE402AFF4AA989F9E1B profile=DA_Rat_Fit_Wide motion=Rest pos=X=977.391 Y=409.737 Z=15.684 root=X=977.412 Y=409.737 Z=-0.316
+[2026.12.29-09.53.10:936][785]LogMouseMouse: Display: RAT841 caught Rat.Normal D5E9723F4BD5177D1FCEA0ABFF5E2090 profile=DA_Rat_Fit_Small motion=Rest pos=X=1083.540 Y=409.737 Z=15.859 root=X=1083.551 Y=409.737 Z=-0.141
+[2026.12.29-09.53.10:936][785]LogMouseMouse: Display: RAT841 linked cards 3
+[2026.12.29-09.53.10:936][785]LogMouseMouse: Display: SPACE Shot Captured
+[2026.12.29-09.53.11:647][816]LogMouseMouse: Display: RAT841 seen Idle LookAround Turn Run Float Jump Land  paired
+[2026.12.29-09.53.11:647][816]LogMouseMouse: Display: SPACE PASS three variants with sight, navigation, shell, overlap and body  stage=9 W=0/0 elapsed=19.8
+
+MilkFitE.log   双人 Listen Server   /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.29-09.50.50:963][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.056毫秒。
+[2026.12.29-09.50.52:371][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.297毫秒。
+[2026.12.29-09.50.53:096][  2]LogMouseMouse: Rat 'BP_A101_Normal_C_2' selected food 'BP_Bread_C_3'.
+[2026.12.29-09.50.53:679][ 32]LogMouseMouse: Rat 'BP_A101_Normal_C_2' picked up food 'BP_Bread_C_3'.
+[2026.12.29-09.50.54:247][ 56]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1115.05, Y=506.07, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Idle start=0.99 remote=Idle profile=DA_Rat_Normal_Visual h=V(X=-4.82, Y=-8.76, Z=-12.71) footZ=3.4 ear=V(X=1100.76, Y=503.52, Z=36.09) floor=2.2
+[2026.12.29-09.50.54:247][ 56]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch 0.000000 Yaw 151.822906 Roll 0.000000
+[2026.12.29-09.50.54:283][ 58]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=926.00, Y=484.00, Z=41.35) v=V(Z=-35.83) hp=100 ai=4 food=0 motion=Jump start=1.90 remote=Jump profile=DA_Rat_Normal_Visual h=V(X=-0.07, Y=-10.00, Z=-12.80) footZ=5.6 ear=V(X=914.77, Y=475.03, Z=38.36) floor=0.0
+[2026.12.29-09.50.54:347][ 62]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=926.00, Y=484.00, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Land start=1.99 remote=Land profile=DA_Rat_Normal_Visual h=V(X=-0.07, Y=-9.96, Z=-12.70) footZ=4.1 ear=V(X=914.74, Y=475.31, Z=36.17) floor=2.2
+[2026.12.29-09.50.55:581][136]LogMouseMouse: Display: RAT841 FIT DA_Rat_Normal_Visual r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=12.762 head=X=925.895 Y=474.000 Z=26.383 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.000 Y=1.000 Z=1.000
+[2026.12.29-09.50.55:581][137]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Wide r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=10.962 head=X=1032.895 Y=474.000 Z=24.583 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.250 Y=1.000 Z=1.000
+[2026.12.29-09.50.55:581][137]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Small r=14.28 h=36.96 zroot=0.150 zPaw=2.902 zTail=10.996 head=X=1139.909 Y=475.400 Z=22.710 scale=X=0.860 Y=0.860 Z=0.860 torso=X=0.808 Y=0.860 Z=0.860
+[2026.12.29-09.50.55:581][137]LogMouseMouse: Display: SPACE Shot Shapes
+[2026.12.29-09.50.56:433][166]LogMouseMouse: Rat 'BP_A101_Normal_C_2' deposited food 'BP_Bread_C_3' in nest 'MouseRatNest_1' (+1.00, total 1.00).
+[2026.12.29-09.50.56:808][188]LogMouseMouse: Display: SPACE Shot Angle
+[2026.12.29-09.50.57:077][194]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=926.00, Y=484.00, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=LookAround start=4.72 remote=LookAround profile=DA_Rat_Normal_Visual h=V(X=0.01, Y=-10.00, Z=-12.96) footZ=3.3 ear=V(X=915.01, Y=475.00, Z=36.15) floor=2.2
+[2026.12.29-09.50.57:310][208]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=924.31, Y=492.36, Z=39.11) v=V(X=-33.83, Y=167.29) hp=100 ai=4 food=0 motion=Run start=4.95 remote=Run profile=DA_Rat_Normal_Visual h=V(X=-7.30, Y=-6.84, Z=-12.80) footZ=5.6 ear=V(X=910.26, Y=494.59, Z=36.03) floor=2.2
+[2026.12.29-09.50.57:876][242]LogMouseMouse: Display: SPACE Shot Running
+[2026.12.29-09.50.58:317][258]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=889.04, Y=666.77, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Turn start=5.82 remote=Turn profile=DA_Rat_Normal_Visual h=V(X=6.82, Y=7.34, Z=-12.42) footZ=5.1 ear=V(X=902.66, Y=664.15, Z=35.44) floor=2.2
+[2026.12.29-09.50.58:716][282]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Normal_Visual pos=X=889.036 Y=666.768 Z=39.110 yaw=56.4
+[2026.12.29-09.50.58:716][282]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Wide pos=X=996.036 Y=666.768 Z=39.110 yaw=56.4
+[2026.12.29-09.50.58:716][282]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Small pos=X=1103.036 Y=666.768 Z=39.110 yaw=56.4
+[2026.12.29-09.50.58:750][284]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=889.06, Y=666.76, Z=39.19) v=V(X=2.34, Y=-0.46, Z=8.71) hp=100 ai=0 food=0 motion=Float start=6.37 remote=Float profile=DA_Rat_Normal_Visual h=V(X=5.51, Y=8.13, Z=-8.24) footZ=9.2 ear=V(X=902.71, Y=666.86, Z=40.49) floor=0.0
+[2026.12.29-09.50.59:917][354]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Normal_Visual state=Float shellr=47.31 head=X=4.462 Y=8.276 Z=-2.801 tail=X=-32.095 Y=-21.157 Z=-14.151 valid=1
+[2026.12.29-09.50.59:917][355]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Wide state=Float shellr=47.31 head=X=4.462 Y=8.276 Z=-4.601 tail=X=-32.095 Y=-21.157 Z=-15.951 valid=1
+[2026.12.29-09.50.59:917][355]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Small state=Float shellr=47.31 head=X=3.837 Y=7.117 Z=-7.863 tail=X=-27.601 Y=-18.195 Z=-17.624 valid=1
+[2026.12.29-09.50.59:917][355]LogMouseMouse: Display: SPACE Shot Shells
+[2026.12.29-09.51.12:390][ 92]LogMouseMouse: Display: RAT841 caught Rat.Normal 97B811904C3EFE03FA83C0BB6A19FDB9 profile=DA_Rat_Normal_Visual motion=Rest pos=X=881.022 Y=409.737 Z=16.000 root=X=881.139 Y=409.737 Z=0.000
+[2026.12.29-09.51.12:390][ 92]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-09.51.12:390][ 92]LogMouseMouse: Display: RAT841 caught Rat.Normal 9B684F5948C92284B4BDB981C3F93DCB profile=DA_Rat_Fit_Small motion=Rest pos=X=1084.444 Y=409.737 Z=16.000 root=X=1084.484 Y=409.737 Z=0.000
+[2026.12.29-09.51.12:390][ 92]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-09.51.12:390][ 92]LogMouseMouse: Display: RAT841 caught Rat.Normal E894CED6415CEB7F31FC02BF1CB8DE3E profile=DA_Rat_Fit_Wide motion=Rest pos=X=978.932 Y=409.737 Z=15.581 root=X=978.956 Y=409.737 Z=-0.419
+[2026.12.29-09.51.12:391][ 92]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-09.51.12:391][ 93]LogMouseMouse: Display: RAT841 linked cards 3
+[2026.12.29-09.51.12:391][ 93]LogMouseMouse: Display: SPACE Shot Captured
+[2026.12.29-09.51.13:099][124]LogMouseMouse: Display: RAT841 seen Idle Jump Land LookAround Turn Run Float  paired Idle Jump Land LookAround Turn Run Float
+[2026.12.29-09.51.13:099][125]LogMouseMouse: Display: SPACE PASS three variants with sight, navigation, shell, overlap and body  stage=9 W=0/0 elapsed=20.7
+
+MilkRouteE.log   双人 Listen Server   /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.29-09.52.12:739][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.063毫秒。
+[2026.12.29-09.52.14:176][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.42毫秒。
+[2026.12.29-09.52.14:909][  2]LogMouseMouse: Rat 'BP_A101_Normal_C_2' selected food 'BP_Bread_C_3'.
+[2026.12.29-09.52.15:497][ 32]LogMouseMouse: Rat 'BP_A101_Normal_C_2' picked up food 'BP_Bread_C_3'.
+[2026.12.29-09.52.16:085][ 56]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1118.36, Y=506.28, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Idle start=1.00 remote=Idle profile=DA_Rat_Normal_Visual h=V(X=4.98, Y=-8.67, Z=-12.73) footZ=3.4 ear=V(X=1113.13, Y=492.76, Z=36.10) floor=2.2
+[2026.12.29-09.52.16:085][ 56]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -149.542603 Roll 0.000000
+[2026.12.29-09.52.16:776][ 98]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1118.63, Y=506.78, Z=39.11) v=V(X=16.47, Y=29.90) hp=100 ai=4 food=0 motion=Turn start=2.62 remote=Turn profile=DA_Rat_Normal_Visual h=V(X=6.44, Y=-7.65, Z=-13.21) footZ=3.3 ear=V(X=1116.16, Y=493.08, Z=36.19) floor=2.2
+[2026.12.29-09.52.17:079][116]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1150.42, Y=564.48, Z=39.11) v=V(X=120.63, Y=218.97) hp=100 ai=4 food=0 motion=Run start=2.69 remote=Run profile=DA_Rat_Normal_Visual h=V(X=4.94, Y=8.66, Z=-12.80) footZ=5.3 ear=V(X=1164.70, Y=566.58, Z=35.89) floor=2.2
+[2026.12.29-09.52.18:241][186]LogMouseMouse: Rat 'BP_A101_Normal_C_2' deposited food 'BP_Bread_C_3' in nest 'MouseRatNest_1' (+1.00, total 1.00).
+[2026.12.29-09.52.18:614][208]LogMouseMouse: Display: SPACE Shot Wild
+[2026.12.29-09.52.20:253][285]LogMouseMouse: Rat 'BP_A101_Normal_C_3' entered Fleeing.
+[2026.12.29-09.52.20:277][286]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1487.48, Y=1269.06, Z=39.11) v=V(0) hp=100 ai=3 food=0 motion=Flee start=6.12 remote=Flee profile=DA_Rat_Normal_Visual h=V(X=-2.54, Y=9.61, Z=-12.20) footZ=3.6 ear=V(X=1496.07, Y=1280.25, Z=36.68) floor=2.2
+[2026.12.29-09.52.20:743][314]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1478.15, Y=1372.13, Z=39.11) v=V(X=-22.54, Y=248.98) hp=100 ai=3 food=0 motion=Sprint start=6.57 remote=Sprint profile=DA_Rat_Normal_Visual h=V(X=-0.80, Y=9.87, Z=-12.33) footZ=6.6 ear=V(X=1488.67, Y=1381.34, Z=36.44) floor=2.2
+[2026.12.29-09.52.20:945][326]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=987.00, Y=498.00, Z=41.46) v=V(Z=-32.67) hp=100 ai=3 food=0 motion=Jump start=6.77 remote=Jump profile=DA_Rat_Normal_Visual h=V(X=3.17, Y=-9.44, Z=-13.08) footZ=5.5 ear=V(X=979.55, Y=486.44, Z=38.61) floor=0.0
+[2026.12.29-09.52.21:046][332]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=987.00, Y=498.00, Z=39.11) v=V(0) hp=100 ai=3 food=0 motion=Land start=6.87 remote=Land profile=DA_Rat_Normal_Visual h=V(X=2.98, Y=-9.51, Z=-12.71) footZ=4.2 ear=V(X=978.88, Y=486.17, Z=36.06) floor=2.2
+[2026.12.29-09.52.21:344][350]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=987.00, Y=498.00, Z=39.11) v=V(0) hp=100 ai=3 food=0 motion=LookAround start=7.19 remote=LookAround profile=DA_Rat_Normal_Visual h=V(X=3.09, Y=-9.54, Z=-13.19) footZ=3.4 ear=V(X=979.26, Y=485.79, Z=35.80) floor=2.2
+[2026.12.29-09.52.21:911][384]LogMouseMouse: Display: SPACE Shot Front
+[2026.12.29-09.52.23:215][452]LogMouseMouse: Display: SPACE Shot Side
+[2026.12.29-09.52.24:518][520]LogMouseMouse: Display: SPACE Shot Back
+[2026.12.29-09.52.25:989][598]LogMouseMouse: Display: SPACE Shot Scale
+[2026.12.29-09.52.27:929][704]LogMouseMouse: Display: RAT841 route 0 X=760.322 Y=295.069 Z=39.110
+[2026.12.29-09.52.28:995][769]LogMouseMouse: Display: SPACE Shot Table
+[2026.12.29-09.52.29:665][798]LogMouseMouse: Display: RAT841 route 1 X=746.085 Y=626.010 Z=39.110
+[2026.12.29-09.52.31:299][896]LogMouseMouse: Display: RAT841 route 2 X=438.397 Y=630.142 Z=39.110
+[2026.12.29-09.52.33:365][ 20]LogMouseMouse: Display: RAT841 route 3 X=422.190 Y=1045.988 Z=39.110
+[2026.12.29-09.52.36:166][188]LogMouseMouse: Display: RAT841 route 4 X=1020.084 Y=1010.785 Z=39.110
+[2026.12.29-09.52.38:002][298]LogMouseMouse: Display: RAT841 route 5 X=1020.229 Y=652.058 Z=39.110
+[2026.12.29-09.52.39:791][403]LogMouseMouse: Display: RAT841 route 6 X=995.011 Y=301.923 Z=39.110
+[2026.12.29-09.52.41:562][509]LogMouseMouse: Display: RAT841 route 7 X=653.545 Y=282.444 Z=39.110
+[2026.12.29-09.52.43:496][625]LogMouseMouse: Display: RAT841 route 8 X=640.196 Y=-101.035 Z=39.110
+[2026.12.29-09.52.45:441][737]LogMouseMouse: Display: RAT841 route 9 X=640.001 Y=271.669 Z=39.110
+[2026.12.29-09.52.46:241][785]LogMouseMouse: Display: RAT841 route 10 X=2166.000 Y=333.737 Z=39.110
+[2026.12.29-09.52.47:207][844]LogMouseMouse: Display: RAT841 route 11 X=2166.000 Y=184.433 Z=39.110
+[2026.12.29-09.52.47:207][844]LogMouseMouse: Display: SPACE Shot Bed
+[2026.12.29-09.52.48:205][888]LogMouseMouse: Display: RAT841 route 12 X=2166.000 Y=32.420 Z=39.110
+[2026.12.29-09.52.48:538][908]LogMouseMouse: Display: RAT841 seen Idle Turn Run Flee Sprint Jump Land LookAround  paired Idle Turn Run Flee Sprint Jump Land LookAround
+[2026.12.29-09.52.48:538][909]LogMouseMouse: Display: SPACE PASS A101 navigation  stage=7 W=0/0 elapsed=34.4
+
+MilkGameE.log   双人 Listen Server   /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.29-09.51.33:950][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.073毫秒。
+[2026.12.29-09.51.35:280][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.382毫秒。
+[2026.12.29-09.51.35:996][  2]LogMouseMouse: Rat 'BP_A101_Normal_C_2' selected food 'BP_Bread_C_3'.
+[2026.12.29-09.51.36:588][ 32]LogMouseMouse: Rat 'BP_A101_Normal_C_2' picked up food 'BP_Bread_C_3'.
+[2026.12.29-09.51.37:137][ 55]LogMouseMouse: Display: RAT841 food actor=BP_A101_Normal_C_2 chair=A101_KitchenRat carry=BP_Bread_C_3 server=Eat client=Eat
+[2026.12.29-09.51.37:137][ 55]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1118.11, Y=505.82, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Idle start=0.97 remote=Idle profile=DA_Rat_Normal_Visual h=V(X=4.71, Y=-8.82, Z=-12.70) footZ=3.4 ear=V(X=1112.45, Y=492.45, Z=36.09) floor=2.2
+[2026.12.29-09.51.37:137][ 55]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -151.219238 Roll 0.000000
+[2026.12.29-09.51.37:877][ 99]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1118.38, Y=506.32, Z=39.11) v=V(X=16.47, Y=29.90) hp=100 ai=4 food=0 motion=Turn start=2.59 remote=Turn profile=DA_Rat_Normal_Visual h=V(X=6.21, Y=-7.84, Z=-13.20) footZ=3.3 ear=V(X=1115.50, Y=492.70, Z=36.19) floor=2.2
+[2026.12.29-09.51.38:170][117]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1150.43, Y=564.51, Z=39.11) v=V(X=120.63, Y=218.97) hp=100 ai=4 food=0 motion=Run start=2.66 remote=Run profile=DA_Rat_Normal_Visual h=V(X=4.93, Y=8.66, Z=-12.76) footZ=5.2 ear=V(X=1164.70, Y=566.61, Z=35.94) floor=2.2
+[2026.12.29-09.51.39:271][183]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-09.51.39:346][188]LogMouseMouse: Rat 'BP_A101_Normal_C_2' deposited food 'BP_Bread_C_3' in nest 'MouseRatNest_1' (+1.00, total 1.00).
+[2026.12.29-09.51.39:371][189]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-09.51.39:736][211]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.29-09.51.39:838][217]LogMouseMouse: Display: A101 Input Client E 0
+[2026.12.29-09.51.41:571][321]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-09.51.42:205][359]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-09.51.42:771][393]LogMouseMouse: Display: RAT841 pad ready X=1130.000 Y=525.750 Z=7.000 V=X=0.000 Y=687.712 Z=712.146 fan=BP_FirstPersonCharacter_C_1
+[2026.12.29-09.51.42:807][395]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=947.00, Y=491.00, Z=41.46) v=V(Z=-32.67) hp=100 ai=4 food=0 motion=Jump start=7.51 remote=Jump profile=DA_Rat_Normal_Visual h=V(X=2.54, Y=-9.67, Z=-12.85) footZ=5.7 ear=V(X=938.55, Y=479.44, Z=38.48) floor=0.0
+[2026.12.29-09.51.42:907][401]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=947.00, Y=491.00, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Land start=7.61 remote=Land profile=DA_Rat_Normal_Visual h=V(X=2.48, Y=-9.65, Z=-12.71) footZ=4.2 ear=V(X=938.27, Y=479.62, Z=36.06) floor=2.1
+[2026.12.29-09.51.43:637][445]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.29-09.51.43:805][455]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=947.00, Y=505.48, Z=39.11) v=V(Y=409.78) hp=100 ai=0 food=0 motion=Wind start=8.51 remote=Wind profile=DA_Rat_Normal_Visual h=V(X=2.41, Y=-9.63, Z=-12.90) footZ=3.3 ear=V(X=938.00, Y=494.39, Z=35.69) floor=2.1
+[2026.12.29-09.51.43:837][457]LogMouseMouse: Display: SPACE Shot Wind
+[2026.12.29-09.51.44:241][460]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.29-09.51.45:909][559]LogMouseMouse: Display: SPACE Shot Launch
+[2026.12.29-09.51.46:110][561]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1130.00, Y=667.55, Z=224.02) v=V(X=0.00, Y=338.89, Z=430.58) hp=100 ai=0 food=0 motion=Launch start=10.57 remote=Launch profile=DA_Rat_Normal_Visual h=V(X=0.48, Y=9.65, Z=-11.07) footZ=194.4 ear=V(X=1142.55, Y=673.99, Z=221.08) floor=0.0
+[2026.12.29-09.51.46:543][587]LogMouseMouse: Display: SPACE Shot Flight
+[2026.12.29-09.51.47:316][623]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=1130.00, Y=798.54, Z=39.11) v=V(X=0.00, Y=12.25) hp=42 ai=0 food=0 motion=Hit start=12.04 remote=Hit profile=DA_Rat_Normal_Visual h=V(X=0.62, Y=9.77, Z=-11.15) footZ=8.6 ear=V(X=1143.02, Y=805.92, Z=35.88) floor=2.2
+[2026.12.29-09.51.47:316][623]LogMouseMouse: Display: SPACE Shot Hurt
+[2026.12.29-09.51.48:718][697]LogMouseMouse: Display: RAT841 landing pos X=1130.000 Y=798.544 Z=39.110 hp 42.0
+[2026.12.29-09.51.49:186][725]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-09.51.49:286][731]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-09.51.49:885][767]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-09.51.49:987][773]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-09.51.50:386][797]LogMouseMouse: Display: MILK A101_LoungeRat DA_Rat_Normal_Visual pos=V(X=945.17, Y=499.22, Z=44.91) v=V(X=7.48, Y=7.79, Z=34.13) hp=42 ai=0 food=0 motion=Float start=14.88 remote=Float profile=DA_Rat_Normal_Visual h=V(X=0.84, Y=-9.68, Z=-0.83) footZ=25.7 ear=V(X=933.23, Y=490.42, Z=51.69) floor=0.0
+[2026.12.29-09.51.51:152][843]LogMouseMouse: Display: SPACE Shot Bubble
+[2026.12.29-09.51.52:059][887]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1315.00, Y=603.00, Z=40.46) v=V(Z=-32.67) hp=100 ai=4 food=0 motion=Jump start=16.77 remote=Jump profile=DA_Rat_Normal_Visual h=V(X=8.62, Y=5.07, Z=-13.12) footZ=4.7 ear=V(X=1328.14, Y=598.19, Z=37.53) floor=0.0
+[2026.12.29-09.51.52:290][901]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1315.00, Y=603.00, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Land start=16.85 remote=Land profile=DA_Rat_Normal_Visual h=V(X=9.04, Y=5.01, Z=-16.03) footZ=3.3 ear=V(X=1331.44, Y=597.93, Z=31.18) floor=2.2
+[2026.12.29-09.51.52:524][915]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1315.00, Y=603.00, Z=39.11) v=V(0) hp=100 ai=4 food=0 motion=Idle start=17.17 remote=Idle profile=DA_Rat_Normal_Visual h=V(X=8.68, Y=4.97, Z=-12.88) footZ=3.3 ear=V(X=1328.35, Y=597.87, Z=36.13) floor=2.2
+[2026.12.29-09.51.52:758][929]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1359.95, Y=603.00, Z=64.63) v=V(X=619.90, Z=349.59) hp=100 ai=0 food=0 motion=Launch start=17.44 remote=Launch profile=DA_Rat_Normal_Visual h=V(X=8.57, Y=4.57, Z=-11.49) footZ=33.4 ear=V(X=1371.88, Y=595.93, Z=61.82) floor=0.0
+[2026.12.29-09.51.52:825][933]LogMouseMouse: Display: RAT841 airborne wall Health=62.29 V=X=-0.000 Y=-0.000 Z=284.258 at X=1384.835 Y=603.000 Z=85.692
+[2026.12.29-09.51.52:992][943]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1384.83, Y=603.00, Z=119.47) v=V(Z=120.82) hp=62 ai=0 food=0 motion=Hit start=17.54 remote=Hit profile=DA_Rat_Normal_Visual h=V(X=-5.38, Y=4.62, Z=-14.88) footZ=83.7 ear=V(X=1382.15, Y=594.98, Z=112.01) floor=0.0
+[2026.12.29-09.51.53:025][945]LogMouseMouse: Display: SPACE Shot Wall
+[2026.12.29-09.51.53:234][947]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1384.83, Y=603.00, Z=120.02) v=V(Z=-116.26) hp=62 ai=0 food=0 motion=Launch start=17.96 remote=Launch profile=DA_Rat_Normal_Visual h=V(X=-5.46, Y=4.77, Z=-11.66) footZ=89.3 ear=V(X=1381.38, Y=596.22, Z=117.57) floor=0.0
+[2026.12.29-09.51.53:700][975]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1384.83, Y=603.00, Z=39.11) v=V(0) hp=62 ai=0 food=0 motion=Land start=18.28 remote=Land profile=DA_Rat_Normal_Visual h=V(X=-4.70, Y=5.01, Z=-15.89) footZ=3.3 ear=V(X=1387.41, Y=597.93, Z=31.44) floor=2.2
+[2026.12.29-09.51.53:932][989]LogMouseMouse: Display: MILK A101_KitchenRat DA_Rat_Normal_Visual pos=V(X=1384.83, Y=603.00, Z=39.11) v=V(0) hp=62 ai=0 food=0 motion=Idle start=18.59 remote=Idle profile=DA_Rat_Normal_Visual h=V(X=-5.05, Y=4.98, Z=-12.90) footZ=3.3 ear=V(X=1384.46, Y=597.89, Z=36.14) floor=2.2
+[2026.12.29-09.51.54:700][ 35]LogMouseMouse: Display: RAT841 seen Idle Turn Run Jump Land Wind Launch Hit Float  paired Idle Turn Run Jump Land Wind Launch Hit Float
+[2026.12.29-09.51.54:700][ 36]LogMouseMouse: Display: SPACE PASS Client fan, Host board, bubble, separate wall hit  stage=17 W=0/0 elapsed=19.4

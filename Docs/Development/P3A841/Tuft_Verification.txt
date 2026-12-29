@@ -1,0 +1,161 @@
+P3-A8.4.1 绒团鼠 | Blender 5.3.1 / UE 5.6.1 Win64 | 2026-12-29
+以下为本次本机日志及 Automation index.json 摘录。PIE 使用程序输入、临时摆位和固定相机。
+
+Saved/Temp/Rat841/TuftF.log
+Info: Saved as "Rat_Normal.blend"
+Tuft {'blades': 18608, 'bones': 35, 'objects': 40, 'vertices': 72798, 'triangles': 52400, 'weighted': 3, 'uv': 125244, 'clips': {'Idle': 72, 'Walk': 22, 'Run': 12, 'Sprint': 9, 'Flee': 9, 'Turn': 10, 'Eat': 32, 'LookAround': 52, 'Jump': 16, 'Land': 10, 'Hit': 12, 'Launch': 20, 'Float': 48, 'Wind': 16, 'Rest': 66}}
+
+Saved/Temp/Rat841/TuftfitF.log
+SIZE Standard xyz span [60.74567011 90.36496782 56.14428467] torso width 30.15711691436985
+BOWL clearance {'Eat': 0.752, 'Flee': 1.44, 'Float': 0.962, 'Hit': 1.083, 'Idle': 0.992, 'Jump': 1.151, 'Land': 1.151, 'Launch': 0.962, 'LookAround': 0.836, 'Rest': 1.991, 'Run': 1.443, 'Sprint': 1.742, 'Turn': 1.012, 'Walk': 1.443, 'Wind': 0.998}
+FIT Standard 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 3.1339 45.3144 73.4661
+SIZE Wide xyz span [60.74567011 90.36496782 54.34428538] torso width 37.696396403625336
+FIT Wide 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 1.3339 46.0389 71.6661
+SIZE Small xyz span [52.24127629 77.71387233 48.28408482] torso width 24.379013341404608
+FIT Small 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 2.6952 41.3821 63.1808
+
+Saved/Logs/TuftFinalImport.log
+[2026.12.29-14.04.35:682][  0]LogPython: RAT841 visual refresh {'AS_Rat_Hit', 'AS_Rat_Eat', 'AS_Rat_Land', 'AS_Rat_Idle', 'AS_Rat_Flee', 'AS_Rat_Jump', 'SK_Rat_Normal', 'AS_Rat_LookAround', 'AS_Rat_Wind', 'AS_Rat_Float', 'AS_Rat_Launch'} <Object '/Game/MouseGame/Characters/Rats/Normal/Skeleton/SKEL_Rat.SKEL_Rat' (0x000002D92291F000) Class 'Skeleton'>
+[2026.12.29-14.04.35:682][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+Saved/Logs/TuftSolo.log
+[2026.12.29-14.05.12:919][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.09毫秒。
+[2026.12.29-14.05.15:197][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时4.013毫秒。
+[2026.12.29-14.05.15:962][  1]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -180.000000 Roll 0.000000
+[2026.12.29-14.05.23:111][245]LogMouseMouse: Display: RAT841 FIT DA_Rat_Normal_Visual r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=12.823 head=X=926.047 Y=474.137 Z=26.502 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.000 Y=1.000 Z=1.000
+[2026.12.29-14.05.23:111][246]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Wide r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=11.023 head=X=1033.047 Y=474.137 Z=24.702 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.250 Y=1.000 Z=1.000
+[2026.12.29-14.05.23:111][246]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Small r=14.28 h=36.96 zroot=0.150 zPaw=2.902 zTail=11.048 head=X=1140.041 Y=475.518 Z=22.812 scale=X=0.860 Y=0.860 Z=0.860 torso=X=0.808 Y=0.860 Z=0.860
+[2026.12.29-14.05.26:270][391]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Normal_Visual pos=X=889.294 Y=665.489 Z=39.110 yaw=38.4
+[2026.12.29-14.05.26:272][391]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Wide pos=X=996.294 Y=665.489 Z=39.110 yaw=38.4
+[2026.12.29-14.05.26:273][391]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Small pos=X=1103.294 Y=665.489 Z=39.110 yaw=38.4
+[2026.12.29-14.05.27:504][465]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Normal_Visual state=Float shellr=47.31 head=X=6.801 Y=6.491 Z=-2.800 tail=X=-37.175 Y=-10.297 Z=-14.148 valid=1
+[2026.12.29-14.05.27:505][465]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Wide state=Float shellr=47.31 head=X=6.802 Y=6.491 Z=-4.600 tail=X=-37.175 Y=-10.297 Z=-15.948 valid=1
+[2026.12.29-14.05.27:505][465]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Small state=Float shellr=47.31 head=X=5.849 Y=5.583 Z=-7.862 tail=X=-31.971 Y=-8.855 Z=-17.621 valid=1
+[2026.12.29-14.05.39:953][197]LogMouseMouse: Display: RAT841 caught Rat.Normal 3E072A484A84A25568444BBC1669338F profile=DA_Rat_Normal_Visual motion=Rest pos=X=832.028 Y=409.732 Z=16.000 root=X=833.226 Y=409.732 Z=0.045
+[2026.12.29-14.05.39:953][197]LogMouseMouse: Display: RAT841 caught Rat.Normal 24BDEAEF49FF8E96A5FDCDAB6EA6AE78 profile=DA_Rat_Fit_Small motion=Rest pos=X=1082.871 Y=409.732 Z=15.550 root=X=1082.880 Y=409.732 Z=-0.450
+[2026.12.29-14.05.39:953][197]LogMouseMouse: Display: RAT841 caught Rat.Normal 34F4905048DDD697E9A21180F1E8FC64 profile=DA_Rat_Fit_Wide motion=Rest pos=X=977.229 Y=409.732 Z=16.920 root=X=976.682 Y=409.732 Z=0.930
+[2026.12.29-14.05.39:953][198]LogMouseMouse: Display: RAT841 linked cards 3
+[2026.12.29-14.05.40:677][227]LogMouseMouse: Display: RAT841 seen Idle Turn LookAround Jump Land Run Float  paired
+[2026.12.29-14.05.40:677][228]LogMouseMouse: Display: SPACE PASS three variants with sight, navigation, shell, overlap and body  stage=9 W=0/0 elapsed=25.5
+
+Saved/Logs/TuftMovie.log
+[2026.12.29-14.06.06:158][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.128毫秒。
+[2026.12.29-14.06.08:313][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.541毫秒。
+[2026.12.29-14.06.09:096][  1]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -180.000000 Roll 0.000000
+[2026.12.29-14.06.10:662][ 50]LogMouseMouse: Display: RAT841 LIVE 0 0.369 Idle
+[2026.12.29-14.06.11:321][ 51]LogMouseMouse: Display: RAT841 LIVE 1 0.471 Idle
+[2026.12.29-14.06.20:046][126]LogMouseMouse: Display: RAT841 LIVE 33 2.565 Idle
+[2026.12.29-14.06.20:311][128]LogMouseMouse: Display: RAT841 LIVE 34 2.628 LookAround
+[2026.12.29-14.06.23:109][161]LogMouseMouse: Display: RAT841 LIVE 44 3.301 LookAround
+[2026.12.29-14.06.27:262][208]LogMouseMouse: Display: RAT841 LIVE 59 4.298 LookAround
+[2026.12.29-14.06.27:530][210]LogMouseMouse: Display: RAT841 LIVE 60 4.361 Idle
+[2026.12.29-14.06.28:946][226]LogMouseMouse: Display: RAT841 LIVE 65 4.701 Idle
+[2026.12.29-14.06.29:928][271]LogMouseMouse: Display: RAT841 seen Idle Turn LookAround  paired
+[2026.12.29-14.06.29:928][272]LogMouseMouse: Display: SPACE PASS sequence  stage=89 W=0/0 elapsed=21.6
+
+Saved/Logs/TuftFit.log
+[2026.12.29-14.06.55:230][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.104毫秒。
+[2026.12.29-14.06.57:361][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.791毫秒。
+[2026.12.29-14.07.00:849][ 25]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -137.118805 Roll 0.000000
+[2026.12.29-14.07.09:151][ 71]LogMouseMouse: Display: RAT841 FIT DA_Rat_Normal_Visual r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=12.836 head=X=925.941 Y=474.147 Z=26.591 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.000 Y=1.000 Z=1.000
+[2026.12.29-14.07.09:151][ 71]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Wide r=14.28 h=36.96 zroot=0.150 zPaw=3.350 zTail=11.036 head=X=1032.941 Y=474.147 Z=24.791 scale=X=1.000 Y=1.000 Z=1.000 torso=X=1.250 Y=1.000 Z=1.000
+[2026.12.29-14.07.09:151][ 71]LogMouseMouse: Display: RAT841 FIT DA_Rat_Fit_Small r=14.28 h=36.96 zroot=0.150 zPaw=2.902 zTail=11.060 head=X=1139.950 Y=475.527 Z=22.889 scale=X=0.860 Y=0.860 Z=0.860 torso=X=0.808 Y=0.860 Z=0.860
+[2026.12.29-14.07.12:555][ 92]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Normal_Visual pos=X=887.701 Y=673.367 Z=39.110 yaw=10.6
+[2026.12.29-14.07.12:556][ 92]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Wide pos=X=994.701 Y=673.367 Z=39.110 yaw=10.6
+[2026.12.29-14.07.12:556][ 92]LogMouseMouse: Display: RAT841 MOVED DA_Rat_Fit_Small pos=X=1101.701 Y=673.367 Z=39.110 yaw=10.6
+[2026.12.29-14.07.13:843][102]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Normal_Visual state=Float shellr=47.31 head=X=9.048 Y=2.557 Z=-2.791 tail=X=-37.434 Y=8.319 Z=-14.148 valid=1
+[2026.12.29-14.07.13:844][102]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Wide state=Float shellr=47.31 head=X=9.048 Y=2.557 Z=-4.591 tail=X=-37.434 Y=8.319 Z=-15.948 valid=1
+[2026.12.29-14.07.13:844][102]LogMouseMouse: Display: RAT841 FLOAT DA_Rat_Fit_Small state=Float shellr=47.31 head=X=7.782 Y=2.199 Z=-7.855 tail=X=-32.193 Y=7.154 Z=-17.621 valid=1
+[2026.12.29-14.07.26:504][195]LogMouseMouse: Display: RAT841 caught Rat.Normal 3DD38249490A690AB22ABCBF15187055 profile=DA_Rat_Normal_Visual motion=Rest pos=X=884.000 Y=378.908 Z=17.520 root=X=884.000 Y=378.908 Z=1.520
+[2026.12.29-14.07.26:504][195]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-14.07.26:504][195]LogMouseMouse: Display: RAT841 caught Rat.Normal C028B3594748FB7B573C57B8A8926D29 profile=DA_Rat_Fit_Small motion=Rest pos=X=1104.715 Y=378.908 Z=12.742 root=X=1108.204 Y=378.908 Z=-2.873
+[2026.12.29-14.07.26:504][195]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-14.07.26:505][196]LogMouseMouse: Display: RAT841 caught Rat.Normal 741955E64982A80941D1EBB3C373533D profile=DA_Rat_Fit_Wide motion=Rest pos=X=997.715 Y=378.908 Z=12.742 root=X=1001.204 Y=378.908 Z=-2.873
+[2026.12.29-14.07.26:505][196]LogMouseMouse: Display: RAT841 remote Rest 1
+[2026.12.29-14.07.26:505][196]LogMouseMouse: Display: RAT841 linked cards 3
+[2026.12.29-14.07.27:379][199]LogMouseMouse: Display: RAT841 seen Idle Turn LookAround Jump Land Run Float  paired Idle Turn LookAround Jump Land Run Float
+[2026.12.29-14.07.27:379][199]LogMouseMouse: Display: SPACE PASS three variants with sight, navigation, shell, overlap and body  stage=9 W=0/0 elapsed=30.0
+
+Saved/Logs/TuftTools.log
+[2026.12.29-14.07.52:165][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.111毫秒。
+[2026.12.29-14.07.54:133][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.286毫秒。
+[2026.12.29-14.07.56:792][ 44]LogMouseMouse: Display: RAT841 food actor=BP_A101_Normal_C_2 chair=A101_KitchenRat carry=BP_Bread_C_3 server=Eat client=Eat
+[2026.12.29-14.07.56:792][ 44]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -135.526672 Roll 0.000000
+[2026.12.29-14.07.58:968][ 67]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-14.07.59:492][ 73]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.29-14.08.01:368][ 95]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-14.08.02:670][110]LogMouseMouse: Display: RAT841 pad ready X=1130.002 Y=525.750 Z=7.000 V=X=0.005 Y=687.712 Z=712.146 fan=BP_FirstPersonCharacter_C_1
+[2026.12.29-14.08.03:629][120]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.29-14.08.09:258][166]LogMouseMouse: Display: RAT841 landing pos X=1130.004 Y=796.851 Z=39.110 hp 42.4
+[2026.12.29-14.08.09:747][171]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-14.08.10:557][179]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-14.08.13:721][204]LogMouseMouse: Display: RAT841 airborne wall Health=73.09 V=X=-0.000 Y=-0.000 Z=204.308 at X=1384.990 Y=603.000 Z=104.458
+[2026.12.29-14.08.15:531][221]LogMouseMouse: Display: RAT841 seen Idle Run Jump Land Wind Launch Hit Turn Float  paired Idle Run Jump Land Wind Launch Hit Turn Float
+[2026.12.29-14.08.15:531][221]LogMouseMouse: Display: SPACE PASS Client fan, Host board, bubble, separate wall hit  stage=17 W=0/0 elapsed=21.4
+
+Saved/Logs/TuftRoute.log
+[2026.12.29-14.08.39:139][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.088毫秒。
+[2026.12.29-14.08.40:887][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.939毫秒。
+[2026.12.29-14.08.43:480][ 47]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -142.537018 Roll 0.000000
+[2026.12.29-14.08.55:736][157]LogMouseMouse: Display: RAT841 route 0 X=757.271 Y=294.415 Z=39.110
+[2026.12.29-14.08.57:704][176]LogMouseMouse: Display: RAT841 route 1 X=746.002 Y=638.779 Z=39.110
+[2026.12.29-14.08.59:472][195]LogMouseMouse: Display: RAT841 route 2 X=429.048 Y=630.029 Z=39.110
+[2026.12.29-14.09.01:664][219]LogMouseMouse: Display: RAT841 route 3 X=422.084 Y=1050.924 Z=39.110
+[2026.12.29-14.09.04:540][252]LogMouseMouse: Display: RAT841 route 4 X=1021.042 Y=1010.735 Z=39.110
+[2026.12.29-14.09.06:365][312]LogMouseMouse: Display: RAT841 route 5 X=1020.268 Y=650.253 Z=39.110
+[2026.12.29-14.09.08:169][420]LogMouseMouse: Display: RAT841 route 6 X=994.682 Y=297.345 Z=39.110
+[2026.12.29-14.09.09:950][526]LogMouseMouse: Display: RAT841 route 7 X=649.927 Y=282.313 Z=39.110
+[2026.12.29-14.09.11:905][638]LogMouseMouse: Display: RAT841 route 8 X=640.135 Y=-106.698 Z=39.110
+[2026.12.29-14.09.13:834][753]LogMouseMouse: Display: RAT841 route 9 X=640.002 Y=269.749 Z=39.110
+[2026.12.29-14.09.14:635][800]LogMouseMouse: Display: RAT841 route 10 X=2166.000 Y=333.727 Z=39.110
+[2026.12.29-14.09.15:605][858]LogMouseMouse: Display: RAT841 route 11 X=2166.000 Y=184.449 Z=39.110
+[2026.12.29-14.09.16:573][904]LogMouseMouse: Display: RAT841 route 12 X=2166.000 Y=38.438 Z=39.110
+[2026.12.29-14.09.16:904][924]LogMouseMouse: Display: RAT841 seen Idle Run Flee Sprint Jump Land LookAround Turn  paired Idle Run Flee Sprint Jump Land LookAround Turn
+[2026.12.29-14.09.16:904][924]LogMouseMouse: Display: SPACE PASS A101 navigation  stage=7 W=0/0 elapsed=36.0
+
+Saved/Temp/Rat841/TuftEditorFinal.log
+Result: Succeeded
+Total execution time: 44.72 seconds
+
+Saved/Automation/TuftAll/index.json   succeeded=53   succeededWithWarnings=12   failed=1   notRun=0
+Saved/Logs/TuftAll.log
+[2026.12.29-14.10.43:601][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.10.43:601][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.10.52:936][304]LogAutomationCommandLine: Display: Found 66 automation tests based on 'MouseMouse'
+[2026.12.29-14.10.59:332][409]LogAutomationController: Error: Test Completed. Result={失败} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.29-14.10.59:333][409]LogAutomationController: Error: Expected 'Wrap passenger' to be true. [D:\Code_UE\MouseMouse\Source\MouseMouse\Tests\MouseLaunchPadTests.cpp(107)]
+[2026.12.29-14.11.00:970][436]LogAutomationController: Display: Test Completed. Result={成功} Name={FitBubbleAndCapture} Path={MouseMouse.P3A841.FitBubbleAndCapture}
+[2026.12.29-14.11.01:004][438]LogAutomationController: Display: Test Completed. Result={成功} Name={RigAndActions} Path={MouseMouse.P3A841.RigAndActions}
+[2026.12.29-14.11.02:150][448]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+
+Saved/Automation/TuftPad/index.json   succeeded=1   succeededWithWarnings=0   failed=0   notRun=0
+Saved/Logs/TuftPad.log
+[2026.12.29-14.12.25:736][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.12.25:736][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.12.34:545][304]LogAutomationCommandLine: Display: Found 1 automation tests based on 'MouseMouse.P3A7.DeployContactAndRecovery'
+[2026.12.29-14.12.34:762][306]LogAutomationController: Display: Test Completed. Result={成功} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.29-14.12.34:769][308]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+
+Saved/Automation/TuftAllAgain/index.json   succeeded=54   succeededWithWarnings=12   failed=0   notRun=0
+Saved/Logs/TuftAllAgain.log
+[2026.12.29-14.12.50:094][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.12.50:094][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.12.58:648][304]LogAutomationCommandLine: Display: Found 66 automation tests based on 'MouseMouse'
+[2026.12.29-14.13.04:176][411]LogAutomationController: Display: Test Completed. Result={成功} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.29-14.13.05:523][435]LogAutomationController: Display: Test Completed. Result={成功} Name={FitBubbleAndCapture} Path={MouseMouse.P3A841.FitBubbleAndCapture}
+[2026.12.29-14.13.05:547][437]LogAutomationController: Display: Test Completed. Result={成功} Name={RigAndActions} Path={MouseMouse.P3A841.RigAndActions}
+[2026.12.29-14.13.06:514][446]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+
+TuftAllAgain | tests with warnings
+MouseMouse.P1.CaptureValidationAndRoundGates  warnings=1
+MouseMouse.P2B.EmptyRatId  warnings=1
+MouseMouse.P2D.RejectedFilesArePreserved  warnings=4
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave  warnings=1
+MouseMouse.P3A2.DismantleInterruptionsAndContention  warnings=1
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery  warnings=1
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction  warnings=1
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce  warnings=1
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply  warnings=1
+MouseMouse.RatAI.AlternateHomeRoute  warnings=1
+MouseMouse.RatAI.BlockedHomeAndRecovery  warnings=1
+MouseMouse.RatAI.WanderAndFood  warnings=2

@@ -9,6 +9,7 @@ class AMouseMouseGameState;
 class AMouseRatPressActor;
 class UMouseBubbleVisualComponent;
 class UMouseWorldStatusComponent;
+class UMouseRatVisual;
 
 UENUM(BlueprintType)
 enum class ERatBodyProcessingState : uint8
@@ -57,6 +58,9 @@ private:
 	friend class AMouseRatCharacter;
 	friend class AMouseRatPressActor;
 	friend class AMouseMouseGameState;
+
+	UPROPERTY(VisibleAnywhere, Category="Rat Body")
+	TObjectPtr<UMouseRatVisual> RatVisual;
 
 	bool InitializeCaptureBody(const FCapturedRatBodyData& Data, ERatCapturedLifeState InLifeState);
 	bool TryBeginProcessing(AMouseRatPressActor& Press);

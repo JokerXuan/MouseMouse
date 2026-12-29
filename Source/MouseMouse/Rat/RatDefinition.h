@@ -8,6 +8,7 @@
 #include "RatDefinition.generated.h"
 
 class UTexture2D;
+class UMouseRatVisualProfile;
 
 UENUM(BlueprintType)
 enum class ERatRarity : uint8
@@ -79,6 +80,9 @@ class MOUSEMOUSE_API URatDefinition : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition")
 	FName RatId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition|Appearance")
+	TObjectPtr<UMouseRatVisualProfile> VisualProfile;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rat Definition")
 	FText DisplayName;

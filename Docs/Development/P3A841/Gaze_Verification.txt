@@ -1,0 +1,414 @@
+P3-A8.4.1 绒团鼠 · 玩家注视和毛流 | UE 5.6.1 Win64 | Blender 5.3.1 | 2026-12-29
+本机日志摘录。A101 同进程双人 Listen Server，脚本输入和旁观相机。前三段为视频取材顺序。
+Watch 和 Cross 停用测试鼠的位移，Glance 在初始摆位后自由移动。T 为游戏秒数。
+paired=1 表示两端指向同一 Client，yaw 与 remoteYaw 为局部控制角度，eye 为水平输入。
+noseX、dot 以头骨到两眼中点估计朝向，dot 参照鼠到玩家中心方向，不能作为眼球精度。
+
+Saved\Temp\Rat841\GazeB.log
+Tuft {'blades': 18608, 'bones': 35, 'objects': 40, 'vertices': 72454, 'triangles': 51728, 'weighted': 3, 'uv': 123804, 'clips': {'Idle': 72, 'Walk': 22, 'Run': 12, 'Sprint': 9, 'Flee': 9, 'Turn': 10, 'Eat': 32, 'LookAround': 52, 'Jump': 16, 'Land': 10, 'Hit': 12, 'Launch': 20, 'Float': 48, 'Wind': 16, 'Rest': 66}}
+
+Saved\Temp\Rat841\GazeFitB.log
+BOWL clearance {'Eat': 0.752, 'Flee': 1.44, 'Float': 0.962, 'Hit': 1.083, 'Idle': 0.992, 'Jump': 1.151, 'Land': 1.151, 'Launch': 0.962, 'LookAround': 0.836, 'Rest': 1.991, 'Run': 1.443, 'Sprint': 1.742, 'Turn': 1.012, 'Walk': 1.443, 'Wind': 0.998}
+FIT Standard 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 3.1339 45.3144 73.0977
+FIT Wide 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 1.3339 46.0389 71.2977
+FIT Small 406 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 2.6952 41.3821 62.864
+
+Saved\Temp\Rat841\Gaze_A101.log
+Encoded 267 11571185
+Decoded 267 1600 902
+
+Saved\Logs\GazeImportB.log
+[2026.12.29-14.33.46:661][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+Saved\Logs\GazeClose.log
+[2026.12.29-14.34.56:683][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.107毫秒。
+[2026.12.29-14.34.58:620][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时4.253毫秒。
+[2026.12.29-14.35.01:351][ 39]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch 0.000000 Yaw 136.802490 Roll 0.000000
+[2026.12.29-14.35.01:351][ 39]LogMouseMouse: Display: GAZE mode=Watch owner=BP_FirstPersonCharacter_C_1 radius=295.00 loc=X=987.000 Y=500.000 Z=39.110
+[2026.12.29-14.35.02:946][ 55]LogMouseMouse: Display: GAZE 000 T=0.222 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.290 dot=0.905 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.03:592][ 57]LogMouseMouse: Display: GAZE 001 T=0.289 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.002 dot=0.745 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.04:005][ 59]LogMouseMouse: Display: GAZE 002 T=0.344 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.017 dot=0.733 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.04:383][ 61]LogMouseMouse: Display: GAZE 003 T=0.396 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.011 dot=0.737 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.04:786][ 63]LogMouseMouse: Display: GAZE 004 T=0.451 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.007 dot=0.740 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.05:162][ 65]LogMouseMouse: Display: GAZE 005 T=0.501 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.003 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.05:549][ 67]LogMouseMouse: Display: GAZE 006 T=0.554 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.001 dot=0.743 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.05:932][ 69]LogMouseMouse: Display: GAZE 007 T=0.605 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.002 dot=0.743 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.06:314][ 71]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.35.06:430][ 73]LogMouseMouse: Display: GAZE 008 T=0.661 Idle playerX=783.01 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.003 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.06:885][ 75]LogMouseMouse: Display: GAZE 009 T=0.728 Idle playerX=783.51 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.001 dot=0.739 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.07:286][ 77]LogMouseMouse: Display: GAZE 010 T=0.782 Idle playerX=786.59 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.003 dot=0.740 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.07:655][ 80]LogMouseMouse: Display: GAZE 011 T=0.832 Idle playerX=791.74 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.010 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.08:040][ 82]LogMouseMouse: Display: GAZE 012 T=0.884 Idle playerX=798.97 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.020 dot=0.746 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.08:526][ 85]LogMouseMouse: Display: GAZE 013 T=0.939 Idle playerX=819.86 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.035 dot=0.772 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.08:976][ 87]LogMouseMouse: Display: GAZE 014 T=1.006 Idle playerX=825.49 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.057 dot=0.769 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.09:355][ 90]LogMouseMouse: Display: GAZE 015 T=1.057 Idle playerX=839.90 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.075 dot=0.785 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.09:731][ 91]LogMouseMouse: Display: GAZE 016 T=1.108 Idle playerX=856.38 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.092 dot=0.806 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.35.10:206][ 95]LogMouseMouse: Display: GAZE 017 T=1.163 Flee playerX=894.00 ratX=987.00 ratY=500.00 yaw=0.9 eye=0.462 pitch=0.8 ear=8.9 sniff=5.1 noseX=-0.003 dot=0.915 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=5.6
+[2026.12.29-14.35.10:652][ 98]LogMouseMouse: Display: GAZE 018 T=1.228 Flee playerX=902.09 ratX=987.00 ratY=500.00 yaw=7.6 eye=0.360 pitch=7.5 ear=2.0 sniff=-3.6 noseX=-0.113 dot=0.936 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=11.1
+[2026.12.29-14.35.11:019][100]LogMouseMouse: Display: GAZE 019 T=1.278 Flee playerX=921.16 ratX=987.00 ratY=500.00 yaw=10.5 eye=0.235 pitch=11.9 ear=-1.4 sniff=-7.0 noseX=-0.150 dot=0.935 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=11.3
+[2026.12.29-14.35.11:411][101]LogMouseMouse: Display: GAZE 020 T=1.329 Flee playerX=940.23 ratX=987.00 ratY=500.00 yaw=10.1 eye=0.134 pitch=13.9 ear=8.5 sniff=3.8 noseX=-0.141 dot=0.930 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=10.3
+[2026.12.29-14.35.11:888][106]LogMouseMouse: Display: GAZE 021 T=1.385 Flee playerX=979.06 ratX=987.00 ratY=500.00 yaw=7.4 eye=0.039 pitch=14.8 ear=14.4 sniff=5.7 noseX=-0.103 dot=0.924 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=6.6
+[2026.12.29-14.35.12:344][108]LogMouseMouse: Display: GAZE 022 T=1.451 Flee playerX=987.34 ratX=987.00 ratY=500.00 yaw=3.0 eye=-0.036 pitch=15.0 ear=4.0 sniff=-5.9 noseX=-0.042 dot=0.925 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.6
+[2026.12.29-14.35.12:736][109]LogMouseMouse: Display: GAZE 023 T=1.503 Flee playerX=1006.41 ratX=987.00 ratY=500.00 yaw=-0.7 eye=-0.088 pitch=14.9 ear=-2.0 sniff=-2.0 noseX=0.009 dot=0.925 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.6
+[2026.12.29-14.35.13:126][111]LogMouseMouse: Display: GAZE 024 T=1.556 LookAround playerX=1025.48 ratX=987.00 ratY=500.00 yaw=-4.5 eye=-0.138 pitch=17.0 ear=-1.6 sniff=4.4 noseX=0.078 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-6.0
+[2026.12.29-14.35.13:506][113]LogMouseMouse: Display: GAZE 025 T=1.607 LookAround playerX=1044.55 ratX=987.00 ratY=500.00 yaw=-8.2 eye=-0.185 pitch=17.9 ear=-1.9 sniff=1.0 noseX=0.136 dot=0.913 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-9.9
+[2026.12.29-14.35.13:900][115]LogMouseMouse: Display: GAZE 026 T=1.660 LookAround playerX=1063.62 ratX=987.00 ratY=500.00 yaw=-12.0 eye=-0.230 pitch=18.0 ear=-4.5 sniff=-2.9 noseX=0.182 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-13.1
+[2026.12.29-14.35.14:367][120]LogMouseMouse: Display: GAZE 027 T=1.716 LookAround playerX=1103.11 ratX=987.00 ratY=500.00 yaw=-16.2 eye=-0.299 pitch=17.8 ear=-5.0 sniff=-0.1 noseX=0.230 dot=0.889 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-17.3
+[2026.12.29-14.35.14:749][123]LogMouseMouse: Display: GAZE 028 T=1.775 LookAround playerX=1112.14 ratX=987.00 ratY=500.00 yaw=-20.5 eye=-0.336 pitch=17.2 ear=-3.1 sniff=2.3 noseX=0.274 dot=0.890 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-21.7
+[2026.12.29-14.35.15:074][124]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.35.15:196][127]LogMouseMouse: Display: GAZE 029 T=1.829 LookAround playerX=1151.45 ratX=987.00 ratY=500.00 yaw=-24.2 eye=-0.390 pitch=16.6 ear=-2.6 sniff=-0.8 noseX=0.311 dot=0.872 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-24.9
+[2026.12.29-14.35.15:586][130]LogMouseMouse: Display: GAZE 030 T=1.888 LookAround playerX=1157.64 ratX=987.00 ratY=500.00 yaw=-27.7 eye=-0.410 pitch=15.8 ear=-3.5 sniff=-2.6 noseX=0.346 dot=0.879 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-28.3
+[2026.12.29-14.35.16:034][134]LogMouseMouse: Display: GAZE 031 T=1.942 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-29.6 eye=-0.407 pitch=15.4 ear=-3.7 sniff=2.3 noseX=0.362 dot=0.886 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-30.0
+[2026.12.29-14.35.16:413][136]LogMouseMouse: Display: GAZE 032 T=2.000 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-30.5 eye=-0.394 pitch=15.2 ear=-3.2 sniff=2.9 noseX=0.368 dot=0.893 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-30.6
+[2026.12.29-14.35.16:846][141]LogMouseMouse: Display: GAZE 033 T=2.052 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-30.8 eye=-0.388 pitch=15.1 ear=-3.1 sniff=-4.2 noseX=0.367 dot=0.898 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-30.9
+[2026.12.29-14.35.17:229][143]LogMouseMouse: Display: GAZE 034 T=2.110 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.0 eye=-0.384 pitch=15.1 ear=-3.0 sniff=-2.3 noseX=0.362 dot=0.900 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.1
+[2026.12.29-14.35.17:619][147]LogMouseMouse: Display: GAZE 035 T=2.160 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.1 eye=-0.383 pitch=15.0 ear=-2.3 sniff=5.4 noseX=0.357 dot=0.903 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.1
+[2026.12.29-14.35.18:052][151]LogMouseMouse: Display: GAZE 036 T=2.218 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.382 pitch=15.0 ear=-1.2 sniff=1.3 noseX=0.353 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.18:426][153]LogMouseMouse: Display: GAZE 037 T=2.271 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.382 pitch=15.0 ear=-0.5 sniff=-5.6 noseX=0.350 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.18:890][158]LogMouseMouse: Display: GAZE 038 T=2.327 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.382 pitch=15.0 ear=-0.5 sniff=0.1 noseX=0.350 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.19:250][161]LogMouseMouse: Display: GAZE 039 T=2.383 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.381 pitch=15.0 ear=-1.1 sniff=4.2 noseX=0.355 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.19:677][171]LogMouseMouse: Display: GAZE 040 T=2.439 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.381 pitch=15.0 ear=-2.1 sniff=-1.2 noseX=0.368 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.20:102][179]LogMouseMouse: Display: GAZE 041 T=2.496 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.381 pitch=15.0 ear=-2.4 sniff=-2.3 noseX=0.395 dot=0.916 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.20:502][187]LogMouseMouse: Display: GAZE 042 T=2.551 LookAround playerX=1162.90 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.381 pitch=15.0 ear=-1.4 sniff=1.4 noseX=0.433 dot=0.932 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.20:773][189]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.35.20:920][196]LogMouseMouse: Display: GAZE 043 T=2.607 LookAround playerX=1162.63 ratX=987.00 ratY=500.00 yaw=-31.2 eye=-0.381 pitch=15.0 ear=-2.0 sniff=1.3 noseX=0.438 dot=0.916 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.2
+[2026.12.29-14.35.21:317][204]LogMouseMouse: Display: GAZE 044 T=2.661 LookAround playerX=1157.83 ratX=987.00 ratY=500.00 yaw=-31.1 eye=-0.375 pitch=15.0 ear=-4.7 sniff=-1.7 noseX=0.454 dot=0.916 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-31.0
+[2026.12.29-14.35.21:750][214]LogMouseMouse: Display: GAZE 045 T=2.719 LookAround playerX=1146.98 ratX=987.00 ratY=500.00 yaw=-30.4 eye=-0.354 pitch=15.2 ear=-6.5 sniff=-0.9 noseX=0.463 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-30.4
+[2026.12.29-14.35.22:160][223]LogMouseMouse: Display: GAZE 046 T=2.774 LookAround playerX=1131.29 ratX=987.00 ratY=500.00 yaw=-29.2 eye=-0.323 pitch=15.4 ear=-5.4 sniff=3.1 noseX=0.455 dot=0.924 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-29.1
+[2026.12.29-14.35.22:545][231]LogMouseMouse: Display: GAZE 047 T=2.826 LookAround playerX=1111.44 ratX=987.00 ratY=500.00 yaw=-27.4 eye=-0.283 pitch=15.8 ear=-3.0 sniff=0.7 noseX=0.432 dot=0.925 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-27.6
+[2026.12.29-14.35.22:953][240]LogMouseMouse: Display: GAZE 048 T=2.882 LookAround playerX=1085.16 ratX=987.00 ratY=500.00 yaw=-24.4 eye=-0.220 pitch=16.4 ear=-0.4 sniff=-4.7 noseX=0.387 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-24.4
+[2026.12.29-14.35.23:377][250]LogMouseMouse: Display: GAZE 049 T=2.939 LookAround playerX=1053.63 ratX=987.00 ratY=500.00 yaw=-20.3 eye=-0.138 pitch=17.0 ear=1.8 sniff=0.8 noseX=0.323 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-20.1
+[2026.12.29-14.35.23:805][262]LogMouseMouse: Display: GAZE 050 T=2.997 LookAround playerX=1020.15 ratX=987.00 ratY=500.00 yaw=-14.9 eye=-0.043 pitch=17.7 ear=3.1 sniff=5.5 noseX=0.243 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-14.6
+[2026.12.29-14.35.24:210][273]LogMouseMouse: Display: GAZE 051 T=3.052 LookAround playerX=989.48 ratX=987.00 ratY=500.00 yaw=-9.1 eye=0.043 pitch=18.2 ear=3.2 sniff=-2.9 noseX=0.158 dot=0.904 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-8.7
+[2026.12.29-14.35.24:616][282]LogMouseMouse: Display: GAZE 052 T=3.107 LookAround playerX=958.63 ratX=987.00 ratY=500.00 yaw=-3.0 eye=0.127 pitch=18.4 ear=2.4 sniff=-4.7 noseX=0.072 dot=0.897 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.35.25:032][292]LogMouseMouse: Display: GAZE 053 T=3.162 LookAround playerX=927.56 ratX=987.00 ratY=500.00 yaw=3.3 eye=0.208 pitch=18.4 ear=1.3 sniff=3.8 noseX=-0.016 dot=0.891 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=3.8
+[2026.12.29-14.35.25:447][302]LogMouseMouse: Display: GAZE 054 T=3.218 LookAround playerX=896.18 ratX=987.00 ratY=500.00 yaw=9.6 eye=0.282 pitch=18.1 ear=0.1 sniff=2.7 noseX=-0.103 dot=0.886 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=10.1
+[2026.12.29-14.35.25:879][313]LogMouseMouse: Display: GAZE 055 T=3.277 LookAround playerX=863.71 ratX=987.00 ratY=500.00 yaw=15.8 eye=0.348 pitch=17.5 ear=-0.5 sniff=-3.5 noseX=-0.188 dot=0.882 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.1
+[2026.12.29-14.35.26:140][315]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.35.26:259][320]LogMouseMouse: Display: GAZE 056 T=3.328 LookAround playerX=836.28 ratX=987.00 ratY=500.00 yaw=20.6 eye=0.392 pitch=16.8 ear=-0.5 sniff=-1.1 noseX=-0.258 dot=0.881 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=21.2
+[2026.12.29-14.35.26:659][328]LogMouseMouse: Display: GAZE 057 T=3.382 LookAround playerX=827.17 ratX=987.00 ratY=500.00 yaw=24.8 eye=0.409 pitch=16.2 ear=0.1 sniff=2.4 noseX=-0.318 dot=0.891 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=25.3
+[2026.12.29-14.35.27:099][337]LogMouseMouse: Display: GAZE 058 T=3.441 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=27.2 eye=0.391 pitch=15.8 ear=1.1 sniff=-0.0 noseX=-0.354 dot=0.898 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=27.7
+[2026.12.29-14.35.27:507][344]LogMouseMouse: Display: GAZE 059 T=3.496 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=28.3 eye=0.374 pitch=15.6 ear=1.9 sniff=-2.0 noseX=-0.372 dot=0.898 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.5
+[2026.12.29-14.35.27:909][352]LogMouseMouse: Display: GAZE 060 T=3.550 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=28.7 eye=0.365 pitch=15.5 ear=2.6 sniff=0.6 noseX=-0.384 dot=0.895 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.8
+[2026.12.29-14.35.28:348][362]LogMouseMouse: Display: GAZE 061 T=3.610 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.0 eye=0.360 pitch=15.5 ear=3.0 sniff=2.5 noseX=-0.397 dot=0.896 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.0
+[2026.12.29-14.35.28:731][370]LogMouseMouse: Display: GAZE 062 T=3.661 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.0 eye=0.358 pitch=15.5 ear=4.1 sniff=-1.9 noseX=-0.410 dot=0.900 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.29:132][379]LogMouseMouse: Display: GAZE 063 T=3.716 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.357 pitch=15.4 ear=6.9 sniff=-3.4 noseX=-0.424 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.29:587][390]LogMouseMouse: Display: GAZE 064 T=3.777 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.357 pitch=15.4 ear=9.2 sniff=4.3 noseX=-0.439 dot=0.913 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.29:963][398]LogMouseMouse: Display: GAZE 065 T=3.828 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=8.2 sniff=3.1 noseX=-0.451 dot=0.916 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.30:385][409]LogMouseMouse: Display: GAZE 066 T=3.885 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=6.1 sniff=-5.6 noseX=-0.464 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.30:807][419]LogMouseMouse: Display: GAZE 067 T=3.942 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=5.8 sniff=-1.0 noseX=-0.477 dot=0.928 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.31:225][428]LogMouseMouse: Display: GAZE 068 T=3.999 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=6.3 sniff=5.6 noseX=-0.485 dot=0.931 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.31:596][436]LogMouseMouse: Display: GAZE 069 T=4.049 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=6.3 sniff=0.0 noseX=-0.486 dot=0.931 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.32:022][445]LogMouseMouse: Display: GAZE 070 T=4.106 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=5.6 sniff=-4.1 noseX=-0.480 dot=0.930 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.32:451][456]LogMouseMouse: Display: GAZE 071 T=4.164 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=3.9 sniff=1.4 noseX=-0.465 dot=0.926 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.32:837][464]LogMouseMouse: Display: GAZE 072 T=4.216 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=2.1 sniff=2.4 noseX=-0.445 dot=0.925 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.33:276][474]LogMouseMouse: Display: GAZE 073 T=4.276 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=-0.0 sniff=-1.5 noseX=-0.423 dot=0.935 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.33:698][484]LogMouseMouse: Display: GAZE 074 T=4.332 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=-1.3 sniff=-1.2 noseX=-0.390 dot=0.915 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.34:068][492]LogMouseMouse: Display: GAZE 075 T=4.382 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=-1.6 sniff=1.7 noseX=-0.365 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.34:480][502]LogMouseMouse: Display: GAZE 076 T=4.438 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=-0.8 sniff=1.2 noseX=-0.348 dot=0.904 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.34:898][512]LogMouseMouse: Display: GAZE 077 T=4.494 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=1.1 sniff=-3.0 noseX=-0.340 dot=0.905 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.35:326][522]LogMouseMouse: Display: GAZE 078 T=4.552 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=3.5 sniff=-0.4 noseX=-0.340 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.35:752][532]LogMouseMouse: Display: GAZE 079 T=4.610 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=5.9 sniff=4.8 noseX=-0.344 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.36:137][540]LogMouseMouse: Display: GAZE 080 T=4.662 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=7.3 sniff=-0.8 noseX=-0.350 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.36:536][550]LogMouseMouse: Display: GAZE 081 T=4.715 LookAround playerX=826.61 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=7.8 sniff=-5.7 noseX=-0.358 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.36:795][551]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.35.36:997][562]LogMouseMouse: Display: GAZE 082 T=4.778 LookAround playerX=827.11 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.356 pitch=15.4 ear=7.2 sniff=3.4 noseX=-0.365 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.35.37:379][571]LogMouseMouse: Display: GAZE 083 T=4.830 LookAround playerX=833.30 ratX=987.00 ratY=500.00 yaw=28.9 eye=0.347 pitch=15.5 ear=6.4 sniff=4.5 noseX=-0.365 dot=0.911 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.8
+[2026.12.29-14.35.37:779][584]LogMouseMouse: Display: GAZE 084 T=4.884 LookAround playerX=845.42 ratX=987.00 ratY=500.00 yaw=28.1 eye=0.321 pitch=15.7 ear=6.8 sniff=-3.7 noseX=-0.356 dot=0.914 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.1
+[2026.12.29-14.35.38:175][595]LogMouseMouse: Display: GAZE 085 T=4.938 LookAround playerX=863.25 ratX=987.00 ratY=500.00 yaw=26.6 eye=0.282 pitch=16.0 ear=7.6 sniff=-3.1 noseX=-0.336 dot=0.918 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=26.6
+[2026.12.29-14.35.38:601][609]LogMouseMouse: Display: GAZE 086 T=4.995 LookAround playerX=889.04 ratX=987.00 ratY=500.00 yaw=23.9 eye=0.218 pitch=16.5 ear=5.8 sniff=3.4 noseX=-0.299 dot=0.921 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=24.3
+[2026.12.29-14.35.38:995][621]LogMouseMouse: Display: GAZE 087 T=5.048 LookAround playerX=918.81 ratX=987.00 ratY=500.00 yaw=20.2 eye=0.143 pitch=17.0 ear=2.2 sniff=1.3 noseX=-0.252 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=20.4
+[2026.12.29-14.35.39:423][635]LogMouseMouse: Display: GAZE 088 T=5.106 LookAround playerX=953.53 ratX=987.00 ratY=500.00 yaw=14.8 eye=0.041 pitch=17.7 ear=-0.3 sniff=-2.4 noseX=-0.181 dot=0.915 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=15.6
+[2026.12.29-14.35.39:686][639]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.35.39:820][647]LogMouseMouse: Display: GAZE 089 T=5.160 LookAround playerX=984.17 ratX=987.00 ratY=500.00 yaw=9.1 eye=-0.049 pitch=18.2 ear=-0.8 sniff=-0.2 noseX=-0.107 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=9.3
+[2026.12.29-14.35.40:252][662]LogMouseMouse: Display: GAZE 090 T=5.218 LookAround playerX=992.85 ratX=987.00 ratY=500.00 yaw=3.8 eye=-0.082 pitch=18.4 ear=-0.7 sniff=2.0 noseX=-0.043 dot=0.903 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.4
+[2026.12.29-14.35.40:649][674]LogMouseMouse: Display: GAZE 091 T=5.272 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=1.1 eye=-0.061 pitch=18.6 ear=-0.5 sniff=-0.5 noseX=-0.017 dot=0.899 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.4
+[2026.12.29-14.35.41:074][687]LogMouseMouse: Display: GAZE 092 T=5.329 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-0.2 eye=-0.038 pitch=18.6 ear=-0.4 sniff=-2.6 noseX=-0.013 dot=0.896 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-0.1
+[2026.12.29-14.35.41:466][699]LogMouseMouse: Display: GAZE 093 T=5.382 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-0.8 eye=-0.027 pitch=18.6 ear=-0.5 sniff=1.7 noseX=-0.017 dot=0.897 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-0.7
+[2026.12.29-14.35.41:903][713]LogMouseMouse: Display: GAZE 094 T=5.441 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.1 eye=-0.020 pitch=18.7 ear=-0.5 sniff=3.2 noseX=-0.026 dot=0.902 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.0
+[2026.12.29-14.35.42:299][725]LogMouseMouse: Display: GAZE 095 T=5.495 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.2 eye=-0.018 pitch=18.7 ear=-0.2 sniff=-3.8 noseX=-0.035 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.2
+[2026.12.29-14.35.42:729][739]LogMouseMouse: Display: GAZE 096 T=5.553 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.2 eye=-0.017 pitch=18.7 ear=0.4 sniff=-2.8 noseX=-0.046 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.2
+[2026.12.29-14.35.43:128][751]LogMouseMouse: Display: GAZE 097 T=5.606 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=1.4 sniff=5.5 noseX=-0.057 dot=0.914 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.43:522][764]LogMouseMouse: Display: GAZE 098 T=5.660 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=2.4 sniff=1.9 noseX=-0.067 dot=0.919 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.43:953][777]LogMouseMouse: Display: GAZE 099 T=5.718 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=3.1 sniff=-5.6 noseX=-0.075 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.44:350][790]LogMouseMouse: Display: GAZE 100 T=5.772 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=3.1 sniff=0.0 noseX=-0.077 dot=0.923 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.44:784][803]LogMouseMouse: Display: GAZE 101 T=5.830 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=2.2 sniff=4.1 noseX=-0.073 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.45:189][816]LogMouseMouse: Display: GAZE 102 T=5.885 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=0.5 sniff=-1.2 noseX=-0.061 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.45:586][827]LogMouseMouse: Display: GAZE 103 T=5.938 LookAround playerX=993.07 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.016 pitch=18.7 ear=-1.5 sniff=-2.4 noseX=-0.039 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.35.49:586][ 55]LogMouseMouse: Display: RAT841 seen Idle Turn Flee LookAround  paired Idle Turn Flee LookAround
+[2026.12.29-14.35.49:586][ 56]LogMouseMouse: Display: SPACE PASS gaze  stage=30 W=0/3 elapsed=51.0
+同一玩家采样 87/104，局部偏航差绝对值中位数 0.1 度，最大 4.7 度
+
+Saved\Logs\GazePass.log
+[2026.12.29-14.41.33:974][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.103毫秒。
+[2026.12.29-14.41.35:880][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.56毫秒。
+[2026.12.29-14.41.38:117][ 45]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -137.269592 Roll 0.000000
+[2026.12.29-14.41.38:117][ 45]LogMouseMouse: Display: GAZE mode=Cross owner=BP_FirstPersonCharacter_C_1 radius=295.00 loc=X=987.000 Y=500.000 Z=39.110
+[2026.12.29-14.41.39:720][ 72]LogMouseMouse: Display: GAZE 000 T=0.217 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.269 dot=0.896 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.40:421][ 74]LogMouseMouse: Display: GAZE 001 T=0.279 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.005 dot=0.748 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.40:791][ 76]LogMouseMouse: Display: GAZE 002 T=0.328 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.017 dot=0.733 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.41:247][ 81]LogMouseMouse: Display: GAZE 003 T=0.385 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.011 dot=0.737 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.41:647][ 83]LogMouseMouse: Display: GAZE 004 T=0.444 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.006 dot=0.740 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.42:023][ 86]LogMouseMouse: Display: GAZE 005 T=0.495 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.002 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.42:492][ 91]LogMouseMouse: Display: GAZE 006 T=0.553 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.001 dot=0.743 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.42:880][ 93]LogMouseMouse: Display: GAZE 007 T=0.611 Idle playerX=783.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.003 dot=0.743 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.43:221][ 95]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.41.43:274][ 97]LogMouseMouse: Display: GAZE 008 T=0.661 Idle playerX=783.02 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.003 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.43:662][100]LogMouseMouse: Display: GAZE 009 T=0.716 Idle playerX=783.14 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.001 dot=0.739 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.44:108][105]LogMouseMouse: Display: GAZE 010 T=0.771 Idle playerX=790.81 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.003 dot=0.746 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.44:509][107]LogMouseMouse: Display: GAZE 011 T=0.830 Idle playerX=792.97 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.012 dot=0.742 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.44:951][112]LogMouseMouse: Display: GAZE 012 T=0.885 Idle playerX=811.33 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.024 dot=0.764 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.45:350][113]LogMouseMouse: Display: GAZE 013 T=0.944 Idle playerX=815.46 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.041 dot=0.761 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.45:739][117]LogMouseMouse: Display: GAZE 014 T=0.995 Idle playerX=843.47 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.058 dot=0.801 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.46:140][120]LogMouseMouse: Display: GAZE 015 T=1.051 Idle playerX=846.67 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.078 dot=0.796 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.41.46:596][124]LogMouseMouse: Display: GAZE 016 T=1.107 Flee playerX=885.54 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.159 pitch=0.0 ear=0.5 sniff=0.3 noseX=0.068 dot=0.872 target=BP_FirstPersonCharacter_C_1 paired=0 remoteYaw=0.0
+[2026.12.29-14.41.46:987][127]LogMouseMouse: Display: GAZE 017 T=1.165 Flee playerX=892.86 ratX=987.00 ratY=500.00 yaw=2.0 eye=0.423 pitch=1.9 ear=9.8 sniff=5.2 noseX=-0.027 dot=0.919 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=3.5
+[2026.12.29-14.41.47:383][130]LogMouseMouse: Display: GAZE 018 T=1.218 Flee playerX=931.24 ratX=987.00 ratY=500.00 yaw=6.2 eye=0.316 pitch=7.1 ear=1.9 sniff=-3.5 noseX=-0.094 dot=0.956 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=7.4
+[2026.12.29-14.41.47:786][132]LogMouseMouse: Display: GAZE 019 T=1.273 Flee playerX=935.39 ratX=987.00 ratY=500.00 yaw=8.6 eye=0.184 pitch=12.0 ear=-1.1 sniff=-6.4 noseX=-0.123 dot=0.938 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=8.1
+[2026.12.29-14.41.48:231][137]LogMouseMouse: Display: GAZE 020 T=1.329 Flee playerX=975.23 ratX=987.00 ratY=500.00 yaw=7.1 eye=0.059 pitch=14.1 ear=10.2 sniff=5.6 noseX=-0.099 dot=0.929 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=6.7
+[2026.12.29-14.41.48:640][139]LogMouseMouse: Display: GAZE 021 T=1.388 Flee playerX=982.16 ratX=987.00 ratY=500.00 yaw=3.7 eye=-0.015 pitch=14.8 ear=13.0 sniff=3.5 noseX=-0.051 dot=0.927 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.4
+[2026.12.29-14.41.49:064][144]LogMouseMouse: Display: GAZE 022 T=1.441 Flee playerX=1021.72 ratX=987.00 ratY=500.00 yaw=-0.3 eye=-0.102 pitch=15.0 ear=3.8 sniff=-5.8 noseX=0.004 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.5
+[2026.12.29-14.41.49:439][147]LogMouseMouse: Display: GAZE 023 T=1.496 Flee playerX=1028.89 ratX=987.00 ratY=500.00 yaw=-4.8 eye=-0.154 pitch=14.9 ear=-2.5 sniff=-1.6 noseX=0.067 dot=0.921 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-5.6
+[2026.12.29-14.41.49:872][151]LogMouseMouse: Display: GAZE 024 T=1.550 LookAround playerX=1068.51 ratX=987.00 ratY=500.00 yaw=-9.4 eye=-0.229 pitch=15.3 ear=-2.0 sniff=4.4 noseX=0.133 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-10.3
+[2026.12.29-14.41.50:246][153]LogMouseMouse: Display: GAZE 025 T=1.606 LookAround playerX=1076.24 ratX=987.00 ratY=500.00 yaw=-13.9 eye=-0.267 pitch=16.8 ear=-2.8 sniff=0.2 noseX=0.208 dot=0.911 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-15.2
+[2026.12.29-14.41.50:654][158]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.41.50:700][159]LogMouseMouse: Display: GAZE 026 T=1.663 LookAround playerX=1118.31 ratX=987.00 ratY=500.00 yaw=-18.6 eye=-0.341 pitch=17.0 ear=-5.5 sniff=-2.8 noseX=0.268 dot=0.894 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-19.2
+[2026.12.29-14.41.51:100][163]LogMouseMouse: Display: GAZE 027 T=1.720 LookAround playerX=1130.42 ratX=987.00 ratY=500.00 yaw=-22.6 eye=-0.367 pitch=16.7 ear=-5.3 sniff=0.8 noseX=0.312 dot=0.892 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-23.3
+[2026.12.29-14.41.51:498][167]LogMouseMouse: Display: GAZE 028 T=1.773 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-24.8 eye=-0.360 pitch=16.4 ear=-3.4 sniff=2.1 noseX=0.329 dot=0.891 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-25.3
+[2026.12.29-14.41.51:919][171]LogMouseMouse: Display: GAZE 029 T=1.830 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.0 eye=-0.346 pitch=16.2 ear=-2.8 sniff=-1.5 noseX=0.331 dot=0.889 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.2
+[2026.12.29-14.41.52:346][175]LogMouseMouse: Display: GAZE 030 T=1.886 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.5 eye=-0.337 pitch=16.1 ear=-3.4 sniff=-2.2 noseX=0.327 dot=0.890 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.6
+[2026.12.29-14.41.52:740][177]LogMouseMouse: Display: GAZE 031 T=1.942 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.7 eye=-0.333 pitch=16.1 ear=-3.3 sniff=3.2 noseX=0.322 dot=0.894 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.8
+[2026.12.29-14.41.53:146][181]LogMouseMouse: Display: GAZE 032 T=1.996 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.8 eye=-0.331 pitch=16.0 ear=-2.8 sniff=2.2 noseX=0.317 dot=0.898 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.8
+[2026.12.29-14.41.53:539][184]LogMouseMouse: Display: GAZE 033 T=2.050 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.330 pitch=16.0 ear=-2.7 sniff=-4.8 noseX=0.310 dot=0.901 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.54:020][189]LogMouseMouse: Display: GAZE 034 T=2.110 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=16.0 ear=-2.5 sniff=-0.7 noseX=0.301 dot=0.903 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.54:427][191]LogMouseMouse: Display: GAZE 035 T=2.170 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=16.0 ear=-1.5 sniff=6.0 noseX=0.295 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.54:809][195]LogMouseMouse: Display: GAZE 036 T=2.220 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=16.0 ear=-0.5 sniff=-0.8 noseX=0.291 dot=0.909 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.55:209][197]LogMouseMouse: Display: GAZE 037 T=2.275 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=0.0 sniff=-5.3 noseX=0.288 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.55:643][202]LogMouseMouse: Display: GAZE 038 T=2.328 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-0.1 sniff=1.7 noseX=0.289 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.56:048][204]LogMouseMouse: Display: GAZE 039 T=2.388 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-0.9 sniff=3.2 noseX=0.297 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.56:435][208]LogMouseMouse: Display: GAZE 040 T=2.438 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-1.8 sniff=-1.9 noseX=0.311 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.56:833][210]LogMouseMouse: Display: GAZE 041 T=2.494 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-1.8 sniff=-1.8 noseX=0.346 dot=0.924 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.57:275][215]LogMouseMouse: Display: GAZE 042 T=2.549 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-0.9 sniff=1.7 noseX=0.376 dot=0.931 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.57:673][217]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.41.57:673][217]LogMouseMouse: Display: GAZE 043 T=2.608 LookAround playerX=1131.72 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.329 pitch=15.9 ear=-1.9 sniff=0.8 noseX=0.385 dot=0.914 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.58:064][223]LogMouseMouse: Display: GAZE 044 T=2.661 LookAround playerX=1129.24 ratX=987.00 ratY=500.00 yaw=-26.9 eye=-0.327 pitch=15.9 ear=-4.8 sniff=-2.0 noseX=0.403 dot=0.916 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.9
+[2026.12.29-14.41.58:516][234]LogMouseMouse: Display: GAZE 045 T=2.721 LookAround playerX=1120.94 ratX=987.00 ratY=500.00 yaw=-26.4 eye=-0.309 pitch=16.0 ear=-6.1 sniff=-0.1 noseX=0.413 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-26.4
+[2026.12.29-14.41.58:902][242]LogMouseMouse: Display: GAZE 046 T=2.773 LookAround playerX=1108.68 ratX=987.00 ratY=500.00 yaw=-25.4 eye=-0.284 pitch=16.2 ear=-4.7 sniff=3.3 noseX=0.407 dot=0.923 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-25.3
+[2026.12.29-14.41.59:334][252]LogMouseMouse: Display: GAZE 047 T=2.832 LookAround playerX=1089.75 ratX=987.00 ratY=500.00 yaw=-23.5 eye=-0.238 pitch=16.5 ear=-2.0 sniff=-1.1 noseX=0.380 dot=0.923 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-23.4
+[2026.12.29-14.41.59:712][260]LogMouseMouse: Display: GAZE 048 T=2.883 LookAround playerX=1068.04 ratX=987.00 ratY=500.00 yaw=-21.1 eye=-0.189 pitch=16.9 ear=0.4 sniff=-4.7 noseX=0.341 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-21.3
+[2026.12.29-14.42.00:148][271]LogMouseMouse: Display: GAZE 049 T=2.942 LookAround playerX=1039.51 ratX=987.00 ratY=500.00 yaw=-17.2 eye=-0.108 pitch=17.5 ear=2.4 sniff=2.8 noseX=0.279 dot=0.915 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-17.1
+[2026.12.29-14.42.00:547][278]LogMouseMouse: Display: GAZE 050 T=2.996 LookAround playerX=1011.07 ratX=987.00 ratY=500.00 yaw=-12.6 eye=-0.034 pitch=18.0 ear=3.3 sniff=4.8 noseX=0.211 dot=0.909 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-12.5
+[2026.12.29-14.42.00:952][286]LogMouseMouse: Display: GAZE 051 T=3.051 LookAround playerX=983.37 ratX=987.00 ratY=500.00 yaw=-7.4 eye=0.045 pitch=18.3 ear=3.2 sniff=-4.2 noseX=0.134 dot=0.904 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-6.8
+[2026.12.29-14.42.01:347][294]LogMouseMouse: Display: GAZE 052 T=3.104 LookAround playerX=955.62 ratX=987.00 ratY=500.00 yaw=-2.0 eye=0.121 pitch=18.5 ear=2.3 sniff=-3.8 noseX=0.058 dot=0.897 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.3
+[2026.12.29-14.42.01:774][304]LogMouseMouse: Display: GAZE 053 T=3.161 LookAround playerX=925.25 ratX=987.00 ratY=500.00 yaw=4.1 eye=0.208 pitch=18.4 ear=1.1 sniff=4.5 noseX=-0.028 dot=0.891 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.7
+[2026.12.29-14.42.02:200][314]LogMouseMouse: Display: GAZE 054 T=3.218 LookAround playerX=894.07 ratX=987.00 ratY=500.00 yaw=10.2 eye=0.280 pitch=18.1 ear=-0.1 sniff=1.4 noseX=-0.112 dot=0.886 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=10.8
+[2026.12.29-14.42.02:627][324]LogMouseMouse: Display: GAZE 055 T=3.276 LookAround playerX=862.89 ratX=987.00 ratY=500.00 yaw=16.1 eye=0.345 pitch=17.5 ear=-0.6 sniff=-3.6 noseX=-0.194 dot=0.883 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.6
+[2026.12.29-14.42.02:902][326]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.42.03:007][332]LogMouseMouse: Display: GAZE 056 T=3.328 LookAround playerX=835.54 ratX=987.00 ratY=500.00 yaw=20.9 eye=0.389 pitch=16.8 ear=-0.5 sniff=-0.2 noseX=-0.262 dot=0.881 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=21.3
+[2026.12.29-14.42.03:446][342]LogMouseMouse: Display: GAZE 057 T=3.387 LookAround playerX=826.47 ratX=987.00 ratY=500.00 yaw=25.2 eye=0.408 pitch=16.1 ear=0.3 sniff=2.3 noseX=-0.324 dot=0.892 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=25.6
+[2026.12.29-14.42.03:834][351]LogMouseMouse: Display: GAZE 058 T=3.439 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=27.3 eye=0.392 pitch=15.8 ear=1.2 sniff=-0.5 noseX=-0.356 dot=0.897 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=27.5
+[2026.12.29-14.42.04:277][360]LogMouseMouse: Display: GAZE 059 T=3.499 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=28.4 eye=0.374 pitch=15.6 ear=2.1 sniff=-1.8 noseX=-0.375 dot=0.896 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.5
+[2026.12.29-14.42.04:661][368]LogMouseMouse: Display: GAZE 060 T=3.551 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=28.8 eye=0.366 pitch=15.5 ear=2.7 sniff=1.2 noseX=-0.387 dot=0.895 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.9
+[2026.12.29-14.42.05:089][378]LogMouseMouse: Display: GAZE 061 T=3.608 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.0 eye=0.361 pitch=15.5 ear=3.1 sniff=2.1 noseX=-0.401 dot=0.896 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.42.05:470][387]LogMouseMouse: Display: GAZE 062 T=3.660 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.359 pitch=15.4 ear=4.4 sniff=-2.6 noseX=-0.414 dot=0.901 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.2
+[2026.12.29-14.42.05:888][397]LogMouseMouse: Display: GAZE 063 T=3.716 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.358 pitch=15.4 ear=7.4 sniff=-2.5 noseX=-0.429 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.2
+[2026.12.29-14.42.06:317][406]LogMouseMouse: Display: GAZE 064 T=3.774 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.358 pitch=15.4 ear=9.2 sniff=4.9 noseX=-0.443 dot=0.914 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.06:698][414]LogMouseMouse: Display: GAZE 065 T=3.826 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=7.9 sniff=1.8 noseX=-0.455 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.07:127][424]LogMouseMouse: Display: GAZE 066 T=3.883 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=6.0 sniff=-5.9 noseX=-0.468 dot=0.923 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.07:553][435]LogMouseMouse: Display: GAZE 067 T=3.940 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=5.8 sniff=0.5 noseX=-0.480 dot=0.929 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.07:942][443]LogMouseMouse: Display: GAZE 068 T=3.994 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=6.3 sniff=5.4 noseX=-0.486 dot=0.931 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.08:366][452]LogMouseMouse: Display: GAZE 069 T=4.051 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=6.3 sniff=-1.7 noseX=-0.486 dot=0.931 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.08:802][462]LogMouseMouse: Display: GAZE 070 T=4.110 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=5.3 sniff=-3.3 noseX=-0.478 dot=0.929 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.09:185][470]LogMouseMouse: Display: GAZE 071 T=4.162 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=3.7 sniff=2.0 noseX=-0.462 dot=0.925 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.09:601][478]LogMouseMouse: Display: GAZE 072 T=4.219 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=1.6 sniff=1.7 noseX=-0.440 dot=0.928 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.10:023][489]LogMouseMouse: Display: GAZE 073 T=4.274 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=-0.3 sniff=-1.8 noseX=-0.419 dot=0.935 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.10:435][498]LogMouseMouse: Display: GAZE 074 T=4.331 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=-1.4 sniff=-0.8 noseX=-0.384 dot=0.912 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.10:815][506]LogMouseMouse: Display: GAZE 075 T=4.382 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=-1.6 sniff=2.0 noseX=-0.361 dot=0.905 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.11:227][516]LogMouseMouse: Display: GAZE 076 T=4.437 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=-0.6 sniff=0.6 noseX=-0.346 dot=0.904 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.11:647][526]LogMouseMouse: Display: GAZE 077 T=4.494 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=1.4 sniff=-3.3 noseX=-0.340 dot=0.905 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.12:069][536]LogMouseMouse: Display: GAZE 078 T=4.551 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=3.9 sniff=0.6 noseX=-0.342 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.12:489][546]LogMouseMouse: Display: GAZE 079 T=4.607 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=6.1 sniff=4.6 noseX=-0.347 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.12:896][556]LogMouseMouse: Display: GAZE 080 T=4.663 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=7.5 sniff=-2.6 noseX=-0.354 dot=0.906 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.13:317][566]LogMouseMouse: Display: GAZE 081 T=4.719 LookAround playerX=825.97 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=7.8 sniff=-4.7 noseX=-0.361 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.13:594][568]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.42.13:696][575]LogMouseMouse: Display: GAZE 082 T=4.771 LookAround playerX=826.13 ratX=987.00 ratY=500.00 yaw=29.2 eye=0.357 pitch=15.4 ear=7.2 sniff=3.8 noseX=-0.366 dot=0.907 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.3
+[2026.12.29-14.42.14:118][584]LogMouseMouse: Display: GAZE 083 T=4.828 LookAround playerX=830.79 ratX=987.00 ratY=500.00 yaw=29.1 eye=0.351 pitch=15.5 ear=6.4 sniff=3.7 noseX=-0.368 dot=0.910 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=29.1
+[2026.12.29-14.42.14:537][594]LogMouseMouse: Display: GAZE 084 T=4.884 LookAround playerX=840.76 ratX=987.00 ratY=500.00 yaw=28.5 eye=0.331 pitch=15.6 ear=7.0 sniff=-4.5 noseX=-0.362 dot=0.913 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.5
+[2026.12.29-14.42.14:957][605]LogMouseMouse: Display: GAZE 085 T=4.941 LookAround playerX=856.14 ratX=987.00 ratY=500.00 yaw=27.2 eye=0.299 pitch=15.8 ear=7.6 sniff=-1.4 noseX=-0.345 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=27.2
+[2026.12.29-14.42.15:365][614]LogMouseMouse: Display: GAZE 086 T=4.997 LookAround playerX=876.63 ratX=987.00 ratY=500.00 yaw=25.2 eye=0.254 pitch=16.2 ear=5.3 sniff=3.6 noseX=-0.318 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=25.5
+[2026.12.29-14.42.15:785][624]LogMouseMouse: Display: GAZE 087 T=5.052 LookAround playerX=902.15 ratX=987.00 ratY=500.00 yaw=22.2 eye=0.190 pitch=16.7 ear=1.7 sniff=0.0 noseX=-0.280 dot=0.920 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=22.2
+[2026.12.29-14.42.16:176][632]LogMouseMouse: Display: GAZE 088 T=5.106 LookAround playerX=929.98 ratX=987.00 ratY=500.00 yaw=18.5 eye=0.124 pitch=17.3 ear=0.0 sniff=-2.3 noseX=-0.231 dot=0.917 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=18.3
+[2026.12.29-14.42.16:604][643]LogMouseMouse: Display: GAZE 089 T=5.163 LookAround playerX=960.30 ratX=987.00 ratY=500.00 yaw=13.4 eye=0.033 pitch=17.9 ear=-0.2 sniff=0.6 noseX=-0.167 dot=0.909 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=13.0
+[2026.12.29-14.42.16:915][646]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.42.17:021][652]LogMouseMouse: Display: GAZE 090 T=5.219 LookAround playerX=989.53 ratX=987.00 ratY=500.00 yaw=7.8 eye=-0.051 pitch=18.3 ear=-0.1 sniff=1.8 noseX=-0.099 dot=0.898 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=7.3
+[2026.12.29-14.42.17:408][661]LogMouseMouse: Display: GAZE 091 T=5.272 LookAround playerX=998.22 ratX=987.00 ratY=500.00 yaw=3.0 eye=-0.087 pitch=18.5 ear=-0.2 sniff=-1.2 noseX=-0.045 dot=0.894 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=3.2
+[2026.12.29-14.42.17:829][670]LogMouseMouse: Display: GAZE 092 T=5.329 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=0.0 eye=-0.074 pitch=18.6 ear=-0.4 sniff=-2.3 noseX=-0.018 dot=0.895 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=0.1
+[2026.12.29-14.42.18:226][680]LogMouseMouse: Display: GAZE 093 T=5.382 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-1.3 eye=-0.054 pitch=18.6 ear=-0.6 sniff=2.6 noseX=-0.013 dot=0.897 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-1.4
+[2026.12.29-14.42.18:632][691]LogMouseMouse: Display: GAZE 094 T=5.438 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-1.9 eye=-0.041 pitch=18.6 ear=-0.6 sniff=2.6 noseX=-0.017 dot=0.903 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.0
+[2026.12.29-14.42.19:049][701]LogMouseMouse: Display: GAZE 095 T=5.493 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.2 eye=-0.035 pitch=18.6 ear=-0.3 sniff=-4.6 noseX=-0.024 dot=0.908 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.4
+[2026.12.29-14.42.19:464][710]LogMouseMouse: Display: GAZE 096 T=5.549 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.3 eye=-0.032 pitch=18.6 ear=0.4 sniff=-1.8 noseX=-0.034 dot=0.911 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.5
+[2026.12.29-14.42.19:875][720]LogMouseMouse: Display: GAZE 097 T=5.605 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.4 eye=-0.031 pitch=18.6 ear=1.4 sniff=5.9 noseX=-0.044 dot=0.915 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.20:285][730]LogMouseMouse: Display: GAZE 098 T=5.660 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.4 eye=-0.031 pitch=18.6 ear=2.4 sniff=0.2 noseX=-0.053 dot=0.919 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.20:703][740]LogMouseMouse: Display: GAZE 099 T=5.716 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.4 eye=-0.030 pitch=18.6 ear=3.0 sniff=-5.5 noseX=-0.059 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.21:144][749]LogMouseMouse: Display: GAZE 100 T=5.775 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.4 eye=-0.030 pitch=18.6 ear=2.8 sniff=1.9 noseX=-0.061 dot=0.922 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.21:540][757]LogMouseMouse: Display: GAZE 101 T=5.829 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.5 eye=-0.030 pitch=18.6 ear=1.8 sniff=3.6 noseX=-0.054 dot=0.921 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.21:930][765]LogMouseMouse: Display: GAZE 102 T=5.882 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.5 eye=-0.030 pitch=18.6 ear=0.2 sniff=-1.8 noseX=-0.041 dot=0.919 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.22:343][775]LogMouseMouse: Display: GAZE 103 T=5.937 LookAround playerX=998.70 ratX=987.00 ratY=500.00 yaw=-2.5 eye=-0.030 pitch=18.6 ear=-1.9 sniff=-2.0 noseX=-0.016 dot=0.921 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=-2.6
+[2026.12.29-14.42.26:361][942]LogMouseMouse: Display: RAT841 seen Idle Turn Flee LookAround  paired Idle Turn Flee LookAround
+[2026.12.29-14.42.26:361][942]LogMouseMouse: Display: SPACE PASS gaze  stage=30 W=0/3 elapsed=50.5
+同一玩家采样 87/104，局部偏航差绝对值中位数 0.1 度，最大 1.5 度
+
+Saved\Logs\GazeStart.log
+[2026.12.29-14.40.27:798][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.117毫秒。
+[2026.12.29-14.40.29:793][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.72毫秒。
+[2026.12.29-14.40.32:274][ 41]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -136.757172 Roll 0.000000
+[2026.12.29-14.40.32:274][ 41]LogMouseMouse: Display: GAZE mode=Glance owner=BP_FirstPersonCharacter_C_1 radius=295.00 loc=X=987.000 Y=500.000 Z=39.110
+[2026.12.29-14.40.33:860][ 56]LogMouseMouse: Display: GAZE 000 T=0.107 Turn playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.228 dot=0.889 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.34:547][ 58]LogMouseMouse: Display: GAZE 001 T=0.139 Turn playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.317 dot=0.927 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.34:966][ 61]LogMouseMouse: Display: GAZE 002 T=0.166 Turn playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.351 dot=0.940 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.35:363][ 63]LogMouseMouse: Display: GAZE 003 T=0.192 Turn playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.346 dot=0.938 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.35:894][ 66]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-14.40.35:894][ 66]LogMouseMouse: Display: GAZE 004 T=0.221 Idle playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.222 dot=0.886 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.36:381][ 69]LogMouseMouse: Display: GAZE 005 T=0.254 Idle playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=-0.077 dot=0.810 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.36:762][ 71]LogMouseMouse: Display: GAZE 006 T=0.278 Idle playerX=794.00 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.024 dot=0.747 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.37:284][ 74]LogMouseMouse: Display: GAZE 007 T=0.307 Idle playerX=794.89 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.020 dot=0.750 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.37:762][ 76]LogMouseMouse: Display: GAZE 008 T=0.339 Idle playerX=795.27 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.017 dot=0.753 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.38:144][ 78]LogMouseMouse: Display: GAZE 009 T=0.364 Idle playerX=796.24 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.014 dot=0.756 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.38:724][ 83]LogMouseMouse: Display: GAZE 010 T=0.397 Idle playerX=799.23 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.011 dot=0.764 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.39:184][ 85]LogMouseMouse: Display: GAZE 011 T=0.429 Idle playerX=800.89 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.008 dot=0.768 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.39:571][ 88]LogMouseMouse: Display: GAZE 012 T=0.454 Idle playerX=803.56 ratX=987.00 ratY=500.00 yaw=0.0 eye=0.000 pitch=0.0 ear=0.0 sniff=0.0 noseX=0.006 dot=0.774 target=None paired=0 remoteYaw=0.0
+[2026.12.29-14.40.39:966][ 89]LogMouseMouse: Display: GAZE 013 T=0.479 Flee playerX=806.74 ratX=987.83 ratY=501.00 yaw=0.0 eye=0.581 pitch=0.0 ear=3.5 sniff=2.0 noseX=0.227 dot=0.619 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.1
+[2026.12.29-14.40.40:464][ 93]LogMouseMouse: Display: GAZE 014 T=0.507 Flee playerX=814.52 ratX=989.65 ratY=503.19 yaw=1.0 eye=0.836 pitch=0.5 ear=8.8 sniff=5.0 noseX=0.429 dot=0.451 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.6
+[2026.12.29-14.40.40:927][ 95]LogMouseMouse: Display: GAZE 015 T=0.539 Flee playerX=816.50 ratX=993.00 ratY=507.23 yaw=5.6 eye=0.945 pitch=2.6 ear=8.5 sniff=3.3 noseX=0.579 dot=0.279 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=11.8
+[2026.12.29-14.40.41:312][ 97]LogMouseMouse: Display: GAZE 016 T=0.564 Flee playerX=821.32 ratX=996.59 ratY=511.56 yaw=11.3 eye=0.976 pitch=5.3 ear=4.2 sniff=-1.7 noseX=0.648 dot=0.181 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=18.3
+[2026.12.29-14.40.41:812][101]LogMouseMouse: Display: GAZE 017 T=0.591 Flee playerX=832.39 ratX=1000.97 ratY=516.83 yaw=18.3 eye=0.991 pitch=8.4 ear=-0.0 sniff=-6.8 noseX=0.693 dot=0.101 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=24.2
+[2026.12.29-14.40.42:273][103]LogMouseMouse: Display: GAZE 018 T=0.624 Flee playerX=835.19 ratX=1006.08 ratY=522.99 yaw=23.6 eye=0.927 pitch=10.6 ear=0.2 sniff=-6.6 noseX=0.768 dot=-0.072 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=28.8
+[2026.12.29-14.40.42:657][105]LogMouseMouse: Display: GAZE 019 T=0.648 Flee playerX=841.67 ratX=1010.06 ratY=527.78 yaw=22.8 eye=0.718 pitch=10.2 ear=3.8 sniff=-1.8 noseX=0.839 dot=-0.272 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=30.4
+[2026.12.29-14.40.43:257][111]LogMouseMouse: Display: GAZE 020 T=0.682 Flee playerX=856.75 ratX=1015.49 ratY=534.33 yaw=16.8 eye=0.347 pitch=7.4 ear=7.2 sniff=3.2 noseX=0.822 dot=-0.550 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=26.9
+[2026.12.29-14.40.43:734][112]LogMouseMouse: Display: GAZE 021 T=0.714 Flee playerX=863.05 ratX=1020.61 ratY=540.49 yaw=10.8 eye=0.122 pitch=4.8 ear=6.2 sniff=2.7 noseX=0.648 dot=-0.697 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=19.1
+[2026.12.29-14.40.44:130][114]LogMouseMouse: Display: GAZE 022 T=0.740 Flee playerX=871.60 ratX=1024.73 ratY=545.46 yaw=7.6 eye=0.051 pitch=3.3 ear=4.1 sniff=1.0 noseX=0.620 dot=-0.705 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=13.4
+[2026.12.29-14.40.44:537][116]LogMouseMouse: Display: GAZE 023 T=0.767 Flee playerX=880.59 ratX=1029.00 ratY=550.60 yaw=5.2 eye=0.020 pitch=2.3 ear=2.1 sniff=-0.3 noseX=0.624 dot=-0.744 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=9.2
+[2026.12.29-14.40.44:943][118]LogMouseMouse: Display: GAZE 024 T=0.793 Flee playerX=889.78 ratX=1033.19 ratY=555.65 yaw=3.6 eye=0.008 pitch=1.6 ear=0.9 sniff=-0.7 noseX=0.631 dot=-0.776 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=6.4
+[2026.12.29-14.40.45:349][120]LogMouseMouse: Display: GAZE 025 T=0.820 Flee playerX=899.05 ratX=1037.40 ratY=560.72 yaw=2.5 eye=0.003 pitch=1.1 ear=0.3 sniff=-0.5 noseX=0.615 dot=-0.760 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.4
+[2026.12.29-14.40.45:875][124]LogMouseMouse: Display: GAZE 026 T=0.849 Flee playerX=917.54 ratX=1042.10 ratY=566.38 yaw=1.7 eye=0.002 pitch=0.7 ear=0.1 sniff=-0.1 noseX=0.585 dot=-0.711 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.9
+[2026.12.29-14.40.46:363][126]LogMouseMouse: Display: GAZE 027 T=0.881 Flee playerX=921.90 ratX=1047.20 ratY=572.52 yaw=1.2 eye=0.006 pitch=0.5 ear=0.1 sniff=0.1 noseX=0.576 dot=-0.727 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.0
+[2026.12.29-14.40.46:743][128]LogMouseMouse: Display: GAZE 028 T=0.906 Sprint playerX=931.21 ratX=1051.19 ratY=577.33 yaw=1.0 eye=0.012 pitch=0.4 ear=0.1 sniff=0.1 noseX=0.594 dot=-0.761 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.6
+[2026.12.29-14.40.47:249][132]LogMouseMouse: Display: GAZE 029 T=0.934 Sprint playerX=949.58 ratX=1055.64 ratY=582.70 yaw=1.0 eye=0.023 pitch=0.4 ear=0.1 sniff=0.1 noseX=0.613 dot=-0.773 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.3
+[2026.12.29-14.40.47:710][134]LogMouseMouse: Display: GAZE 030 T=0.966 Sprint playerX=953.96 ratX=1060.76 ratY=588.86 yaw=1.3 eye=0.040 pitch=0.5 ear=0.1 sniff=-0.0 noseX=0.616 dot=-0.769 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.4
+[2026.12.29-14.40.48:207][138]LogMouseMouse: Display: GAZE 031 T=0.993 Sprint playerX=972.34 ratX=1065.12 ratY=594.12 yaw=1.7 eye=0.058 pitch=0.6 ear=0.1 sniff=-0.1 noseX=0.619 dot=-0.765 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=1.7
+[2026.12.29-14.40.48:665][140]LogMouseMouse: Display: GAZE 032 T=1.025 Sprint playerX=976.91 ratX=1070.24 ratY=600.29 yaw=2.3 eye=0.082 pitch=0.9 ear=0.0 sniff=-0.2 noseX=0.631 dot=-0.795 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.0
+[2026.12.29-14.40.49:048][142]LogMouseMouse: Display: GAZE 033 T=1.050 Sprint playerX=986.16 ratX=1074.24 ratY=605.10 yaw=2.9 eye=0.101 pitch=1.0 ear=0.0 sniff=-0.1 noseX=0.630 dot=-0.780 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.3
+[2026.12.29-14.40.49:551][146]LogMouseMouse: Display: GAZE 034 T=1.078 Sprint playerX=1004.52 ratX=1078.61 ratY=610.37 yaw=3.6 eye=0.125 pitch=1.3 ear=0.1 sniff=0.1 noseX=0.624 dot=-0.726 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=2.7
+[2026.12.29-14.40.50:022][149]LogMouseMouse: Display: GAZE 035 T=1.110 Sprint playerX=1009.03 ratX=1083.78 ratY=616.60 yaw=4.6 eye=0.157 pitch=1.6 ear=0.4 sniff=0.3 noseX=0.643 dot=-0.713 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.0
+[2026.12.29-14.40.50:406][150]LogMouseMouse: Display: GAZE 036 T=1.135 Sprint playerX=1018.21 ratX=1087.75 ratY=621.38 yaw=5.4 eye=0.179 pitch=1.9 ear=0.5 sniff=0.3 noseX=0.671 dot=-0.714 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=4.8
+[2026.12.29-14.40.50:906][154]LogMouseMouse: Display: GAZE 037 T=1.162 Sprint playerX=1036.58 ratX=1092.14 ratY=626.67 yaw=6.3 eye=0.208 pitch=2.2 ear=0.7 sniff=0.0 noseX=0.688 dot=-0.681 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=5.6
+[2026.12.29-14.40.51:365][157]LogMouseMouse: Display: GAZE 038 T=1.194 Sprint playerX=1041.00 ratX=1097.25 ratY=632.83 yaw=7.5 eye=0.242 pitch=2.5 ear=0.8 sniff=-0.4 noseX=0.685 dot=-0.639 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=6.9
+[2026.12.29-14.40.51:761][158]LogMouseMouse: Display: GAZE 039 T=1.220 Sprint playerX=1050.18 ratX=1101.35 ratY=637.77 yaw=8.4 eye=0.266 pitch=2.8 ear=0.8 sniff=-0.7 noseX=0.685 dot=-0.618 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=7.8
+[2026.12.29-14.40.52:254][162]LogMouseMouse: Display: GAZE 040 T=1.250 Sprint playerX=1068.54 ratX=1106.06 ratY=643.44 yaw=9.5 eye=0.296 pitch=3.1 ear=0.9 sniff=-0.4 noseX=0.703 dot=-0.614 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=8.6
+[2026.12.29-14.40.52:702][166]LogMouseMouse: Display: GAZE 041 T=1.278 Sprint playerX=1080.57 ratX=1110.67 ratY=648.99 yaw=10.6 eye=0.329 pitch=3.4 ear=1.0 sniff=0.4 noseX=0.713 dot=-0.602 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=9.3
+[2026.12.29-14.40.53:155][170]LogMouseMouse: Display: GAZE 042 T=1.307 Sprint playerX=1092.88 ratX=1115.19 ratY=654.44 yaw=11.8 eye=0.364 pitch=3.8 ear=1.2 sniff=1.2 noseX=0.706 dot=-0.555 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=10.8
+[2026.12.29-14.40.53:564][174]LogMouseMouse: Display: GAZE 043 T=1.335 Sprint playerX=1105.90 ratX=1119.68 ratY=659.85 yaw=13.0 eye=0.401 pitch=4.1 ear=1.5 sniff=1.3 noseX=0.709 dot=-0.505 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=12.1
+[2026.12.29-14.40.53:972][178]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-14.40.54:024][180]LogMouseMouse: Display: GAZE 044 T=1.365 Sprint playerX=1118.40 ratX=1124.44 ratY=665.58 yaw=14.4 eye=0.442 pitch=4.5 ear=1.7 sniff=0.1 noseX=0.744 dot=-0.482 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=13.3
+[2026.12.29-14.40.54:415][183]LogMouseMouse: Display: GAZE 045 T=1.391 Sprint playerX=1127.83 ratX=1128.61 ratY=670.61 yaw=15.6 eye=0.474 pitch=4.8 ear=1.8 sniff=-1.5 noseX=0.770 dot=-0.460 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=14.2
+[2026.12.29-14.40.54:871][188]LogMouseMouse: Display: GAZE 046 T=1.420 Sprint playerX=1132.89 ratX=1133.24 ratY=676.19 yaw=16.7 eye=0.497 pitch=5.1 ear=2.0 sniff=-2.5 noseX=0.770 dot=-0.428 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=15.5
+[2026.12.29-14.40.55:327][193]LogMouseMouse: Display: GAZE 047 T=1.450 Sprint playerX=1135.93 ratX=1138.02 ratY=681.94 yaw=17.5 eye=0.505 pitch=5.2 ear=2.1 sniff=-1.5 noseX=0.760 dot=-0.410 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.4
+[2026.12.29-14.40.55:759][198]LogMouseMouse: Display: GAZE 048 T=1.477 Sprint playerX=1137.04 ratX=1142.44 ratY=687.27 yaw=17.8 eye=0.502 pitch=5.3 ear=2.3 sniff=0.8 noseX=0.765 dot=-0.430 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.8
+[2026.12.29-14.40.56:194][203]LogMouseMouse: Display: GAZE 049 T=1.506 Sprint playerX=1137.15 ratX=1146.98 ratY=692.74 yaw=17.8 eye=0.491 pitch=5.2 ear=2.5 sniff=2.7 noseX=0.773 dot=-0.461 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.9
+[2026.12.29-14.40.56:587][205]LogMouseMouse: Display: GAZE 050 T=1.534 Sprint playerX=1137.15 ratX=1151.44 ratY=698.11 yaw=17.6 eye=0.474 pitch=5.1 ear=2.7 sniff=2.6 noseX=0.763 dot=-0.473 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.8
+[2026.12.29-14.40.57:099][213]LogMouseMouse: Display: GAZE 051 T=1.565 Sprint playerX=1137.15 ratX=1156.42 ratY=704.12 yaw=17.3 eye=0.457 pitch=4.9 ear=3.0 sniff=0.4 noseX=0.747 dot=-0.471 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.5
+[2026.12.29-14.40.57:495][217]LogMouseMouse: Display: GAZE 052 T=1.591 Sprint playerX=1137.15 ratX=1160.57 ratY=709.11 yaw=16.8 eye=0.441 pitch=4.7 ear=3.1 sniff=-1.6 noseX=0.754 dot=-0.482 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=16.2
+[2026.12.29-14.40.57:939][222]LogMouseMouse: Display: GAZE 053 T=1.619 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=16.6 eye=0.424 pitch=4.5 ear=3.1 sniff=-2.5 noseX=0.769 dot=-0.498 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=15.8
+[2026.12.29-14.40.58:376][226]LogMouseMouse: Display: GAZE 054 T=1.648 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=17.8 eye=0.417 pitch=4.4 ear=3.3 sniff=-1.5 noseX=0.768 dot=-0.483 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=17.0
+[2026.12.29-14.40.58:817][232]LogMouseMouse: Display: GAZE 055 T=1.677 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=18.6 eye=0.415 pitch=4.3 ear=3.3 sniff=0.4 noseX=0.763 dot=-0.471 target=BP_FirstPersonCharacter_C_1 paired=1 remoteYaw=18.0
+[2026.12.29-14.40.59:277][236]LogMouseMouse: Display: GAZE 056 T=1.706 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=18.1 eye=0.343 pitch=4.0 ear=2.6 sniff=1.3 noseX=0.750 dot=-0.472 target=None paired=0 remoteYaw=18.7
+[2026.12.29-14.40.59:707][241]LogMouseMouse: Display: GAZE 057 T=1.735 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=13.6 eye=0.132 pitch=3.0 ear=1.4 sniff=0.3 noseX=0.715 dot=-0.521 target=None paired=0 remoteYaw=14.6
+[2026.12.29-14.41.00:153][246]LogMouseMouse: Display: GAZE 058 T=1.763 LookAround playerX=1137.15 ratX=1164.47 ratY=713.82 yaw=10.2 eye=0.050 pitch=2.3 ear=0.8 sniff=-0.3 noseX=0.686 dot=-0.551 target=None paired=0 remoteYaw=11.0
+[2026.12.29-14.41.09:735][688]LogMouseMouse: Display: RAT841 seen Idle Turn Flee Sprint LookAround  paired Idle Turn Flee Sprint LookAround
+[2026.12.29-14.41.09:736][689]LogMouseMouse: Display: SPACE PASS gaze  stage=30 W=0/1 elapsed=39.9
+同一玩家采样 43/59，局部偏航差绝对值中位数 0.9 度，最大 10.1 度
+
+Saved\Logs\GazeTools.log
+[2026.12.29-14.43.01:040][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.109毫秒。
+[2026.12.29-14.43.03:019][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时3.256毫秒。
+[2026.12.29-14.43.05:491][ 45]LogMouseMouse: Display: RAT841 visual RatVisual mesh SK_Rat_Normal anim ABP_Rat_Normal_C_0 transform Rotation: Pitch -0.000000 Yaw -136.541138 Roll 0.000000
+[2026.12.29-14.43.07:661][ 85]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-14.43.07:757][ 87]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-14.43.08:149][ 95]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.29-14.43.08:249][ 97]LogMouseMouse: Display: A101 Input Client E 0
+[2026.12.29-14.43.09:969][132]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-14.43.10:613][145]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-14.43.11:210][157]LogMouseMouse: Display: RAT841 pad ready X=1130.000 Y=525.750 Z=7.000 V=X=0.000 Y=687.712 Z=712.146 fan=BP_FirstPersonCharacter_C_1
+[2026.12.29-14.43.12:078][173]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.29-14.43.13:101][180]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.29-14.43.17:326][251]LogMouseMouse: Display: RAT841 landing pos X=1130.000 Y=796.733 Z=39.110 hp 41.6
+[2026.12.29-14.43.17:811][261]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-14.43.17:913][263]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-14.43.18:542][275]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-14.43.18:649][277]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-14.43.21:499][327]LogMouseMouse: Display: RAT841 airborne wall Health=64.86 V=X=-0.000 Y=-0.000 Z=265.787 at X=1384.830 Y=603.000 Z=90.725
+[2026.12.29-14.43.23:354][359]LogMouseMouse: Display: RAT841 seen Idle Turn Run Jump Land Wind Launch Hit Float  paired Idle Turn Run Jump Land Wind Launch Hit Float
+[2026.12.29-14.43.23:354][360]LogMouseMouse: Display: SPACE PASS Client fan, Host board, bubble, separate wall hit  stage=17 W=0/0 elapsed=20.3
+
+Saved\Temp\Rat841\GazeGameFinal.log
+Result: Succeeded
+Total execution time: 24.29 seconds
+
+Saved\Temp\Rat841\GazeEditorFinal.log
+Result: Succeeded
+Total execution time: 38.72 seconds
+
+Saved\Logs\GazeAll.log
+[2026.12.29-14.45.08:818][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.45.08:819][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-14.45.08:819][  0]LogEngine: Initializing Engine...
+[2026.12.29-14.45.22:994][445]LogAutomationController: Display: Test Completed. Result={成功} Name={FitBubbleAndCapture} Path={MouseMouse.P3A841.FitBubbleAndCapture}
+[2026.12.29-14.45.23:013][446]LogAutomationController: Display: Test Completed. Result={成功} Name={RigAndActions} Path={MouseMouse.P3A841.RigAndActions}
+[2026.12.29-14.45.23:129][448]LogAutomationController: Display: Test Completed. Result={成功} Name={VisiblePlayerAttention} Path={MouseMouse.P3A841.VisiblePlayerAttention}
+[2026.12.29-14.45.23:899][456]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 67 tests performed.
+[2026.12.29-14.45.23:899][457]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+
+Saved\Automation\GazeAll\index.json
+succeeded=55 succeededWithWarnings=12 failed=0 notRun=0
+MouseMouse.P1.CaptureValidationAndRoundGates Success warnings=1 errors=0
+MouseMouse.P2B.EmptyRatId Success warnings=1 errors=0
+MouseMouse.P2D.RejectedFilesArePreserved Success warnings=4 errors=0
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave Success warnings=1 errors=0
+MouseMouse.P3A2.DismantleInterruptionsAndContention Success warnings=1 errors=0
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery Success warnings=1 errors=0
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction Success warnings=1 errors=0
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce Success warnings=1 errors=0
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply Success warnings=1 errors=0
+MouseMouse.P3A841.FitBubbleAndCapture Success warnings=0 errors=0
+MouseMouse.P3A841.RigAndActions Success warnings=0 errors=0
+MouseMouse.P3A841.VisiblePlayerAttention Success warnings=0 errors=0
+MouseMouse.RatAI.AlternateHomeRoute Success warnings=1 errors=0
+MouseMouse.RatAI.BlockedHomeAndRecovery Success warnings=1 errors=0
+MouseMouse.RatAI.WanderAndFood Success warnings=2 errors=0
+
+普通鼠 UE 资产与本次调整前的 SHA-256 比较
+unchanged Animations/AS_Rat_Eat.uasset 081e4729dba6fb9b39dc3184e3a0e4aa80d99c8b1527e704bd881ab70440bc99
+unchanged Animations/AS_Rat_Flee.uasset 3a09cea969c2bc49ecb440f88e4579de1bc9d13257af13a25415f602a093e3d4
+unchanged Animations/AS_Rat_Float.uasset 7857808dbd1caee9cc1effb565ac49ba746dbf61a02e723febd49bd920de208f
+unchanged Animations/AS_Rat_Hit.uasset ef97d636ca30c89b0511b3a5be863f4bc4ec57615701e229d8706604a4ee4539
+unchanged Animations/AS_Rat_Idle.uasset 412fec0e43d032ce59b2e9939bf76fa940d5242f618900883439c055a43829d1
+unchanged Animations/AS_Rat_Jump.uasset 7fa3dbd3a20ce1613f4a9b34fb7ca1a6ce67e7ca30de23eb23829ae84946f90f
+unchanged Animations/AS_Rat_Land.uasset 7f6424d7f1c9cf4e1a30ab3fc23e1fc2417f25b208bda60a8363a06990aa4fef
+unchanged Animations/AS_Rat_Launch.uasset 315df7a29c38b70e668130dc7f145b6d18c1bf07264651d9af4e3dbfa5f0aad6
+unchanged Animations/AS_Rat_LookAround.uasset d3d3ffef793f6bdfdfeba00f92604f0dc26c2b36cda72121e5fca4281a25e48a
+unchanged Animations/AS_Rat_Rest.uasset 4a4a063bd7b881415680d71dc3e69e3bda9fdc03aef6b051cd255c73957dbd2d
+unchanged Animations/AS_Rat_Run.uasset 851d139996f86c165ef6717dec2c0ec979ed801033e24a66c894e976b0f7553e
+unchanged Animations/AS_Rat_Sprint.uasset 32f6da29a6ac1367ff34b7a7907a690d0cc5708fc4ed150e0f34e4f3c256b2b1
+unchanged Animations/AS_Rat_Turn.uasset 1f38d4fee5169a2c06b1ccd58e892aa321edc278922b325a272403a542accf69
+unchanged Animations/AS_Rat_Walk.uasset 7a19ed4f6ff52735222aa12d31499e68584c76cb0426d9cd98a2373f6dfc3e15
+unchanged Animations/AS_Rat_Wind.uasset 64d5d0edd53a0c4a83db1452d9b4b06ee02a241906553a6cd5c1205a496e1a28
+unchanged Blueprints/ABP_Rat_Normal.uasset a520c59599bea0941fbbf494dd01bca2062ae7f6de372f5ce8c3ae77ae170d5b
+unchanged Data/DA_Rat_Fit_Small.uasset a4569a52eaf7a380f9192108d92f6966f0bfa205f90e1c462dca1e3cf069ed19
+unchanged Data/DA_Rat_Fit_Wide.uasset 234fcd0b461aba77fe5005f369a0bdf376705429904fb5d19191bf839ac51a41
+unchanged Data/DA_Rat_Normal_Visual.uasset 8fd07a73c5f3c1ef7d137b859375436a15feabd02506f75b59ee2e8166a40fd8
+updated Materials/M_RatVelvet.uasset d043dfa42b06de020fbae6cb76936413b61088aaaba0b5dbce94ed0423010a65
+updated Materials/MI_MilkDrop.uasset 42b8d9d852ad72befd8d0f6f7a45df01ab32296dd29cfdb7c8cc4c0220a5b390
+updated Meshes/SK_Rat_Normal.uasset 60e9a55c401ea087e5a9fcbd8f84ea3d39590fd4e23d42e24fa295b7a04de166
+unchanged Skeleton/SKEL_Rat.uasset 8d18d4c4ac6faef73efeb172e4b37a821d874bdb0c27b2861e81f0dc9b3075d5
+new Textures/T_RatFleece.uasset 74e6d6ef953d09ebbe16e07c8f34dd2c0b27716a20047f345a06c7f66661e458
+new Textures/T_RatIris.uasset 7267af3283e21e6535f8250a85fa7172a638db7bfa168383f7cac1d6fd9ba9f0
