@@ -17,6 +17,8 @@
 #include "World/MouseHingedDoor.h"
 #include "Net/UnrealNetwork.h"
 #include "Items/MousePickupActor.h"
+#include "Items/MousePlaceablePickup.h"
+#include "Items/Tools/MouseRatBlowerActor.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
 #include "Items/Tools/MousePackedPropShell.h"
 #include "TimerManager.h"
@@ -241,6 +243,24 @@ void AMouseMouseCharacter::RefreshAppearance()
 void AMouseMouseCharacter::CrewPreset(int32 Index)
 {
 	Crew->PickPreset(Index);
+}
+
+void AMouseMouseCharacter::CancelToolInput()
+{
+	// Enhanced Input may emit Completed while the viewport relinquishes keyboard focus.
+	// Disarm pending releases before flushing keys so opening the menu cannot deploy or throw.
+	EndLocalDropCharge(true);
+	if (auto* Tool = Cast<AMousePlaceablePickup>(HeldActor))
+	{
+		Tool->CancelPlacementPreview();
+	}
+	if (auto* Blower = Cast<AMouseRatBlowerActor>(HeldActor))
+	{
+		Blower->PrimaryUseCompleted();
+		Blower->SecondaryUseCompleted();
+	}
+	StopJumping();
+	ConsumeMovementInputVector();
 }
 
 void AMouseMouseCharacter::UnPossessed()

@@ -1,5 +1,8 @@
 #include "UI/MouseRoundHUD.h"
 #include "UI/MouseMapText.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
 
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -9,6 +12,24 @@
 void UMouseRoundHUD::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	const FName HintName(TEXT("CrewShortcut"));
+	if (auto* Canvas = Cast<UCanvasPanel>(WidgetTree->RootWidget); Canvas && !WidgetTree->FindWidget(HintName))
+	{
+		auto* Hint = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), HintName);
+		Hint->SetText(MouseMapText::Get(TEXT("CrewShortcut")));
+		auto Font = Hint->GetFont();
+		Font.Size = 16;
+		Hint->SetFont(Font);
+		Hint->SetShadowColorAndOpacity(FLinearColor(0,0,0,.85f));
+		Hint->SetShadowOffset(FVector2D(1,2));
+		Hint->SetVisibility(ESlateVisibility::HitTestInvisible);
+		auto* Corner = Canvas->AddChildToCanvas(Hint);
+		Corner->SetAnchors(FAnchors(1,1));
+		Corner->SetAlignment(FVector2D(1,1));
+		Corner->SetAutoSize(true);
+		Corner->SetPosition(FVector2D(-28,-26));
+	}
 
 	if (UWorld* World = GetWorld())
 	{

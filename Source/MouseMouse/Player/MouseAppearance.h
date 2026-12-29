@@ -24,6 +24,8 @@ struct FMouseWear
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FColor Color = FColor::White;
+
+	bool operator==(const FMouseWear& Other) const { return Id == Other.Id && Color == Other.Color; }
 };
 
 USTRUCT(BlueprintType)
@@ -92,6 +94,11 @@ public:
 
 	const FMouseStyle* Find(FName Id) const;
 	bool Accepts(const FMouseCharacterAppearance& Look) const;
+	const FMouseWear* Equipped(const FMouseCharacterAppearance& Look, EMouseSlot Slot) const;
+	bool Select(FMouseCharacterAppearance& Look, EMouseSlot Slot, FName Id) const;
+	bool Dye(FMouseCharacterAppearance& Look, EMouseSlot Slot, FColor Color) const;
+	bool Randomize(FMouseCharacterAppearance& Look, FRandomStream& Random) const;
+	static TConstArrayView<FColor> Palette();
 };
 
 UCLASS()
@@ -105,10 +112,33 @@ public:
 	UFUNCTION(Server, Reliable, BlueprintCallable, Category="Appearance")
 	void ServerSetAppearance(const FMouseCharacterAppearance& Look);
 
+	// Only the owning player can start a personal save. Edits stay private until disk confirms.
+	void SubmitPersonalLook(const FMouseCharacterAppearance& Look);
+	void RestorePersonalLook();
+	bool IsSaving() const { return LocalTicket.IsValid(); }
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 	virtual void CopyProperties(APlayerState* Other) override;
 
 private:
+	bool CanWear(const FMouseCharacterAppearance& Look) const;
+	FGuid LocalTicket;
+	FMouseCharacterAppearance LocalDraft;
+	FGuid ServerTicket;
+	FMouseCharacterAppearance Approved;
+
+	UFUNCTION(Server, Reliable)
+	void ServerSubmitLook(FGuid Ticket, const FMouseCharacterAppearance& Look);
+
+	UFUNCTION(Client, Reliable)
+	void ClientWriteLook(FGuid Ticket);
+
+	UFUNCTION(Server, Reliable)
+	void ServerConfirmWrite(FGuid Ticket, bool bWritten);
+
+	UFUNCTION(Client, Reliable)
+	void ClientFinishSave(FGuid Ticket, bool bSaved);
+
 	UFUNCTION()
 	void OnRep_Appearance();
 };

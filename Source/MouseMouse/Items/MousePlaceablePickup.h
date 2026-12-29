@@ -16,6 +16,7 @@ public:
 	virtual void PrimaryUseStarted() override;
 	virtual void PrimaryUseTriggered() override;
 	virtual void PrimaryUseCompleted() override;
+	void CancelPlacementPreview() { EndLocalPrimaryUse(); }
 
 protected:
 	virtual bool IsHeldForPlacement() const PURE_VIRTUAL(AMousePlaceablePickup::IsHeldForPlacement, return false;);

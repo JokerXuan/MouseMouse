@@ -9,6 +9,8 @@
 class UInputMappingContext;
 class UMouseRoundHUD;
 class UUserWidget;
+class UMouseCrewCustomization;
+class AMouseCrewPlayerState;
 
 /**
  *  Simple first person Player Controller
@@ -24,6 +26,10 @@ public:
 
 	/** Constructor */
 	AMouseMousePlayerController();
+
+	void OpenCrewEditor();
+	void CloseCrewEditor();
+	void FinishAppearanceSave(bool bSaved);
 
 protected:
 
@@ -50,6 +56,16 @@ protected:
 	virtual void SetupInputComponent() override;
 
 private:
+	void RestoreCrewProfile();
+	TWeakObjectPtr<AMouseCrewPlayerState> RestoredState;
+	bool bPreviousCursor = false;
+
+	UPROPERTY(EditDefaultsOnly, Category="Crew")
+	TSubclassOf<UMouseCrewCustomization> CustomizationClass;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMouseCrewCustomization> CrewEditor;
+
 	void UpdateTargetStatus();
 	FTimerHandle TargetStatusTimer;
 

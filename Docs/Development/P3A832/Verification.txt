@@ -1,0 +1,297 @@
+P3-A8.3.2 | UE 5.6.1 | A101 | 2026-12-29 | main 6287554
+Selected UE log lines (UTC), UBT summaries, automation index counts and file hashes.
+D3D12 input runs used a temporary local editor driver. MouseMouse.TestSpace is not a shipped command.
+WardrobeSolo2 and WardrobePad: scripted PIE. WardrobeGameSave / Restart / WriteBlocked: separate -game processes.
+WardrobeNetFinal: scripted listen PIE, later 3 worlds. FinishRound(true) was a fixture before E on NEXT ROUND.
+Final builds and automation exclude the driver and the asset creation command.
+Read-only Fail832 fixture SHA-256 before failed write: F4543064A220878F7D1AD85A66560BDFB2CB1E151F236E65371379CCE218E6C0
+Default team file SHA-256 before tests: 3EA34CD5FDC1D7259B20407584B6BF2766404A6C725CEC0A3620BC2922642064
+
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouseEditor Win64 Development -Project=D:\Code_UE\MouseMouse\MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 35.20 seconds
+
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouse Win64 Development -Project=D:\Code_UE\MouseMouse\MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 31.52 seconds
+
+[CrewFinalSuite.log]
+[2026.12.29-07.19.09:761][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-07.19.09:761][  0]LogAutomationTest: Error: Condition failed
+
+[WardrobeSpec.log]
+index.json  succeeded=3 succeededWithWarnings=0 failed=0 notRun=0 inProcess=0
+[2026.12.29-08.31.20:983][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-08.31.20:983][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-08.31.25:358][  0]Cmd: Automation RunTests MouseMouse.P3A832
+[2026.12.29-08.31.30:731][307]LogAutomationController: Display: Test Completed. Result={成功} Name={Choices} Path={MouseMouse.P3A832.Choices}
+[2026.12.29-08.31.30:781][310]LogAutomationController: Display: Test Completed. Result={成功} Name={PersonalSave} Path={MouseMouse.P3A832.PersonalSave}
+[2026.12.29-08.31.30:800][311]LogAutomationController: Display: Test Completed. Result={成功} Name={Widget} Path={MouseMouse.P3A832.Widget}
+[2026.12.29-08.31.30:801][311]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 3 tests performed.
+
+[WardrobeRegression.log]
+index.json  succeeded=52 succeededWithWarnings=12 failed=0 notRun=0 inProcess=0
+MouseMouse.P1.CaptureValidationAndRoundGates warnings=1
+MouseMouse.P2B.EmptyRatId warnings=1
+MouseMouse.P2D.RejectedFilesArePreserved warnings=4
+MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave warnings=1
+MouseMouse.P3A2.DismantleInterruptionsAndContention warnings=1
+MouseMouse.P3A2.NavigationDismantleWindAndRecovery warnings=1
+MouseMouse.P3A2.SafeDropCooldownAndToolDestruction warnings=1
+MouseMouse.P3A4.BlowerPurchaseIsSavedOnce warnings=1
+MouseMouse.P3A7.LegacyTeamPurchaseAndSupply warnings=1
+MouseMouse.RatAI.AlternateHomeRoute warnings=1
+MouseMouse.RatAI.BlockedHomeAndRecovery warnings=1
+MouseMouse.RatAI.WanderAndFood warnings=2
+[2026.12.29-08.32.09:928][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-08.32.09:928][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-08.32.14:285][  0]Cmd: Automation RunTests MouseMouse
+[2026.12.29-08.32.24:848][446]LogAutomationController: Display: Test Completed. Result={成功} Name={Choices} Path={MouseMouse.P3A832.Choices}
+[2026.12.29-08.32.24:882][448]LogAutomationController: Display: Test Completed. Result={成功} Name={PersonalSave} Path={MouseMouse.P3A832.PersonalSave}
+[2026.12.29-08.32.24:932][451]LogAutomationController: Display: Test Completed. Result={成功} Name={Widget} Path={MouseMouse.P3A832.Widget}
+[2026.12.29-08.32.25:551][459]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 64 tests performed.
+
+[WardrobeMap.log]
+LogInit: Engine Version: 5.6.1-44394996+++UE5+Release-5.6
+[2026.12.29-08.32.41:566][  0]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.29-08.32.41:566][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.059毫秒。
+[2026.12.29-08.32.42:603][  0]Cmd: MAP CHECK NODIALOG
+[2026.12.29-08.32.42:605][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.359毫秒。
+
+[WardrobeSolo2.log]
+[2026.12.29-08.21.49:905][ 51]LogMouseMouse: Display: STYLE start UEDPIE_0_Lvl_A101_House Body-FFCA11 Wedge-FFCA11 SideEye-FFCA11 Chief-321C23 Deadpan-301E27 Jacket-116C69 Shorts-104849 Sneakers-146868 Gloves-FFE9C7  disk=0
+[2026.12.29-08.21.50:571][ 91]LogMouseMouse: Display: A101 Input Host C 1
+[2026.12.29-08.21.50:673][ 95]LogMouseMouse: Display: A101 Input Host C 0
+[2026.12.29-08.21.51:448][138]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.29-08.21.51:448][138]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-08.21.51:448][138]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-08.21.51:489][141]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-08.21.51:757][157]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.29-08.21.51:757][157]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-08.22.10:252][243]LogMouseMouse: Display: Crew write MouseMouse_Appearance_Review832 parts=12 success=1
+[2026.12.29-08.22.10:569][261]LogMouseMouse: Display: STYLE saved Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757
+[2026.12.29-08.22.11:035][289]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-08.22.11:044][290]LogMouseMouse: Server accepted interaction with: BP_BubbleGun_C_1
+[2026.12.29-08.22.11:044][290]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_0' picked up 'BP_BubbleGun_C_1'.
+[2026.12.29-08.22.11:135][295]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-08.22.12:067][351]LogMouseMouse: Display: SPACE Shot Grip
+[2026.12.29-08.22.12:516][353]LogMouseMouse: Display: A101 Input Host C 1
+[2026.12.29-08.22.12:605][356]LogMouseMouse: Display: A101 Input Host C 0
+[2026.12.29-08.22.12:838][370]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.29-08.22.12:838][371]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-08.22.12:939][376]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.29-08.22.13:139][388]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-08.22.13:450][406]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.29-08.22.13:550][412]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.29-08.22.13:784][426]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.29-08.22.13:784][426]LogMouseMouse: Display: A101 Input Host SpaceBar 1
+[2026.12.29-08.22.13:884][432]LogMouseMouse: Display: A101 Input Host SpaceBar 0
+[2026.12.29-08.22.14:084][444]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.29-08.22.14:084][444]LogMouseMouse: Display: STYLE post-close W delta 51.1 Jump z=180.1 motion=Jump
+[2026.12.29-08.22.14:085][444]LogMouseMouse: Display: SPACE PASS save and gameplay  stage=28 W=2/0 elapsed=25.7
+[2026.12.29-08.22.18:908][485]LogExit: Exiting.
+
+[WardrobePad.log]
+[2026.12.29-08.27.24:395][  1]LogMouseMouse: Display: Team save 'UI832_WardrobePad' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.27.24:487][  2]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Review832 parts=12
+[2026.12.29-08.27.25:434][ 47]LogMouseMouse: Display: STYLE start UEDPIE_0_Lvl_A101_House Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757  disk=1
+[2026.12.29-08.27.25:434][ 47]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_0' picked up 'BP_LaunchPad_C_0'.
+[2026.12.29-08.27.26:102][ 87]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-08.27.26:934][137]LogMouseMouse: Display: A101 Input Host C 1
+[2026.12.29-08.27.27:033][141]LogMouseMouse: Display: A101 Input Host C 0
+[2026.12.29-08.27.27:249][154]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-08.27.27:582][174]LogMouseMouse: Display: STYLE placement cancelled on menu, left released: still held
+[2026.12.29-08.27.27:582][175]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-08.27.27:582][175]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.29-08.27.27:682][180]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.29-08.27.28:282][216]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-08.27.29:261][274]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-08.27.30:128][326]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-08.27.30:695][360]LogMouseMouse: Display: SPACE PASS UI guards and post-close deployed Ready  stage=89 W=0/0 elapsed=6.7
+[2026.12.29-08.27.35:658][401]LogExit: Exiting.
+
+[WardrobeGameSave.log]
+LogInit: Command Line: /Game/MouseGame/Maps/Lvl_A101_House -game -d3d12 -windowed -ResX=1600 -ResY=900 -ForceRes -ExecCmds="r.ScreenPercentage 100,r.MotionBlurQuality 0,MouseMouse.TestSpace" -SCCProvider=None -DisablePlugins=EngineWire -NoAssetRegistryCacheWrite -unattended -nop4 -nosplash -MouseTeamSaveSlot=UI832_WardrobeGameSave -MouseAppearanceSlot=Final832 -abslog=D:/Code_UE/MouseMouse/Saved/Logs/WardrobeGameSave.log
+[2026.12.29-08.27.52:523][228]LogMouseMouse: Display: STYLE start Lvl_A101_House Body-FFCA11 Wedge-FFCA11 SideEye-FFCA11 Chief-321C23 Deadpan-301E27 Jacket-116C69 Shorts-104849 Sneakers-146868 Gloves-FFE9C7  disk=0
+[2026.12.29-08.27.54:054][411]LogMouseMouse: Display: STYLE snap Menu 1600 x 900
+[2026.12.29-08.27.54:374][453]LogMouseMouse: Display: STYLE click Samples 2 size=X=44.000 Y=44.000 handled=1/1
+[2026.12.29-08.27.54:702][498]LogMouseMouse: Display: STYLE orbit at X=0.000 Y=170.000 Z=126.000 yaw 18.7 collision=0 replicated=0
+[2026.12.29-08.27.55:069][537]LogMouseMouse: Display: STYLE snap Block 1600 x 900
+[2026.12.29-08.27.55:072][537]LogMouseMouse: Display: STYLE click Samples 3 size=X=44.000 Y=44.000 handled=1/1
+[2026.12.29-08.27.55:387][579]LogMouseMouse: Display: STYLE orbit at X=0.000 Y=190.000 Z=118.000 yaw -17.2 collision=0 replicated=0
+[2026.12.29-08.27.55:756][618]LogMouseMouse: Display: STYLE snap Helmet 1600 x 900
+[2026.12.29-08.27.55:758][618]LogMouseMouse: Display: STYLE click Shuffle -1 size=X=159.000 Y=67.000 handled=1/1
+[2026.12.29-08.27.56:140][660]LogMouseMouse: Display: STYLE snap Random 1600 x 900
+[2026.12.29-08.27.56:143][660]LogMouseMouse: Display: STYLE click Shuffle -1 size=X=159.000 Y=67.000 handled=1/1
+[2026.12.29-08.27.56:463][702]LogMouseMouse: Display: STYLE click ResetLook -1 size=X=114.000 Y=67.000 handled=1/1
+[2026.12.29-08.27.57:044][766]LogMouseMouse: Display: STYLE snap Reset 1600 x 900
+[2026.12.29-08.27.57:360][808]LogMouseMouse: Display: STYLE click Categories 0 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.27.57:671][848]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.27.57:975][888]LogMouseMouse: Display: STYLE click Colors 5 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.27.58:587][968]LogMouseMouse: Display: STYLE click Categories 1 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.27.58:897][  8]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.27.59:816][128]LogMouseMouse: Display: STYLE click Categories 2 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.00:121][168]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.01:056][292]LogMouseMouse: Display: STYLE click Categories 3 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.01:360][332]LogMouseMouse: Display: STYLE click Options 2 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.02:267][452]LogMouseMouse: Display: STYLE click Categories 4 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.02:600][496]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.03:546][620]LogMouseMouse: Display: STYLE click Categories 5 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.03:875][663]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.04:207][706]LogMouseMouse: Display: STYLE click Colors 11 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.04:834][788]LogMouseMouse: Display: STYLE click Categories 6 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.05:154][828]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.05:463][868]LogMouseMouse: Display: STYLE click Colors 3 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.05:831][907]LogMouseMouse: Display: STYLE snap Dye 1600 x 900
+[2026.12.29-08.28.06:139][947]LogMouseMouse: Display: STYLE click Categories 7 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.06:448][986]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.06:759][ 26]LogMouseMouse: Display: STYLE click Colors 12 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.07:380][106]LogMouseMouse: Display: STYLE click Categories 8 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.07:687][146]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.07:994][186]LogMouseMouse: Display: STYLE click Colors 7 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.08:602][266]LogMouseMouse: Display: STYLE click Categories 9 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.08:935][307]LogMouseMouse: Display: STYLE click Options 0 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.28.09:268][350]LogMouseMouse: Display: STYLE click Colors 0 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.09:911][432]LogMouseMouse: Display: STYLE click Categories 10 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.28.10:225][471]LogMouseMouse: Display: STYLE click Options 1 size=X=343.000 Y=45.000 handled=1/1
+[2026.12.29-08.28.10:529][510]LogMouseMouse: Display: STYLE click Colors 0 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.11:145][589]LogMouseMouse: Display: STYLE click Options 2 size=X=343.000 Y=45.000 handled=1/1
+[2026.12.29-08.28.11:514][629]LogMouseMouse: Display: STYLE snap Mix 1600 x 900
+[2026.12.29-08.28.11:517][629]LogMouseMouse: Display: STYLE click Colors 12 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.28.12:198][708]LogMouseMouse: Display: STYLE snap Final 1600 x 900
+[2026.12.29-08.28.12:200][708]LogMouseMouse: Display: Crew write MouseMouse_Appearance_Final832 parts=12 success=1
+[2026.12.29-08.28.12:201][708]LogMouseMouse: Display: STYLE click SaveLook -1 size=X=198.000 Y=67.000 handled=1/1
+[2026.12.29-08.28.12:548][751]LogMouseMouse: Display: STYLE saved Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757
+[2026.12.29-08.28.12:548][752]LogMouseMouse: Display: SPACE PASS standalone saved to file  stage=20 W=1/0 elapsed=21.6
+[2026.12.29-08.28.14:749][871]LogExit: Exiting.
+
+[WardrobeGameRestart.log]
+LogInit: Command Line: /Game/MouseGame/Maps/Lvl_A101_House -game -d3d12 -windowed -ResX=1600 -ResY=900 -ForceRes -RestartLook -ExecCmds="r.ScreenPercentage 100,r.MotionBlurQuality 0,MouseMouse.TestSpace" -SCCProvider=None -DisablePlugins=EngineWire -NoAssetRegistryCacheWrite -unattended -nop4 -nosplash -MouseTeamSaveSlot=UI832_WardrobeGameRestart -MouseAppearanceSlot=Final832 -abslog=D:/Code_UE/MouseMouse/Saved/Logs/WardrobeGameRestart.log
+[2026.12.29-08.28.40:888][  1]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832 parts=12
+[2026.12.29-08.28.42:495][231]LogMouseMouse: Display: STYLE start Lvl_A101_House Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757  disk=1
+[2026.12.29-08.28.44:027][414]LogMouseMouse: Display: STYLE snap Restart 1600 x 900
+[2026.12.29-08.28.44:338][455]LogMouseMouse: Display: STYLE click Shuffle -1 size=X=159.000 Y=67.000 handled=1/1
+[2026.12.29-08.28.44:641][495]LogMouseMouse: Display: STYLE click Cancel -1 size=X=114.000 Y=67.000 handled=1/1
+[2026.12.29-08.28.44:975][541]LogMouseMouse: Display: SPACE PASS fresh process restore and cancel  stage=32 W=0/0 elapsed=4.1
+[2026.12.29-08.28.46:458][666]LogExit: Exiting.
+
+[WardrobeWriteBlocked.log]
+LogInit: Command Line: /Game/MouseGame/Maps/Lvl_A101_House -game -d3d12 -windowed -ResX=1600 -ResY=900 -ForceRes -RestartLook -FailWrite -ExecCmds="r.ScreenPercentage 100,r.MotionBlurQuality 0,MouseMouse.TestSpace" -SCCProvider=None -DisablePlugins=EngineWire -NoAssetRegistryCacheWrite -unattended -nop4 -nosplash -MouseTeamSaveSlot=UI832_WardrobeWriteBlocked -MouseAppearanceSlot=Fail832 -abslog=D:/Code_UE/MouseMouse/Saved/Logs/WardrobeWriteBlocked.log
+[2026.12.29-08.29.02:412][  1]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Fail832 parts=12
+[2026.12.29-08.29.04:024][231]LogMouseMouse: Display: STYLE start Lvl_A101_House Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757  disk=1
+[2026.12.29-08.29.05:803][453]LogMouseMouse: Display: STYLE click Shuffle -1 size=X=159.000 Y=67.000 handled=1/1
+[2026.12.29-08.29.06:107][492]LogMouseMouse: Display: Crew write MouseMouse_Appearance_Fail832 parts=12 success=0
+[2026.12.29-08.29.06:107][492]LogMouseMouse: Display: STYLE click SaveLook -1 size=X=198.000 Y=67.000 handled=1/1
+[2026.12.29-08.29.06:478][532]LogMouseMouse: Display: STYLE snap Failure 1600 x 900
+[2026.12.29-08.29.06:479][532]LogMouseMouse: Display: STYLE click Cancel -1 size=X=114.000 Y=67.000 handled=1/1
+[2026.12.29-08.29.06:831][576]LogMouseMouse: Display: SPACE PASS fresh process restore and cancel  stage=32 W=0/0 elapsed=4.4
+[2026.12.29-08.29.08:328][697]LogExit: Exiting.
+
+[WardrobeNetFinal.log]
+[2026.12.29-08.29.29:260][  1]LogMouseMouse: Display: Team save 'UI832_WardrobeNetFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.29:528][  2]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832 parts=12
+[2026.12.29-08.29.30:652][ 55]LogMouseMouse: Display: TeamSave live version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave live codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.30:653][ 55]LogMouseMouse: Display: STYLE start UEDPIE_0_Lvl_A101_House Body-BD8DF6 Block-FFCA11 Squint-FFCA11 Worry-321C23 Berry-E54335 Smirk-301E27 Bib-EE413F Cargo-233757 Boots-3B82E7 Gloves-FFF1D2 Bunny-FFF1D2 Round-233757  disk=1
+[2026.12.29-08.29.30:982][ 75]LogMouseMouse: Display: A101 Input Client C 1
+[2026.12.29-08.29.31:073][ 78]LogMouseMouse: Display: A101 Input Client C 0
+[2026.12.29-08.29.31:304][ 92]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.29-08.29.31:308][ 92]LogMouseMouse: Display: STYLE click Samples 3 size=X=44.000 Y=44.000 handled=1/1
+[2026.12.29-08.29.31:611][110]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.29-08.29.31:614][110]LogMouseMouse: Display: STYLE click Categories 6 size=X=245.000 Y=43.000 handled=1/1
+[2026.12.29-08.29.31:952][130]LogMouseMouse: Display: STYLE click Options 0 size=X=343.000 Y=66.000 handled=1/1
+[2026.12.29-08.29.32:285][150]LogMouseMouse: Display: STYLE click Colors 9 size=X=43.000 Y=46.000 handled=1/1
+[2026.12.29-08.29.32:639][170]LogMouseMouse: Display: STYLE snap Client 640 x 482
+[2026.12.29-08.29.32:640][170]LogMouseMouse: Display: STYLE click SaveLook -1 size=X=198.000 Y=67.000 handled=1/1
+[2026.12.29-08.29.32:660][172]LogMouseMouse: Display: Crew write MouseMouse_Appearance_Final832_PIE1 parts=12 success=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave live codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: STYLE UEDPIE_0_Lvl_A101_House worlds=2 pawns=2 each validated ID color mesh socket; team cards=3 chips=0 pad=1 blower=0
+[2026.12.29-08.29.33:642][229]LogMouseMouse: Display: STYLE client Body-FF9222 Wedge-FF9222 Squint-FF9222 Chief-321C23 Smirk-301E27 Cargo-153F4E Boots-2E5659 Gloves-FFE9C7 Helmet-F8C32A Shades-232137 Whiskers-632820 Jacket-1D827D
+[2026.12.29-08.29.34:907][305]LogMouseMouse: Display: SPACE Shot Listen
+[2026.12.29-08.29.38:696][442]LogMouseMouse: Display: STYLE UEDPIE_0_Lvl_A101_House worlds=3 pawns=3 each validated ID color mesh socket; team cards=3 chips=0 pad=1 blower=0
+[2026.12.29-08.29.39:395][468]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-08.29.39:397][469]LogMouseMouse: Server accepted interaction with: MouseRoundExit_1
+[2026.12.29-08.29.39:401][469]LogMouseMouse: Display: Team save 'UI832_WardrobeNetFinal' written: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.39:403][469]LogMouseMouse: Display: Next round requested after press settlement: /Game/MouseGame/Maps/Lvl_A101_House
+[2026.12.29-08.29.39:501][472]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-08.29.43:519][637]LogMouseMouse: Display: Team save 'UI832_WardrobeNetFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.43:564][638]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832 parts=12
+[2026.12.29-08.29.45:176][647]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832_PIE1 parts=12
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: STYLE UEDPIE_0_Lvl_A101_House worlds=3 pawns=3 each validated ID color mesh socket; team cards=3 chips=0 pad=1 blower=0
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave live codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.45:968][648]LogMouseMouse: Display: STYLE NEXT ROUND complete
+[2026.12.29-08.29.49:716][736]LogMouseMouse: Display: Team save 'UI832_WardrobeNetFinal' restored: cards=3 codex=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.49:769][737]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832 parts=12
+[2026.12.29-08.29.51:611][762]LogMouseMouse: Display: Crew restored MouseMouse_Appearance_Final832_PIE1 parts=12
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: STYLE UEDPIE_0_Lvl_P3A7_LaunchPadPlaytest worlds=3 pawns=3 each validated ID color mesh socket; team cards=3 chips=0 pad=1 blower=0
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave live codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk version=1 cards=3 chips=0 belchUnlocked=0 launchPadUnlocked=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk card guid=97992A81-4228-4E23-9074-8C9768D164BB rat=Rat.Normal seed=1143922758
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk card guid=D172317A-4663-627C-D395-F0A1133BAD81 rat=Rat.Thief seed=1114644643
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk card guid=AAA230DE-40AA-D6EE-8BD0-8CBBE1D77774 rat=Rat.Volley seed=831279011
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Normal formal=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Thief formal=1
+[2026.12.29-08.29.52:088][763]LogMouseMouse: Display: TeamSave disk codex rat=Rat.Volley formal=1
+[2026.12.29-08.29.52:088][764]LogMouseMouse: Display: SPACE PASS separate map restore  stage=52 W=1/0 elapsed=23.2
+[2026.12.29-08.29.55:372][768]LogExit: Exiting.
+
+[SHA-256]
+A3C3A20310D28E88F90EE756F9ACD403025627172AB0CF8EE4D4585BCDF48BA8  Block.png
+A8F19ACA432AAFE818A3A89D421CCB8A37796A5CCBA74046088721DCF08418FB  Client.png
+020F2BF9BEE8F80EA5FE461477E636607E0EC31B396D3578D08E78CB54006365  Dye.png
+A61C08CCC6C35B9F03BD29D919ECDC78F9B42427A1F7E83ECA566366A4EAE93A  Failure.png
+9D05F4744878CD158A013364A0C490EC44979944647A3A23D0A2ABC337215CF5  Final.png
+6BFE36DE5CDE7FE5A2BE93C1C44A9EFB9C4496FB2EC7C307588736A25E9F73C4  Grip.png
+17494ACB097F95CDF2AFA3115CF0F6B59D042F8D473429C7F187B19BC6A82655  Helmet.png
+284B75BDEDC4D28C7E5559D4AC087754A28318072BB53EA11F25408F4E780069  Listen.png
+2C105CF9331AE1FD6C60CADACD92C2340E5D4990380506A037375B1996FD7D74  Menu.png
+1EDB0FAA448DFFE0CAB60DEF2D7552AEBB7CEE9D98B6795B50068A9B011BCE81  Restart.png
+A7D6B80A63556F6B5B780DC10A916C200258D91FCDC4B6068FD348A327095F81  WBP_CrewCustomization.uasset
+3EA34CD5FDC1D7259B20407584B6BF2766404A6C725CEC0A3620BC2922642064  MouseMouse_Team.sav
+B3B4089C35C2BD9E2EBE4FF96977EB3BD1AEC6ECDE66754535CC6B3869FEBF2D  MouseMouse_Appearance_Final832_PIE1.sav
+F4543064A220878F7D1AD85A66560BDFB2CB1E151F236E65371379CCE218E6C0  MouseMouse_Appearance_Final832.sav
+F4543064A220878F7D1AD85A66560BDFB2CB1E151F236E65371379CCE218E6C0  MouseMouse_Appearance_Fail832.sav

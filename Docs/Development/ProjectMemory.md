@@ -4,7 +4,9 @@
 
 ## 当前基线
 
-- **P3-A8.3.1 玩家角色样板**（2026-12-29）D 版奶酪队员已通过 `BP_FirstPersonCharacter` 的 C++ 父类进入 A101。原双 Manny 姿势驱动和相机、HoldPoint 保留，外观使用 17 骨 SKEL_Crew、10 个 Socket、七段动画和 Leader Pose。AMouseCrewPlayerState 校验并复制部件 ID 和颜色，不写入团队存档。DA_Crew 有 28 个选项、6 套预设，可用 `CrewPreset 0` 至 `CrewPreset 5`，或放置 Mouse Crew Preview 检查。Win64 游戏与编辑器构建成功，专项 3/3、全量 61/61，12 项带警告与上轮相同，A101 Map Check 0 错误 0 警告。独立存档、程序输入的单人和双人 Listen Server PIE 实测移动、跳跃、枪、风机、书、两套换装、晚加入及三端俯瞄抓握。未做真人双机与弱网测试。停在角色样板审查阶段。见 [实施报告](P3A831_PlayerCharacter_ImplementationReport.md)、[Blender 源文件](../../ArtSource/Characters/Player/Crew.blend)、[联机实拍](P3A831/TeamTool.png) 和 [验证记录](P3A831/Verification.txt)。
+- **P3-A8.3.2 队员更衣室**（2026-12-29）在 A101 按 C 打开 [更衣室](P3A832/Menu.png)。实装 WBP_CrewCustomization、可转动缩放的独立预览、11 类部件、染色和随机组合。复用 DA_Crew 和 Dress。服务端校验后由所属玩家写个人档，成功才发布 PlayerState 外观。默认 MouseMouse_Appearance.sav，非 Shipping 用 `-MouseAppearanceSlot=Review01` 隔离，团队另设 `-MouseTeamSaveSlot=ReviewTeam01`。Win64 Development 双目标成功，专项 3/3，全量 64/64，12 项带警告与上次相同。编辑器测试前仍有两条既有 Condition failed。A101 Map Check 0 错误 0 警告。程序驱动验证独立游戏进程退出重开、写失败保护、PIE 持物与部署、[双人换装](P3A832/Listen.png)、第三人晚加入、NEXT ROUND 和跨图恢复。未测真人双机、弱网及 Shipping 包。当前只有一个本机个人档，暂停在更衣室验收。见 [实施报告](P3A832_CrewCustomization_ImplementationReport.md) 和 [验证记录](P3A832/Verification.txt)。
+
+- **P3-A8.3.1 玩家角色样板**（2026-12-29）D 版奶酪队员已通过 `BP_FirstPersonCharacter` 的 C++ 父类进入 A101。原双 Manny 姿势驱动和相机、HoldPoint 保留，外观使用 17 骨 SKEL_Crew、10 个 Socket、七段动画和 Leader Pose。AMouseCrewPlayerState 校验并复制部件 ID 和颜色，不写入团队存档。DA_Crew 有 28 个选项、6 套预设，可用 `CrewPreset 0` 至 `CrewPreset 5`，或放置 Mouse Crew Preview 检查。Win64 游戏与编辑器构建成功，专项 3/3、全量 61/61，12 项带警告与上轮相同，A101 Map Check 0 错误 0 警告。独立存档、程序输入的单人和双人 Listen Server PIE 实测移动、跳跃、枪、风机、书、两套换装、晚加入及三端俯瞄抓握。未做真人双机与弱网测试。个人外观保存与更衣室进展见 P3-A8.3.2。见 [实施报告](P3A831_PlayerCharacter_ImplementationReport.md)、[Blender 源文件](../../ArtSource/Characters/Player/Crew.blend)、[联机实拍](P3A831/TeamTool.png) 和 [验证记录](P3A831/Verification.txt)。
 
 - 项目使用 UE5.6.1。常用本地构建目标为 `MouseMouseEditor Win64 Development`。
 - **P1 对局目标**已接入服务器捕获、鼠卡首次拾取、团队目标进度复制和自动胜利判定。`MouseMouse.P1` 覆盖现有规则。见 [P1 对局目标报告](P1_RoundObjective_ImplementationReport.md)。

@@ -73,10 +73,15 @@ void AMouseCrewPlayerState::CopyProperties(APlayerState* Other)
 	}
 }
 
-void AMouseCrewPlayerState::ServerSetAppearance_Implementation(const FMouseCharacterAppearance& Look)
+bool AMouseCrewPlayerState::CanWear(const FMouseCharacterAppearance& Look) const
 {
 	const auto* Player = Cast<AMouseMouseCharacter>(GetPawn());
-	if (Player && Player->Crew->Wardrobe && Player->Crew->Wardrobe->Accepts(Look))
+	return Player && Player->GetPlayerState() == this && Player->Crew->Wardrobe && Player->Crew->Wardrobe->Accepts(Look);
+}
+
+void AMouseCrewPlayerState::ServerSetAppearance_Implementation(const FMouseCharacterAppearance& Look)
+{
+	if (!ServerTicket.IsValid() && CanWear(Look) && Appearance.Parts != Look.Parts)
 	{
 		Appearance = Look;
 		OnRep_Appearance();

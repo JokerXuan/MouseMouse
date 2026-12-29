@@ -109,6 +109,7 @@ public:
 	TObjectPtr<UMouseCrewMesh> Crew;
 
 	void RefreshAppearance();
+	void CancelToolInput();
 
 	UFUNCTION(Exec)
 	void CrewPreset(int32 Index);
