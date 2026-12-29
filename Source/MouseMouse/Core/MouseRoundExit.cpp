@@ -1,14 +1,12 @@
 #include "Core/MouseRoundExit.h"
 
 #include "Components/StaticMeshComponent.h"
-#include "Components/TextRenderComponent.h"
+#include "UI/MouseMapText.h"
 #include "GameFramework/PlayerController.h"
 #include "MouseMouseCharacter.h"
 #include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
-
-#define LOCTEXT_NAMESPACE "MouseRoundExit"
 
 AMouseRoundExit::AMouseRoundExit()
 {
@@ -19,12 +17,10 @@ AMouseRoundExit::AMouseRoundExit()
 	Panel->SetStaticMesh(Cube.Object);
 	Panel->SetCollisionProfileName(TEXT("BlockAll"));
 
-	Sign = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Sign"));
-	Sign->SetupAttachment(Panel);
-	Sign->SetRelativeLocation(FVector(51, 0, 0));
-	Sign->SetHorizontalAlignment(EHTA_Center);
-	Sign->SetVerticalAlignment(EVRTA_TextCenter);
-	Sign->SetWorldSize(11.0f);
+	PanelLabel = CreateDefaultSubobject<UMouseMapTextComponent>(TEXT("PanelText"));
+	PanelLabel->SetupAttachment(Panel);
+	PanelLabel->SetRelativeLocation(FVector(51.5, 0, 0));
+	PanelLabel->ConfigurePanel();
 	OnRep_Status();
 }
 
@@ -63,18 +59,16 @@ void AMouseRoundExit::OnRep_Status()
 	switch (Status)
 	{
 	case EMouseRoundExitStatus::Ready:
-		Sign->SetText(LOCTEXT("Ready", "NEXT ROUND\nHost: press E after victory\nUnpressed bodies will be cleared"));
+		PanelLabel->SetCaption(MouseMapText::Get(TEXT("NextRound")));
 		break;
 	case EMouseRoundExitStatus::WaitingForPress:
-		Sign->SetText(LOCTEXT("Press", "FINISHING ACTIVE PRESS BATCHES"));
+		PanelLabel->SetCaption(MouseMapText::Get(TEXT("Press")));
 		break;
 	case EMouseRoundExitStatus::Travelling:
-		Sign->SetText(LOCTEXT("Travelling", "STARTING NEXT ROUND"));
+		PanelLabel->SetCaption(MouseMapText::Get(TEXT("Travelling")));
 		break;
 	case EMouseRoundExitStatus::Failed:
-		Sign->SetText(LOCTEXT("Failed", "COULD NOT START NEXT ROUND\nHost: press E to retry"));
+		PanelLabel->SetCaption(MouseMapText::Get(TEXT("RetryRound")));
 		break;
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

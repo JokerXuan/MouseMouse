@@ -1,0 +1,379 @@
+P3-A8.3.1 | 2026-12-29 | UE 5.6.1 | D3D12 PIE | /Game/MouseGame/Maps/Lvl_A101_House
+Selected original lines, UE log timestamps in UTC. Final builds exclude the temporary editor input driver.
+
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouseEditor Win64 Development -Project=D:\Code_UE\MouseMouse\MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 31.43 seconds
+
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouse Win64 Development -Project=D:\Code_UE\MouseMouse\MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 29.11 seconds
+
+--- Saved/Temp/A831/verify.log ---
+CHECK bones 17 actions [('Fall', (1.0, 25.0)), ('Idle', (1.0, 63.0)), ('Jump', (1.0, 11.0)), ('Land', (1.0, 10.0)), ('Run', (1.0, 19.0)), ('Turn', (1.0, 17.0)), ('Walk', (1.0, 29.0))]
+SHAPE SK_ViewArms open 0 tiny 0
+SHAPE SK_Body open 0 tiny 0
+CHECK SK_Body 2552 (75.0, 31.0, 125.0) (0.0, 0.0, 0.0)
+SHAPE SK_Gloves open 0 tiny 0
+CHECK SK_Gloves 3240 (80.0, 20.63, 23.84) (0.0, 0.0, 0.0)
+SHAPE SK_Jacket open 0 tiny 0
+CHECK SK_Jacket 4148 (67.33, 47.38, 41.72) (0.0, 0.0, 0.0)
+SHAPE SK_Shorts open 0 tiny 0
+CHECK SK_Shorts 4108 (52.6, 48.03, 39.04) (0.0, 0.0, 0.0)
+SHAPE SK_Sneakers open 0 tiny 0
+CHECK SK_Sneakers 5056 (57.0, 40.76, 25.7) (0.0, 0.0, 0.0)
+SHAPE SK_Bib open 0 tiny 0
+SHAPE SK_Cargo open 0 tiny 0
+SHAPE SK_Boots open 0 tiny 0
+CHECK through cut 8.980764170469056
+SHAPE SM_Wedge open 0 tiny 0
+CHECK SM_Wedge 5252 (76.0, 54.0, 66.0) (0.0, 0.0, 0.0)
+SHAPE SM_Block open 0 tiny 0
+SHAPE SM_SideEye open 0 tiny 0
+CHECK SM_SideEye 1880 (40.2, 7.93, 11.0) (0.0, 0.0, 0.0)
+SHAPE SM_Squint open 0 tiny 0
+SHAPE SM_Surprise open 0 tiny 0
+SHAPE SM_Chief open 0 tiny 0
+CHECK SM_Chief 696 (35.6, 5.12, 6.35) (0.0, 0.0, 0.0)
+SHAPE SM_Worry open 0 tiny 0
+SHAPE SM_Button open 0 tiny 0
+SHAPE SM_Berry open 0 tiny 0
+SHAPE SM_Deadpan open 0 tiny 0
+CHECK SM_Deadpan 348 (8.99, 2.4, 2.67) (0.0, 0.0, 0.0)
+SHAPE SM_Smirk open 0 tiny 0
+SHAPE SM_Laugh open 0 tiny 0
+SHAPE SM_Quiff open 0 tiny 0
+SHAPE SM_Tuft open 0 tiny 0
+SHAPE SM_Helmet open 0 tiny 0
+SHAPE SM_Bunny open 0 tiny 0
+SHAPE SM_Round open 0 tiny 0
+SHAPE SM_Shades open 0 tiny 0
+SHAPE SM_Phones open 0 tiny 0
+SHAPE SM_Whiskers open 0 tiny 0
+CHECK visible tris 27280 bad vertices 0
+CHECK pose Fall [(53.3, -23.2, 92.6, -15.0, -21.1, 23.5, 0.0, -4.9, 124.7), (54.7, -23.6, 96.1, -15.0, -28.0, 26.0, 0.0, -4.9, 124.7), (52.9, -23.1, 91.7, -15.0, -19.1, 23.1, 0.0, -4.9, 124.7)]
+CHECK pose Idle [(31.0, -3.5, 69.1, -15.0, 0.0, 15.0, 0.0, 0.0, 125.0), (31.0, -1.8, 69.5, -15.0, 0.0, 15.5, 0.0, -0.7, 125.5), (31.0, -4.0, 69.0, -15.0, 0.0, 14.8, 0.0, 0.2, 124.8)]
+CHECK pose Jump [(31.0, -2.0, 69.0, -15.0, 0.0, 15.0, 0.0, 0.0, 125.0), (37.6, -5.9, 71.8, -15.0, -4.6, 15.5, 0.0, -1.0, 125.0), (46.0, -12.1, 78.2, -15.0, -11.4, 17.4, 0.0, -2.4, 124.9)]
+CHECK pose Land [(31.0, -2.0, 69.0, -15.0, 0.0, 15.0, 0.0, 0.0, 125.0), (39.2, -0.4, 66.3, -15.0, -0.9, 13.2, 0.0, -4.9, 118.9), (43.2, -0.0, 65.6, -15.0, -1.3, 14.8, 0.0, -7.5, 115.4)]
+CHECK pose Run [(31.0, -10.5, 69.8, -15.0, -7.7, 13.8, 0.0, -5.6, 122.6), (31.0, 13.3, 76.9, -15.0, 28.8, 26.2, 0.0, -5.6, 126.5), (31.0, -10.5, 69.8, -15.0, 15.1, 25.0, 0.0, -5.6, 122.6)]
+CHECK pose Turn [(31.0, -2.0, 69.0, -15.0, 0.0, 15.0, 0.0, 0.0, 125.0), (29.6, 10.6, 67.8, -15.0, 0.0, 13.5, 0.0, 0.0, 123.5), (31.0, -2.0, 69.0, -15.0, 0.0, 15.0, 0.0, 0.0, 125.0)]
+CHECK pose Walk [(31.0, -4.1, 67.3, -15.0, -1.0, 13.3, 0.0, -2.1, 122.9), (31.0, 9.9, 70.7, -15.0, 21.1, 20.0, 0.0, -2.1, 124.9), (31.0, -7.4, 68.1, -15.0, 8.5, 18.0, 0.0, -2.1, 123.4)]
+
+--- Saved/Logs/CrewArms.log ---
+[2026.12.29-07.11.15:990][  0]LogPython: CrewImport ["/Game/MouseGame/Characters/Player/Meshes/SK_ViewArms.SK_ViewArms"]
+[2026.12.29-07.11.17:317][  0]LogPython: CrewImport ["/Game/MouseGame/Characters/Player/Meshes/SM_Wedge.SM_Wedge"]
+[2026.12.29-07.11.17:517][  0]LogPython: CrewClip Idle 2.066666603088379
+[2026.12.29-07.11.17:519][  0]LogPython: CrewClip Walk 0.9333333373069763
+[2026.12.29-07.11.17:520][  0]LogPython: CrewClip Run 0.6000000238418579
+[2026.12.29-07.11.17:521][  0]LogPython: CrewClip Jump 0.3333333432674408
+[2026.12.29-07.11.17:522][  0]LogPython: CrewClip Fall 0.800000011920929
+[2026.12.29-07.11.17:523][  0]LogPython: CrewClip Land 0.30000001192092896
+[2026.12.29-07.11.17:524][  0]LogPython: CrewClip Turn 0.5333333611488342
+[2026.12.29-07.11.17:524][  0]LogPython: CrewImport complete <Object '/Game/MouseGame/Characters/Player/Skeleton/SKEL_Crew.SKEL_Crew' (0x000001DD53DEE400) Class 'Skeleton'>
+[2026.12.29-07.11.17:524][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+--- Saved/Logs/CrewViewData.log ---
+[2026.12.29-07.12.38:371][  0]LogTemp: Display: CrewSocket HeadSocket bone head rest X=0.000 Y=-0.000 Z=125.000 target X=0.000 Y=0.000 Z=155.000
+[2026.12.29-07.12.38:371][  0]LogTemp: Display: CrewSocket HatSocket bone head rest X=0.000 Y=-0.000 Z=125.000 target X=0.000 Y=0.000 Z=185.000
+[2026.12.29-07.12.38:371][  0]LogTemp: Display: CrewSocket HairSocket bone head rest X=0.000 Y=-0.000 Z=125.000 target X=0.000 Y=0.000 Z=185.000
+[2026.12.29-07.12.38:371][  0]LogTemp: Display: CrewSocket GlassesSocket bone head rest X=0.000 Y=-0.000 Z=125.000 target X=0.000 Y=29.000 Z=148.000
+[2026.12.29-07.12.38:371][  0]LogTemp: Display: CrewSocket EarAccessorySocket bone head rest X=0.000 Y=-0.000 Z=125.000 target X=0.000 Y=0.000 Z=150.000
+[2026.12.29-07.12.38:372][  0]LogTemp: Display: CrewSocket BackpackSocket bone spine rest X=0.000 Y=-0.000 Z=85.000 target X=0.000 Y=-20.000 Z=105.000
+[2026.12.29-07.12.38:372][  0]LogTemp: Display: CrewSocket ChestAccessorySocket bone spine rest X=0.000 Y=-0.000 Z=85.000 target X=0.000 Y=19.000 Z=104.000
+[2026.12.29-07.12.38:372][  0]LogTemp: Display: CrewSocket WaistAccessorySocket bone pelvis rest X=0.000 Y=-0.000 Z=71.000 target X=0.000 Y=23.000 Z=85.000
+[2026.12.29-07.12.38:372][  0]LogTemp: Display: CrewSocket LeftHandSocket bone hand_l rest X=31.000 Y=2.000 Z=69.000 target X=31.000 Y=4.000 Z=61.000
+[2026.12.29-07.12.38:372][  0]LogTemp: Display: CrewSocket RightHandSocket bone hand_r rest X=-31.000 Y=2.000 Z=69.000 target X=-31.000 Y=4.000 Z=61.000
+[2026.12.29-07.12.38:677][  0]LogPython: CrewData 28 styles 6 presets
+[2026.12.29-07.12.38:677][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)
+
+--- Saved/Logs/CrewFinalPlay.log ---
+[2026.12.29-07.17.09:691][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.057毫秒。
+[2026.12.29-07.17.11:048][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.281毫秒。
+[2026.12.29-07.17.11:477][  1]LogMouseMouse: Display: Team save 'Art831_CrewFinalPlay' has no file. Starting with empty team assets.
+[2026.12.29-07.17.13:867][129]LogMouseMouse: Display: CREW start state MouseCrewPlayerState_0 registry DA_Crew player=V(X=-212.00, Y=452.00, Z=98.15)
+[2026.12.29-07.17.13:867][129]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-211.83, Y=451.82, Z=157.27) wrist=V(X=-201.22, Y=481.68, Z=63.46) pos=V(X=-212.00, Y=452.00, Z=98.15) camera=V(X=-225.28, Y=454.10, Z=161.93)
+[2026.12.29-07.17.13:901][131]LogMouseMouse: Display: CREW motion=Fall speed=32.7
+[2026.12.29-07.17.13:968][135]LogMouseMouse: Display: CREW motion=Land speed=0.0
+[2026.12.29-07.17.14:201][149]LogMouseMouse: Display: CREW motion=Idle speed=0.0
+[2026.12.29-07.17.15:133][205]LogMouseMouse: Display: SPACE Shot Front
+[2026.12.29-07.17.15:133][205]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=990.35, Y=363.45, Z=157.42) wrist=V(X=959.00, Y=369.36, Z=63.64) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.16:793][283]LogMouseMouse: Display: SPACE Shot Profile
+[2026.12.29-07.17.16:793][283]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=989.51, Y=362.37, Z=156.76) wrist=V(X=959.00, Y=367.88, Z=62.87) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.18:456][373]LogMouseMouse: Display: SPACE Shot Rear
+[2026.12.29-07.17.18:456][373]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=989.33, Y=362.13, Z=156.60) wrist=V(X=959.00, Y=367.56, Z=62.71) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.20:120][463]LogMouseMouse: Display: SPACE Shot Hero
+[2026.12.29-07.17.20:120][463]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=990.04, Y=363.04, Z=157.18) wrist=V(X=959.00, Y=368.80, Z=63.35) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.21:785][553]LogMouseMouse: Display: SPACE Shot Cyan
+[2026.12.29-07.17.21:785][553]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Idle head=V(X=990.70, Y=363.89, Z=157.69) wrist=V(X=959.00, Y=369.96, Z=63.96) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.23:449][643]LogMouseMouse: Display: SPACE Shot Plum
+[2026.12.29-07.17.23:449][643]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=12 look=Block SM_Block SM_SideEye SM_Worry SM_Smirk SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=990.44, Y=363.57, Z=157.50) wrist=V(X=959.00, Y=369.52, Z=63.73) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.25:113][733]LogMouseMouse: Display: SPACE Shot Orange
+[2026.12.29-07.17.25:113][733]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=12 look=Wedge SM_Shades SM_Helmet SM_Smirk SM_Chief SM_Squint SM_Whiskers SM_Wedge  motion=Idle head=V(X=989.60, Y=362.49, Z=156.83) wrist=V(X=959.00, Y=368.05, Z=62.95) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=990.00, Y=349.55, Z=161.93)
+[2026.12.29-07.17.25:541][749]LogMouseMouse: Display: CREW motion=Turn speed=0.0
+[2026.12.29-07.17.26:275][793]LogMouseMouse: Display: SPACE Shot FirstPerson
+[2026.12.29-07.17.26:937][823]LogMouseMouse: Display: SPACE Shot Down
+[2026.12.29-07.17.27:469][845]LogMouseMouse: Display: A101 Input Host W 1
+[2026.12.29-07.17.27:503][847]LogMouseMouse: Display: CREW step Walk z=98.1 velocity=V(X=68.27)
+[2026.12.29-07.17.27:503][848]LogMouseMouse: Display: CREW motion=Walk speed=68.3
+[2026.12.29-07.17.27:601][853]LogMouseMouse: Display: CREW step Walk z=98.1 velocity=V(X=273.07)
+[2026.12.29-07.17.27:635][855]LogMouseMouse: Display: CREW motion=Run speed=341.3
+[2026.12.29-07.17.27:703][859]LogMouseMouse: Display: CREW step Run z=98.1 velocity=V(X=477.87)
+[2026.12.29-07.17.27:801][865]LogMouseMouse: Display: CREW step Run z=98.1 velocity=V(X=600.00)
+[2026.12.29-07.17.27:801][866]LogMouseMouse: Display: A101 Input Host SpaceBar 1
+[2026.12.29-07.17.27:834][867]LogMouseMouse: Display: CREW motion=Jump speed=714.2
+[2026.12.29-07.17.27:901][871]LogMouseMouse: Display: CREW step Jump z=135.3 velocity=V(X=600.00, Z=322.00)
+[2026.12.29-07.17.27:902][872]LogMouseMouse: Display: A101 Input Host SpaceBar 0
+[2026.12.29-07.17.28:000][877]LogMouseMouse: Display: CREW step Jump z=162.6 velocity=V(X=600.00, Z=224.00)
+[2026.12.29-07.17.28:102][883]LogMouseMouse: Display: CREW step Jump z=180.1 velocity=V(X=600.00, Z=126.00)
+[2026.12.29-07.17.28:201][889]LogMouseMouse: Display: CREW step Jump z=187.8 velocity=V(X=600.00, Z=28.00)
+[2026.12.29-07.17.28:201][890]LogMouseMouse: Display: A101 Input Host W 0
+[2026.12.29-07.17.28:303][895]LogMouseMouse: Display: CREW step Fall z=185.6 velocity=V(X=450.00, Z=-70.00)
+[2026.12.29-07.17.28:403][901]LogMouseMouse: Display: CREW step Fall z=173.7 velocity=V(X=300.00, Z=-168.00)
+[2026.12.29-07.17.28:502][907]LogMouseMouse: Display: CREW step Fall z=152.0 velocity=V(X=149.96, Z=-266.03)
+[2026.12.29-07.17.28:602][913]LogMouseMouse: Display: CREW step Fall z=120.5 velocity=V(Z=-364.03)
+[2026.12.29-07.17.28:703][919]LogMouseMouse: Display: CREW step Land z=98.1 velocity=V(0)
+[2026.12.29-07.17.28:803][925]LogMouseMouse: Display: CREW step Land z=98.1 velocity=V(0)
+[2026.12.29-07.17.28:901][931]LogMouseMouse: Display: CREW step Land z=98.1 velocity=V(0)
+[2026.12.29-07.17.29:001][937]LogMouseMouse: Display: CREW step Idle z=98.1 velocity=V(0)
+[2026.12.29-07.17.29:101][943]LogMouseMouse: Display: CREW step Idle z=98.1 velocity=V(0)
+[2026.12.29-07.17.29:201][949]LogMouseMouse: Display: CREW step Idle z=98.1 velocity=V(0)
+[2026.12.29-07.17.29:701][979]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-07.17.29:712][980]LogMouseMouse: Server accepted interaction with: BP_BubbleGun_C_1
+[2026.12.29-07.17.29:712][980]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_0' picked up 'BP_BubbleGun_C_1'.
+[2026.12.29-07.17.29:801][985]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-07.17.30:836][ 47]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=991.71, Y=380.21, Z=156.62) wrist=V(X=928.46, Y=351.29, Z=115.03) pos=V(X=991.00, Y=381.00, Z=98.15) camera=V(X=1004.24, Y=378.66, Z=161.93)
+[2026.12.29-07.17.30:836][ 48]LogMouseMouse: Display: CREW held BP_BubbleGun_C_1 at X=918.742 Y=368.355 Z=116.009
+[2026.12.29-07.17.30:836][ 48]LogMouseMouse: Display: SPACE Shot Gun
+[2026.12.29-07.17.32:172][117]LogMouseMouse: Display: SPACE Shot HoldGun
+[2026.12.29-07.17.32:638][135]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.29-07.17.32:738][141]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.29-07.17.32:839][147]LogMouseMouse: Display: CREW release BP_BubbleGun_C_1 speed=195.8
+[2026.12.29-07.17.33:337][177]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-07.17.33:349][178]LogMouseMouse: Server accepted interaction with: BP_RatBlower_C_1
+[2026.12.29-07.17.33:349][178]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_0' picked up 'BP_RatBlower_C_1'.
+[2026.12.29-07.17.33:438][183]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-07.17.34:505][247]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=990.77, Y=381.26, Z=157.32) wrist=V(X=912.98, Y=352.03, Z=132.07) pos=V(X=991.00, Y=381.00, Z=98.15) camera=V(X=1004.24, Y=378.66, Z=161.93)
+[2026.12.29-07.17.34:505][248]LogMouseMouse: Display: CREW held BP_RatBlower_C_1 at X=909.651 Y=360.819 Z=112.915
+[2026.12.29-07.17.34:505][248]LogMouseMouse: Display: SPACE Shot Blower
+[2026.12.29-07.17.35:836][317]LogMouseMouse: Display: SPACE Shot HoldBlower
+[2026.12.29-07.17.36:300][335]LogMouseMouse: Display: A101 Input Host Q 1
+[2026.12.29-07.17.36:400][341]LogMouseMouse: Display: A101 Input Host Q 0
+[2026.12.29-07.17.36:501][347]LogMouseMouse: Display: CREW release BP_RatBlower_C_1 speed=195.8
+[2026.12.29-07.17.37:000][377]LogMouseMouse: Display: A101 Input Host E 1
+[2026.12.29-07.17.37:010][378]LogMouseMouse: Server accepted interaction with: MouseHouseholdProp_24
+[2026.12.29-07.17.37:010][378]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_0' picked up 'MouseHouseholdProp_24'.
+[2026.12.29-07.17.37:100][383]LogMouseMouse: Display: A101 Input Host E 0
+[2026.12.29-07.17.38:166][447]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=990.21, Y=381.87, Z=157.71) wrist=V(X=929.16, Y=368.80, Z=130.13) pos=V(X=991.00, Y=381.00, Z=98.15) camera=V(X=1004.24, Y=378.66, Z=161.93)
+[2026.12.29-07.17.38:166][448]LogMouseMouse: Display: CREW held MouseHouseholdProp_24 at X=928.966 Y=391.938 Z=130.986
+[2026.12.29-07.17.38:166][448]LogMouseMouse: Display: SPACE Shot Book
+[2026.12.29-07.17.39:500][517]LogMouseMouse: Display: SPACE Shot HoldBook
+[2026.12.29-07.17.39:965][535]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-07.17.40:065][541]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-07.17.40:165][547]LogMouseMouse: Display: CREW release MouseHouseholdProp_24 speed=994.7
+[2026.12.29-07.17.40:165][548]LogMouseMouse: Display: SPACE PASS motions + gun blower prop  stage=14 W=1/0 elapsed=29.1
+
+--- Saved/Logs/CrewAim.log ---
+[2026.12.29-07.16.17:390][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.056毫秒。
+[2026.12.29-07.16.18:818][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.397毫秒。
+[2026.12.29-07.16.19:263][  1]LogMouseMouse: Display: Team save 'Art831_CrewAim' has no file. Starting with empty team assets.
+[2026.12.29-07.16.21:808][124]LogMouseMouse: Display: CREW start state MouseCrewPlayerState_0 registry DA_Crew player=V(X=-212.00, Y=452.00, Z=98.15)
+[2026.12.29-07.16.21:808][124]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-211.76, Y=451.74, Z=157.33) wrist=V(X=-201.10, Y=481.66, Z=63.52) pos=V(X=-212.00, Y=452.00, Z=98.15) camera=V(X=-225.28, Y=454.10, Z=161.93)
+[2026.12.29-07.16.21:808][124]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=257 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-353.67, Y=269.87, Z=157.33) wrist=V(X=-357.21, Y=301.44, Z=63.52) pos=V(X=-354.00, Y=270.00, Z=98.15) camera=V(X=-366.86, Y=266.07, Z=161.93)
+[2026.12.29-07.16.23:409][220]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=12 look=Block SM_Smirk SM_Worry SM_SideEye SM_Block SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=990.93, Y=363.72, Z=157.71) wrist=V(X=961.62, Y=377.30, Z=63.99) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.75, Y=349.95, Z=161.93)
+[2026.12.29-07.16.23:409][220]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=257 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Idle head=V(X=1130.40, Y=364.11, Z=157.71) wrist=V(X=1098.35, Y=360.09, Z=63.99) pos=V(X=1130.00, Y=363.00, Z=98.15) camera=V(X=1134.16, Y=350.21, Z=161.93)
+[2026.12.29-07.16.23:409][220]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=257 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Idle head=V(X=1130.40, Y=364.09, Z=157.70) wrist=V(X=1098.36, Y=360.07, Z=63.98) pos=V(X=1130.00, Y=363.00, Z=98.15) camera=V(X=1134.16, Y=350.21, Z=161.93)
+[2026.12.29-07.16.23:409][220]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=256 parts=12 look=Block SM_Smirk SM_Worry SM_SideEye SM_Block SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=990.92, Y=363.72, Z=157.70) wrist=V(X=961.63, Y=377.32, Z=63.98) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.73, Y=349.96, Z=161.93)
+[2026.12.29-07.16.24:911][310]LogMouseMouse: Display: SPACE Shot Listen
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=12 look=Block SM_Smirk SM_Worry SM_SideEye SM_Block SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=989.42, Y=362.55, Z=156.79) wrist=V(X=961.12, Y=375.30, Z=62.91) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.75, Y=349.95, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=257 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Idle head=V(X=1129.75, Y=362.31, Z=156.79) wrist=V(X=1098.99, Y=358.13, Z=62.91) pos=V(X=1130.00, Y=363.00, Z=98.15) camera=V(X=1134.16, Y=350.21, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=258 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-212.50, Y=452.54, Z=156.79) wrist=V(X=-202.26, Y=481.84, Z=62.91) pos=V(X=-212.00, Y=452.00, Z=98.15) camera=V(X=-225.28, Y=454.10, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=257 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Idle head=V(X=1129.75, Y=362.32, Z=156.80) wrist=V(X=1098.98, Y=358.15, Z=62.92) pos=V(X=1130.00, Y=363.00, Z=98.15) camera=V(X=1134.16, Y=350.21, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=256 parts=12 look=Block SM_Smirk SM_Worry SM_SideEye SM_Block SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=989.43, Y=362.56, Z=156.80) wrist=V(X=961.14, Y=375.35, Z=62.92) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.73, Y=349.96, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=258 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-212.50, Y=452.52, Z=156.80) wrist=V(X=-202.54, Y=481.94, Z=62.92) pos=V(X=-212.00, Y=452.00, Z=98.15) camera=V(X=-225.30, Y=453.97, Z=161.93)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=258 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-212.56, Y=452.60, Z=156.79) wrist=V(X=-202.35, Y=481.86, Z=62.91) pos=V(X=-212.00, Y=452.00, Z=98.20) camera=V(X=-225.28, Y=454.10, Z=161.98)
+[2026.12.29-07.16.28:332][438]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=257 parts=10 look=Wedge SM_Wedge SM_Surprise SM_Chief SM_Laugh SM_Phones  motion=Idle head=V(X=1129.72, Y=362.22, Z=156.74) wrist=V(X=1099.04, Y=357.89, Z=62.86) pos=V(X=1130.00, Y=363.00, Z=98.15) camera=V(X=1134.22, Y=350.23, Z=161.93)
+[2026.12.29-07.16.28:332][439]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=256 parts=12 look=Block SM_Block SM_SideEye SM_Worry SM_Smirk SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=989.35, Y=362.49, Z=156.74) wrist=V(X=961.11, Y=375.24, Z=62.86) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.73, Y=349.96, Z=161.93)
+[2026.12.29-07.16.28:332][439]LogMouseMouse: Display: A101 Input Client W 1
+[2026.12.29-07.16.28:332][439]LogMouseMouse: Display: A101 Input Client SpaceBar 1
+[2026.12.29-07.16.28:434][444]LogMouseMouse: Display: A101 Input Client SpaceBar 0
+[2026.12.29-07.16.28:568][453]LogMouseMouse: Display: CREW rising server=Jump remote=Jump
+[2026.12.29-07.16.28:568][453]LogMouseMouse: Display: A101 Input Client W 0
+[2026.12.29-07.16.28:970][476]LogMouseMouse: Display: CREW remote jump server=Fall remote=Fall
+[2026.12.29-07.16.28:970][476]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=1 player=256 parts=12 look=Block SM_Smirk SM_Worry SM_SideEye SM_Block SM_Round SM_Quiff SM_Button  motion=Idle head=V(X=989.52, Y=362.62, Z=156.85) wrist=V(X=961.15, Y=375.43, Z=62.98) pos=V(X=990.00, Y=363.00, Z=98.15) camera=V(X=986.75, Y=349.95, Z=161.93)
+[2026.12.29-07.16.28:970][476]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=257 parts=10 look=Wedge SM_Laugh SM_Chief SM_Surprise SM_Wedge SM_Phones  motion=Fall head=V(X=1111.37, Y=420.34, Z=232.51) wrist=V(X=1047.63, Y=423.64, Z=169.79) pos=V(X=1113.21, Y=414.66, Z=170.16) camera=V(X=1117.37, Y=401.87, Z=237.60)
+[2026.12.29-07.16.28:970][476]LogMouseMouse: Display: CREW peer=Lvl_A101_House local=0 player=258 parts=9 look=Wedge SM_Wedge SM_SideEye SM_Chief SM_Deadpan  motion=Idle head=V(X=-212.42, Y=452.45, Z=156.85) wrist=V(X=-202.13, Y=481.82, Z=62.98) pos=V(X=-212.00, Y=452.00, Z=98.15) camera=V(X=-225.28, Y=454.10, Z=161.93)
+[2026.12.29-07.16.29:435][504]LogMouseMouse: Display: A101 Input Client E 1
+[2026.12.29-07.16.29:456][506]LogMouseMouse: Server accepted interaction with: BP_BubbleGun_C_1
+[2026.12.29-07.16.29:456][506]LogMouseMouse: Server: 'BP_FirstPersonCharacter_C_1' picked up 'BP_BubbleGun_C_1'.
+[2026.12.29-07.16.29:534][510]LogMouseMouse: Display: A101 Input Client E 0
+[2026.12.29-07.16.30:871][590]LogMouseMouse: Display: SPACE Shot TeamTool
+[2026.12.29-07.16.31:543][620]LogMouseMouse: Display: CREW NetGrip nm=2 local=0 L=V(X=-0.76, Y=-15.65, Z=0.32) R=V(X=-12.23, Y=15.15, Z=-2.65) gun=V(X=1084.08, Y=416.05, Z=110.37) rot=R(P=-12.00, Y=110.00)
+[2026.12.29-07.16.31:543][620]LogMouseMouse: Display: CREW NetGrip nm=3 local=1 L=V(X=-0.76, Y=-15.65, Z=0.32) R=V(X=-12.23, Y=15.15, Z=-2.65) gun=V(X=1084.08, Y=416.06, Z=110.37) rot=R(P=-12.00, Y=110.00)
+[2026.12.29-07.16.31:543][620]LogMouseMouse: Display: CREW NetGrip nm=3 local=0 L=V(X=-0.76, Y=-15.65, Z=0.32) R=V(X=-12.23, Y=15.15, Z=-2.65) gun=V(X=1084.38, Y=416.30, Z=110.37) rot=R(P=-12.00, Y=109.69)
+[2026.12.29-07.16.31:543][620]LogMouseMouse: Display: A101 Input Client Q 1
+[2026.12.29-07.16.31:643][626]LogMouseMouse: Display: A101 Input Client Q 0
+[2026.12.29-07.16.32:044][650]LogMouseMouse: Display: SPACE PASS two looks + late join + remote jump and gun  stage=10 W=0/1 elapsed=13.2
+
+--- Saved/Logs/CrewTests.log ---
+[2026.12.29-07.13.20:371][307]LogAutomationController: Display: Test Completed. Result={成功} Name={Preview} Path={MouseMouse.P3A831.Preview}
+[2026.12.29-07.13.20:421][310]LogAutomationController: Display: Test Completed. Result={成功} Name={Rig} Path={MouseMouse.P3A831.Rig}
+[2026.12.29-07.13.20:471][313]LogAutomationController: Display: Test Completed. Result={成功} Name={Wardrobe} Path={MouseMouse.P3A831.Wardrobe}
+[2026.12.29-07.13.20:474][313]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 3 tests performed.
+
+--- Saved/Logs/CrewFinalSuite.log ---
+[2026.12.29-07.19.09:761][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-07.19.09:761][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-07.19.17:761][307]LogAutomationController: Display: Test Completed. Result={成功} Name={DoorClearance} Path={MouseMouse.A101.DoorClearance}
+[2026.12.29-07.19.17:811][310]LogAutomationController: Display: Test Completed. Result={成功} Name={MapTranslations} Path={MouseMouse.A101.MapTranslations}
+[2026.12.29-07.19.17:849][312]LogAutomationController: Display: Test Completed. Result={成功} Name={PropUsesExistingSlot} Path={MouseMouse.A101.PropUsesExistingSlot}
+[2026.12.29-07.19.17:894][315]LogAutomationController: Display: Test Completed. Result={成功} Name={VerticalClearance} Path={MouseMouse.A101.VerticalClearance}
+[2026.12.29-07.19.17:931][317]LogAutomationController: Display: Test Completed. Result={成功} Name={CaptureValidationAndRoundGates} Path={MouseMouse.P1.CaptureValidationAndRoundGates}
+[2026.12.29-07.19.17:966][319]LogAutomationController: Display: Test Completed. Result={成功} Name={PreplacedCardsAndRepeatedPickup} Path={MouseMouse.P1.PreplacedCardsAndRepeatedPickup}
+[2026.12.29-07.19.18:006][321]LogAutomationController: Display: Test Completed. Result={成功} Name={SharedCollectionAndVictory} Path={MouseMouse.P1.SharedCollectionAndVictory}
+[2026.12.29-07.19.18:031][323]LogAutomationController: Display: Test Completed. Result={成功} Name={BreedingParentData} Path={MouseMouse.P2A.RatCardInstance.BreedingParentData}
+[2026.12.29-07.19.18:080][326]LogAutomationController: Display: Test Completed. Result={成功} Name={InvalidIdentity} Path={MouseMouse.P2A.RatCardInstance.InvalidIdentity}
+[2026.12.29-07.19.18:129][329]LogAutomationController: Display: Test Completed. Result={成功} Name={ValidIdentity} Path={MouseMouse.P2A.RatCardInstance.ValidIdentity}
+[2026.12.29-07.19.18:180][332]LogAutomationController: Display: Test Completed. Result={成功} Name={EmptyRatId} Path={MouseMouse.P2B.EmptyRatId}
+[2026.12.29-07.19.18:214][334]LogAutomationController: Display: Test Completed. Result={成功} Name={TeamInventoryDedupAndHandoff} Path={MouseMouse.P2B.TeamInventoryDedupAndHandoff}
+[2026.12.29-07.19.18:251][336]LogAutomationController: Display: Test Completed. Result={成功} Name={WildCaptureAssetIdentity} Path={MouseMouse.P2B.WildCaptureAssetIdentity}
+[2026.12.29-07.19.18:284][338]LogAutomationController: Display: Test Completed. Result={成功} Name={CapturePairAndRollback} Path={MouseMouse.P2C.CapturePairAndRollback}
+[2026.12.29-07.19.18:318][340]LogAutomationController: Display: Test Completed. Result={成功} Name={PressCancellationAndDuplicateCredit} Path={MouseMouse.P2C.PressCancellationAndDuplicateCredit}
+[2026.12.29-07.19.18:355][342]LogAutomationController: Display: Test Completed. Result={成功} Name={ProcessingOrdersAndSettlement} Path={MouseMouse.P2C.ProcessingOrdersAndSettlement}
+[2026.12.29-07.19.18:384][344]LogAutomationController: Display: Test Completed. Result={成功} Name={UniformYield} Path={MouseMouse.P2C.UniformYield}
+[2026.12.29-07.19.18:421][346]LogAutomationController: Display: Test Completed. Result={成功} Name={CardFieldsAndIndependentCodexRoundTrip} Path={MouseMouse.P2D.CardFieldsAndIndependentCodexRoundTrip}
+[2026.12.29-07.19.18:468][349]LogAutomationController: Display: Test Completed. Result={成功} Name={FailedReplaceKeepsLastSnapshot} Path={MouseMouse.P2D.FailedReplaceKeepsLastSnapshot}
+[2026.12.29-07.19.18:507][350]LogAutomationController: Display: Test Completed. Result={成功} Name={FormalPickupAndConsecutivePressSaves} Path={MouseMouse.P2D.FormalPickupAndConsecutivePressSaves}
+[2026.12.29-07.19.18:582][353]LogAutomationController: Display: Test Completed. Result={成功} Name={RejectedFilesArePreserved} Path={MouseMouse.P2D.RejectedFilesArePreserved}
+[2026.12.29-07.19.18:646][355]LogAutomationController: Display: Test Completed. Result={成功} Name={WindConeAndAIRecovery} Path={MouseMouse.P3A1.WindConeAndAIRecovery}
+[2026.12.29-07.19.18:709][357]LogAutomationController: Display: Test Completed. Result={成功} Name={WindIntoCaptureAndProps} Path={MouseMouse.P3A1.WindIntoCaptureAndProps}
+[2026.12.29-07.19.18:769][359]LogAutomationController: Display: Test Completed. Result={成功} Name={WindOwnershipAndCombinedCap} Path={MouseMouse.P3A1.WindOwnershipAndCombinedCap}
+[2026.12.29-07.19.18:836][361]LogAutomationController: Display: Test Completed. Result={成功} Name={CaptureWhileCarryingAndTeamSave} Path={MouseMouse.P3A2.CaptureWhileCarryingAndTeamSave}
+[2026.12.29-07.19.18:891][363]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-07.19.18:924][365]LogAutomationController: Display: Test Completed. Result={成功} Name={GenericHolderCleanupAndHandoff} Path={MouseMouse.P3A2.GenericHolderCleanupAndHandoff}
+[2026.12.29-07.19.18:979][367]LogAutomationController: Display: Test Completed. Result={成功} Name={NavigationDismantleWindAndRecovery} Path={MouseMouse.P3A2.NavigationDismantleWindAndRecovery}
+[2026.12.29-07.19.19:035][369]LogAutomationController: Display: Test Completed. Result={成功} Name={SafeDropCooldownAndToolDestruction} Path={MouseMouse.P3A2.SafeDropCooldownAndToolDestruction}
+[2026.12.29-07.19.19:099][372]LogAutomationController: Display: Test Completed. Result={成功} Name={BlowerPurchaseIsSavedOnce} Path={MouseMouse.P3A4.BlowerPurchaseIsSavedOnce}
+[2026.12.29-07.19.19:291][374]LogAutomationController: Display: Test Completed. Result={成功} Name={SuctionReleaseAndOneBackfire} Path={MouseMouse.P3A4.SuctionReleaseAndOneBackfire}
+[2026.12.29-07.19.19:429][376]LogAutomationController: Display: Test Completed. Result={成功} Name={WindMovesWorldObjects} Path={MouseMouse.P3A4.WindMovesWorldObjects}
+[2026.12.29-07.19.19:759][378]LogAutomationController: Display: Test Completed. Result={成功} Name={FlightAndPackedPropUseSharedWind} Path={MouseMouse.P3A5.FlightAndPackedPropUseSharedWind}
+[2026.12.29-07.19.19:795][380]LogAutomationController: Display: Test Completed. Result={成功} Name={ProjectileAndLiveCatch} Path={MouseMouse.P3A5.ProjectileAndLiveCatch}
+[2026.12.29-07.19.19:866][382]LogAutomationController: Display: Test Completed. Result={成功} Name={RealImpactsAndSettlement} Path={MouseMouse.P3A5.RealImpactsAndSettlement}
+[2026.12.29-07.19.19:898][384]LogAutomationController: Display: Test Completed. Result={成功} Name={CageRechecksAlreadyOverlappingRat} Path={MouseMouse.P3A51.CageRechecksAlreadyOverlappingRat}
+[2026.12.29-07.19.19:983][386]LogAutomationController: Display: Test Completed. Result={成功} Name={LiveCaptureHealthBoundaries} Path={MouseMouse.P3A51.LiveCaptureHealthBoundaries}
+[2026.12.29-07.19.20:314][388]LogAutomationController: Display: Test Completed. Result={成功} Name={BubbleFloatCarryAndRelease} Path={MouseMouse.P3A6.BubbleFloatCarryAndRelease}
+[2026.12.29-07.19.20:349][390]LogAutomationController: Display: Test Completed. Result={成功} Name={ReturnedPayloadAndWindDefeat} Path={MouseMouse.P3A6.ReturnedPayloadAndWindDefeat}
+[2026.12.29-07.19.20:430][392]LogAutomationController: Display: Test Completed. Result={成功} Name={ReturnedShotHitsTeammate} Path={MouseMouse.P3A6.ReturnedShotHitsTeammate}
+[2026.12.29-07.19.20:515][394]LogAutomationController: Display: Test Completed. Result={成功} Name={ChaosWindAndWallReturn} Path={MouseMouse.P3A61.ChaosWindAndWallReturn}
+[2026.12.29-07.19.20:596][396]LogAutomationController: Display: Test Completed. Result={成功} Name={ChargeAimAndCap} Path={MouseMouse.P3A61.ChargeAimAndCap}
+[2026.12.29-07.19.20:628][398]LogAutomationController: Display: Test Completed. Result={成功} Name={HorizontalBody} Path={MouseMouse.P3A61.HorizontalBody}
+[2026.12.29-07.19.20:674][401]LogAutomationController: Display: Test Completed. Result={成功} Name={OverheadContact} Path={MouseMouse.P3A61.OverheadContact}
+[2026.12.29-07.19.21:124][403]LogAutomationController: Display: Test Completed. Result={成功} Name={SetDownAndExpiry} Path={MouseMouse.P3A61.SetDownAndExpiry}
+[2026.12.29-07.19.21:186][405]LogAutomationController: Display: Test Completed. Result={成功} Name={AirbornePadReentry} Path={MouseMouse.P3A7.AirbornePadReentry}
+[2026.12.29-07.19.21:286][407]LogAutomationController: Display: Test Completed. Result={成功} Name={BubbleAndBareWind} Path={MouseMouse.P3A7.BubbleAndBareWind}
+[2026.12.29-07.19.21:469][410]LogAutomationController: Display: Test Completed. Result={成功} Name={ContinuousFlightAfterWall} Path={MouseMouse.P3A7.ContinuousFlightAfterWall}
+[2026.12.29-07.19.21:598][411]LogAutomationController: Display: Test Completed. Result={成功} Name={DeployContactAndRecovery} Path={MouseMouse.P3A7.DeployContactAndRecovery}
+[2026.12.29-07.19.21:744][413]LogAutomationController: Display: Test Completed. Result={成功} Name={ExpiredBubbleImpactPair} Path={MouseMouse.P3A7.ExpiredBubbleImpactPair}
+[2026.12.29-07.19.21:981][416]LogAutomationController: Display: Test Completed. Result={成功} Name={FlightPausesAIAndSurvives} Path={MouseMouse.P3A7.FlightPausesAIAndSurvives}
+[2026.12.29-07.19.22:069][418]LogAutomationController: Display: Test Completed. Result={成功} Name={LegacyTeamPurchaseAndSupply} Path={MouseMouse.P3A7.LegacyTeamPurchaseAndSupply}
+[2026.12.29-07.19.22:264][420]LogAutomationController: Display: Test Completed. Result={成功} Name={RealVolleyContacts} Path={MouseMouse.P3A7.RealVolleyContacts}
+[2026.12.29-07.19.22:348][422]LogAutomationController: Display: Test Completed. Result={成功} Name={SurfaceObstruction} Path={MouseMouse.P3A7.SurfaceObstruction}
+[2026.12.29-07.19.22:377][424]LogAutomationController: Display: Test Completed. Result={成功} Name={Preview} Path={MouseMouse.P3A831.Preview}
+[2026.12.29-07.19.22:426][427]LogAutomationController: Display: Test Completed. Result={成功} Name={Rig} Path={MouseMouse.P3A831.Rig}
+[2026.12.29-07.19.22:459][429]LogAutomationController: Display: Test Completed. Result={成功} Name={Wardrobe} Path={MouseMouse.P3A831.Wardrobe}
+[2026.12.29-07.19.22:630][431]LogAutomationController: Display: Test Completed. Result={成功} Name={AlternateHomeRoute} Path={MouseMouse.RatAI.AlternateHomeRoute}
+[2026.12.29-07.19.22:869][433]LogAutomationController: Display: Test Completed. Result={成功} Name={BlockedHomeAndRecovery} Path={MouseMouse.RatAI.BlockedHomeAndRecovery}
+[2026.12.29-07.19.22:939][435]LogAutomationController: Display: Test Completed. Result={成功} Name={ThreatSightAndHysteresis} Path={MouseMouse.RatAI.ThreatSightAndHysteresis}
+[2026.12.29-07.19.23:046][437]LogAutomationController: Display: Test Completed. Result={成功} Name={WanderAndFood} Path={MouseMouse.RatAI.WanderAndFood}
+[2026.12.29-07.19.23:050][437]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 61 tests performed.
+
+--- Saved/Automation/CrewFinalSuite/index.json ---
+	"succeeded": 49,
+	"succeededWithWarnings": 12,
+	"failed": 0,
+	"notRun": 0,
+	"inProcess": 0,
+	"totalDuration": 4.4476122856140137,
+
+--- Saved/Logs/CrewMap.log ---
+[2026.12.29-07.19.35:709][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-07.19.35:709][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-07.19.37:307][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.057毫秒。
+[2026.12.29-07.19.38:334][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.447毫秒。
+
+--- Saved/Logs/Height_FinalCheck.log ---
+[2026.12.28-09.53.58:085][  0]LogAutomationTest: Error: Condition failed
+[2026.12.28-09.53.58:085][  0]LogAutomationTest: Error: Condition failed
+
+--- SHA256 ---
+31A73E3FFD595DF31230D7C1D183A5C594DF1E689D3BD00CF659FA4A7AE782AB  .\ArtSource\Characters\Player\build.py
+28194EE972002CD44868226F12EE66447C13C33EC97AFD26E66AA65F57D6D510  .\ArtSource\Characters\Player\Crew.blend
+CCC354C818EE9923B2C81B80B57CB590CB7F1B59E49A341254595BC359AD710D  .\ArtSource\Characters\Player\import_crew.py
+C015AD810D8906EB1A520AEDA26A324D0F2FC2E5E4E423AB92EAB0292D9E6E04  .\ArtSource\Characters\Player\wardrobe.py
+F4A41C34F5AF549EA41C7B2723794F452EE6C821C7AC66D0D01D6E5296499CB3  .\Content\MouseGame\Characters\Player\Animations\AS_Fall.uasset
+E07C1425C39BB9C1938866F14FF008107003843F52F1B7599B8392DC34160329  .\Content\MouseGame\Characters\Player\Animations\AS_Idle.uasset
+1E98B05F92DCAF6001EAB8E394CFB4AFCC6D93F4F1085BD608B03F29108E2C2A  .\Content\MouseGame\Characters\Player\Animations\AS_Jump.uasset
+5B111FE2BE19F6BEFD8D47DF99043CEC8531FE49F8F95AD45E53742C1BD03417  .\Content\MouseGame\Characters\Player\Animations\AS_Land.uasset
+AD91419CE371A0DD0345D7653B853EF5D23A4DCB45487CDD64F4E949C10F3275  .\Content\MouseGame\Characters\Player\Animations\AS_Run.uasset
+0D3C52F248F8B8C4228A4296DD1D6FDFE604753B679FF82F94C0B840C31027A2  .\Content\MouseGame\Characters\Player\Animations\AS_Turn.uasset
+D77BAABBA17E0533C54AB8D0F5815829432A3BCE0AFBF7F18F26618393BDB20B  .\Content\MouseGame\Characters\Player\Animations\AS_Walk.uasset
+2FC37CCF5A72E3A874633A8501E7EB2234F809F972C5AA8432C5A632B44DB3F5  .\Content\MouseGame\Characters\Player\Data\DA_Crew.uasset
+45DA74D1325F90BC6DA999FF8AFAA9F521E86E30F7858AF130BB9A7E91E75C08  .\Content\MouseGame\Characters\Player\Materials\M_Crew.uasset
+0438DEF7D5ED4B4F7D154DCEB86F99CF9DBA9A9FA21B6C1F83020DE84B9FD472  .\Content\MouseGame\Characters\Player\Materials\MI_Cocoa.uasset
+609FBD643D01CD23A85406F9D45179A13D1E1286F7A89A69DAFED1F025A94891  .\Content\MouseGame\Characters\Player\Materials\MI_Gold.uasset
+BE9B0A52260C16016B9D810CC1F728C22FEDC58D72B676E0F8BF14BD4BAF0530  .\Content\MouseGame\Characters\Player\Materials\MI_Ink.uasset
+76E2B176A0F5041C35845BE788732838AEBEF33A3CB2596753FDFFA92209C082  .\Content\MouseGame\Characters\Player\Materials\MI_Milk.uasset
+DEB5959E0E7469351FE7B330EFD139C2F3D04B4FB43530620CB5F96C357062DD  .\Content\MouseGame\Characters\Player\Materials\MI_Navy.uasset
+A92ECFDE547B76FE4E8B2394A74E65DF2ADE8870762C05E564C753D5685BBC9E  .\Content\MouseGame\Characters\Player\Materials\MI_Orange.uasset
+02C39015871C74176F2DEAD0A547CE886AFA8DB367CC78E3877913E42E040EFC  .\Content\MouseGame\Characters\Player\Materials\MI_Plain.uasset
+E36C86CB1A047EEE6AB8081E2888A498A6431CC2FE44181FBDCE9C7E3010A492  .\Content\MouseGame\Characters\Player\Materials\MI_Red.uasset
+3434E196206C180429C11C5D532A4D64E526DD3620358C0A014AFC5BF570F93E  .\Content\MouseGame\Characters\Player\Materials\MI_Shoe.uasset
+0E1D45C22CF3868AA5975EAD38D741E6653B5C91560A5FD62776552F5F6492AA  .\Content\MouseGame\Characters\Player\Materials\MI_Short.uasset
+23B20A0E7FF2BC8B9C4157A54FAEF8754E9FB00EF74A4E1E23F09A159C71C860  .\Content\MouseGame\Characters\Player\Materials\MI_Skin.uasset
+3689021660A55578231B60A334B39FE8199E790049D6C19E309767562582969C  .\Content\MouseGame\Characters\Player\Materials\MI_Teal.uasset
+A9743C8D8FB7B28C60716E15B2331C76E57374E954AB6F046722896F5E2C35E3  .\Content\MouseGame\Characters\Player\Meshes\SK_Bib.uasset
+7FE7CD8047DC0A73220DFAF668B8712AAB716611B8F83F305F2996D4AFB5BD3A  .\Content\MouseGame\Characters\Player\Meshes\SK_Body.uasset
+45EE4C0CF1BBC9492C48555FEA9662E8E1345D6A92B94F1F8562504053478B30  .\Content\MouseGame\Characters\Player\Meshes\SK_Boots.uasset
+42E296B0F4DDA1B581087E37055B28A6EF16DD7E6B7CD6ACA7AF28960631589D  .\Content\MouseGame\Characters\Player\Meshes\SK_Cargo.uasset
+B0ED13E29FADFB2C8849DEAC0AD56319BA7BC35A47E7C83BBB80B832F8BA5C60  .\Content\MouseGame\Characters\Player\Meshes\SK_Gloves.uasset
+ED06599CEE244490BF2CC89F7E60984F2F59A3AF88AE0B8403F6C53F6ACC4DB1  .\Content\MouseGame\Characters\Player\Meshes\SK_Jacket.uasset
+A814886770B60795BC74886F3434EEFB356522195803A2E666A7BB50F6D7588B  .\Content\MouseGame\Characters\Player\Meshes\SK_Shorts.uasset
+F527831DD6A5FDB3F49D692E4DFAAE9DA5D2E6AA453108F6BD83C5B651A0F8B2  .\Content\MouseGame\Characters\Player\Meshes\SK_Sneakers.uasset
+C99A32940D8FA8FE58E20444F89F0ECE72724D81B8DCE5619B16F84DDF89EC43  .\Content\MouseGame\Characters\Player\Meshes\SK_ViewArms.uasset
+02588A1B38EEEE0422D5D0451CA5705C173415242B459A9E621BF67FFAC0C2C7  .\Content\MouseGame\Characters\Player\Meshes\SM_Berry.uasset
+98F9D84FB01B130520C12F7426754D3D1C1871BC706282131DCE4BA9A7AC7E56  .\Content\MouseGame\Characters\Player\Meshes\SM_Block.uasset
+2137553ABA3221A5E4D570A27F9CAD8C54798DB14025493CC29BC020C880A146  .\Content\MouseGame\Characters\Player\Meshes\SM_Bunny.uasset
+55307CD5C0942E449E749BBD5D64FE40B56C69A5EE17CC09D6FC4CBC8630B9A9  .\Content\MouseGame\Characters\Player\Meshes\SM_Button.uasset
+0DDC0DD8AEFDE9F201A48EEA389FCC89B2606C4E37D94DCD6184CF5E324D2D09  .\Content\MouseGame\Characters\Player\Meshes\SM_Chief.uasset
+B39612D02D0959A7C82639A8EA215AC93CBC5CE2738E8BBB095450D533809465  .\Content\MouseGame\Characters\Player\Meshes\SM_Deadpan.uasset
+7A40EE99A4BD3F65538565A116FD184E15305C30B48C86A6C0BF334B335A226B  .\Content\MouseGame\Characters\Player\Meshes\SM_Helmet.uasset
+6C2DF61858C670AFA67B56DE8C9BE43F2AC17D01B46AF7ABF02643D11F4FFB23  .\Content\MouseGame\Characters\Player\Meshes\SM_Laugh.uasset
+F98EF9465473B96A484B3EFBA48DE469A12E387F2A71CDACF5D1B35075B982CF  .\Content\MouseGame\Characters\Player\Meshes\SM_Phones.uasset
+6DEA7DA95DCAB290C809E8C6F7648ABCCD57566147C71E8FFCF8D85840D0EBA2  .\Content\MouseGame\Characters\Player\Meshes\SM_Quiff.uasset
+0AA09F7AC5645D5C8B6412F833A26DA45FC36BFE641BB4BBC0B0703B0AAD025F  .\Content\MouseGame\Characters\Player\Meshes\SM_Round.uasset
+C7EEB5EEE31C9B6839738381784B1689B6B1EDE5CEE3E582F4AE99DBF78A2E9A  .\Content\MouseGame\Characters\Player\Meshes\SM_Shades.uasset
+08E374EFEAB83BDBA087AB7305A93D0D06FFE494D258D48028B9CABE77672396  .\Content\MouseGame\Characters\Player\Meshes\SM_SideEye.uasset
+FFD5B100FBEAFBE26FB783426A4C7B9FB7B2D7C3FC3EDED79A2A7A57E9D1D6B1  .\Content\MouseGame\Characters\Player\Meshes\SM_Smirk.uasset
+12266E00D5CEAA4C242C3A248A0498626AC80C9870119A7B84FAB3F1362E17BE  .\Content\MouseGame\Characters\Player\Meshes\SM_Squint.uasset
+F593A715A2F1191DF7E15C023768CA82AD53168A012F7046B0E4CBF14D7DD2CE  .\Content\MouseGame\Characters\Player\Meshes\SM_Surprise.uasset
+417F95CC41DCDD19EB8B5C853C1EAA392BB7424A7746894F3F7869AFA13A648D  .\Content\MouseGame\Characters\Player\Meshes\SM_Tuft.uasset
+E85B64C18B75DA0FA7AB9F9BAFF02988136039336192FA3E325DA7DE5718D81C  .\Content\MouseGame\Characters\Player\Meshes\SM_Wedge.uasset
+F8B8D278BD3AA267E310C2F991B2859202CD7FE813C16592909699420297DA79  .\Content\MouseGame\Characters\Player\Meshes\SM_Whiskers.uasset
+B52497539A1A4E3608BD1186742B3EA9B4298DD9A22E3AAC1F69E352055D8AFD  .\Content\MouseGame\Characters\Player\Meshes\SM_Worry.uasset
+BA5A719F32FEE9DE57C7A6072A2D3307A9D4A244E3DE101896A2DA33450EF689  .\Content\MouseGame\Characters\Player\Skeleton\SKEL_Crew.uasset
+EB5C4D7961034132814096148AE66BD94B750D40B802D9EF818CDC48449CEC44  .\Docs\Development\P3A831\Blower.png
+779C59D29B6A73B7E25E69988EEFACE419F05E24B48766B334BBE1690932758D  .\Docs\Development\P3A831\Book.png
+BF780468AAD3ACF27163242CDD8A888BF13040803F59165D0047D031B8312E70  .\Docs\Development\P3A831\Cyan.png
+6E76E16097EAAAF7A6AEE7E744461124B526AE0CE808E6C80A78C41D93F3EF57  .\Docs\Development\P3A831\Down.png
+ADC286D9E5EF12A3ADC72925977A3A0FC4DEE3AB543DBD5395B31FEBF12E1621  .\Docs\Development\P3A831\FirstPerson.png
+B304153941B0CFAF684D2B26F4A3BE1206810DB6D9F949FBFF48BD64C9F0EA34  .\Docs\Development\P3A831\Front.png
+A34B0E64CF71CC05B288F006D02E2D3A74CD5DC12A269E3749BF06AC7B1C4A6E  .\Docs\Development\P3A831\Gun.png
+D226E0439D0D8BE53EC7349372E578368AB35102A841D4DD7D5B23DD72F1F9E2  .\Docs\Development\P3A831\Hero.png
+F50F2C0AC12C2882B4969A11E335BC006E3B37B2C75F8E1F05D659B8862D2E26  .\Docs\Development\P3A831\HoldBlower.png
+A69AEDE9CC6936A0B4914CB6B3878774A55E052D9C705769519BE37A37C8C55A  .\Docs\Development\P3A831\HoldBook.png
+49D079D259C6C16B28AC8A7C57C1F7260138D8DD5D66DC621643DAE2A2BCB339  .\Docs\Development\P3A831\HoldGun.png
+8A20DDC68F6518DACB1BC3BE79A326BBBD452DB8E1E338C2FBB8C0C9B633F906  .\Docs\Development\P3A831\Listen.png
+20C60D849B8CF9E9B3513412B1BE7A6E49D05713A59BF69E5A6AA2604BE5C7F1  .\Docs\Development\P3A831\Orange.png
+E99C817CAD28E57E7163140158D8EE53D45D1FFD774EA71C3E5184B1682ED544  .\Docs\Development\P3A831\Plum.png
+AFEBFA3D613F67A5AA08FE426634740346E33A23DD5355F74B0F79E82C4BB6FF  .\Docs\Development\P3A831\Profile.png
+05E70FBACFA7E7176B0C82A90F985129D6C106A2A773C4585D1643CED3CE30B9  .\Docs\Development\P3A831\Rear.png
+061B6B69A75CB4918F38D65937149F08931DB73237F40096F6841D1476FD0DA1  .\Docs\Development\P3A831\TeamTool.png

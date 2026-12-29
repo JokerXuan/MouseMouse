@@ -17,6 +17,7 @@ struct FInputActionValue;
 class USceneComponent;
 class UMouseBubbleVisualComponent;
 class AMousePackedPropShell;
+class UMouseCrewMesh;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -104,8 +105,20 @@ protected:
 public:
 	AMouseMouseCharacter();
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Appearance")
+	TObjectPtr<UMouseCrewMesh> Crew;
+
+	void RefreshAppearance();
+
+	UFUNCTION(Exec)
+	void CrewPreset(int32 Index);
+
 protected:
 
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void OnRep_PlayerState() override;
 	virtual void UnPossessed() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 

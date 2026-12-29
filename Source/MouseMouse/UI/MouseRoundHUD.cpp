@@ -1,11 +1,10 @@
 #include "UI/MouseRoundHUD.h"
+#include "UI/MouseMapText.h"
 
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Engine/World.h"
 #include "UI/MouseRoundResult.h"
-
-#define LOCTEXT_NAMESPACE "MouseRoundHUD"
 
 void UMouseRoundHUD::NativeConstruct()
 {
@@ -77,7 +76,7 @@ void UMouseRoundHUD::RefreshTeamRatChips(int32 Balance)
 {
 	if (TeamRatChipsText)
 	{
-		TeamRatChipsText->SetText(FText::Format(LOCTEXT("TeamRatChips", "团队鼠片：{0}"), FText::AsNumber(Balance)));
+		TeamRatChipsText->SetText(FText::Format(MouseMapText::Get(TEXT("TeamRatChips")), FText::AsNumber(Balance)));
 	}
 }
 
@@ -91,12 +90,12 @@ void UMouseRoundHUD::RefreshFromGameState()
 		Progress = GameState->GetCollectionProgress();
 	}
 
-	FText ProgressText = LOCTEXT("CollectionPending", "鼠卡收集：同步中…");
+	FText ProgressText = MouseMapText::Get(TEXT("CollectionPending"));
 	float ProgressPercent = 0.0f;
 	// Phase and progress are replicated independently. Only show progress for this round.
 	if (Progress.RoundId == Round.RoundId && Progress.RequiredCount > 0)
 	{
-		ProgressText = FText::Format(LOCTEXT("CollectionProgress", "鼠卡收集：{0} / {1}"),
+		ProgressText = FText::Format(MouseMapText::Get(TEXT("CollectionProgress")),
 			FText::AsNumber(Progress.CollectedCount), FText::AsNumber(Progress.RequiredCount));
 		ProgressPercent = FMath::Clamp(static_cast<float>(Progress.CollectedCount) / Progress.RequiredCount, 0.0f, 1.0f);
 	}
@@ -105,16 +104,16 @@ void UMouseRoundHUD::RefreshFromGameState()
 	switch (Round.Phase)
 	{
 	case ERoundPhase::Waiting:
-		PhaseLabel = LOCTEXT("Waiting", "准备中");
+		PhaseLabel = MouseMapText::Get(TEXT("Waiting"));
 		break;
 	case ERoundPhase::InProgress:
-		PhaseLabel = LOCTEXT("InProgress", "捕鼠进行中");
+		PhaseLabel = MouseMapText::Get(TEXT("InProgress"));
 		break;
 	case ERoundPhase::Succeeded:
-		PhaseLabel = LOCTEXT("Succeeded", "捕鼠成功");
+		PhaseLabel = MouseMapText::Get(TEXT("Succeeded"));
 		break;
 	case ERoundPhase::Failed:
-		PhaseLabel = LOCTEXT("Failed", "捕鼠失败");
+		PhaseLabel = MouseMapText::Get(TEXT("Failed"));
 		break;
 	}
 
@@ -149,5 +148,3 @@ void UMouseRoundHUD::RefreshResult(ERoundPhase Phase, const FText& ProgressText)
 		RoundResult->SetCollectionText(ProgressText);
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -1,14 +1,12 @@
 #include "Core/MouseBlowerUpgradeStation.h"
 
 #include "Components/StaticMeshComponent.h"
-#include "Components/TextRenderComponent.h"
+#include "UI/MouseMapText.h"
 #include "Engine/World.h"
 #include "MouseMouseCharacter.h"
 #include "MouseMouseGameMode.h"
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
-
-#define LOCTEXT_NAMESPACE "MouseBlowerUpgradeStation"
 
 AMouseBlowerUpgradeStation::AMouseBlowerUpgradeStation()
 {
@@ -19,12 +17,15 @@ AMouseBlowerUpgradeStation::AMouseBlowerUpgradeStation()
 	Panel->SetStaticMesh(Cube.Object);
 	Panel->SetCollisionProfileName(TEXT("BlockAll"));
 
-	Sign = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Sign"));
-	Sign->SetupAttachment(Panel);
-	Sign->SetRelativeLocation(FVector(51, 0, 0));
-	Sign->SetHorizontalAlignment(EHTA_Center);
-	Sign->SetVerticalAlignment(EVRTA_TextCenter);
-	Sign->SetWorldSize(11.0f);
+	PanelLabel = CreateDefaultSubobject<UMouseMapTextComponent>(TEXT("PanelText"));
+	PanelLabel->SetupAttachment(Panel);
+	PanelLabel->SetRelativeLocation(FVector(51.5, 0, 0));
+	PanelLabel->ConfigurePanel();
+}
+
+void AMouseBlowerUpgradeStation::PostRegisterAllComponents()
+{
+	Super::PostRegisterAllComponents();
 	RefreshSign();
 }
 
@@ -106,35 +107,33 @@ void AMouseBlowerUpgradeStation::RefreshSign()
 {
 	const AMouseMouseGameState* State = BoundGameState.Get();
 	const int32 Balance = State ? State->GetTeamRatChips() : 0;
-	FText Status = LOCTEXT("WinFirst", "Win the round to buy");
+	FText Status = MouseMapText::Get(TEXT("WinFirst"));
 	const bool bPad = SellsLaunchPad();
 	if (State && (bPad ? State->IsLaunchPadAvailable() : State->IsBelchBlowerAvailable()))
 	{
-		Status = bPad ? LOCTEXT("PadAvailable", "UNLOCKED   One shared pad") : LOCTEXT("Available", "UNLOCKED   Hold RMB to suck");
+		Status = bPad ? MouseMapText::Get(TEXT("PadAvailable")) : MouseMapText::Get(TEXT("Available"));
 	}
 	else if (State && (bPad ? State->HasLaunchPadUnlock() : State->HasBelchBlowerUnlock()))
 	{
-		Status = LOCTEXT("Purchased", "PURCHASED   Available next round");
+		Status = MouseMapText::Get(TEXT("Purchased"));
 	}
 	else if (State && State->IsRoundSucceeded())
 	{
 		if (Balance < GetUpgradePrice())
 		{
-			Status = LOCTEXT("Insufficient", "Not enough chips   Press rat bodies");
+			Status = MouseMapText::Get(TEXT("Insufficient"));
 		}
 		else if (LastResult == EMouseBlowerPurchaseResult::SaveFailed)
 		{
-			Status = LOCTEXT("Retry", "Save failed   Press E to retry");
+			Status = MouseMapText::Get(TEXT("Retry"));
 		}
 		else
 		{
-			Status = LOCTEXT("Ready", "Press E to buy for the team");
+			Status = MouseMapText::Get(TEXT("Buy"));
 		}
 	}
 
-	Sign->SetText(FText::Format(bPad ? LOCTEXT("PadStation", "LAUNCH PAD LICENSE\n{0} chips   Team balance {1}\n{2}") :
-		LOCTEXT("Station", "BELCH VACUUM UPGRADE\n{0} chips   Team balance {1}\n{2}"),
+	PanelLabel->SetCaption(FText::Format(bPad ? MouseMapText::Get(TEXT("PadStation")) :
+		MouseMapText::Get(TEXT("Station")),
 		FText::AsNumber(GetUpgradePrice()), FText::AsNumber(Balance), Status));
 }
-
-#undef LOCTEXT_NAMESPACE

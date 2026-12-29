@@ -1,4 +1,5 @@
 #include "Items/Tools/MousePackedPropShell.h"
+#include "UI/MouseMapText.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -12,8 +13,6 @@
 #include "Rat/MouseRatCharacter.h"
 #include "UI/MouseWorldStatusComponent.h"
 #include "UObject/ConstructorHelpers.h"
-
-#define LOCTEXT_NAMESPACE "PackedBubble"
 
 AMousePackedPropShell::AMousePackedPropShell()
 {
@@ -363,7 +362,7 @@ void AMousePackedPropShell::ServerCatchHeldRat_Implementation()
 void AMousePackedPropShell::ShowLocalCharge(float Fraction)
 {
 	ChargeStatus->SetWorldLocation(GetActorLocation() + FVector(0, 0, ShellRadius + 9.0f));
-	ChargeStatus->ShowStatus(LOCTEXT("ThrowCharge", "Q　投掷蓄力"), Fraction, 0.13f);
+	ChargeStatus->ShowStatus(MouseMapText::Get(TEXT("ThrowCharge")), Fraction, 0.13f);
 }
 
 void AMousePackedPropShell::SyncClientAttachment(bool bEnding)
@@ -632,5 +631,3 @@ void AMousePackedPropShell::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME_CONDITION(AMousePackedPropShell, ExpireTime, COND_InitialOnly);
 	DOREPLIFETIME_CONDITION(AMousePackedPropShell, bPropActorCollision, COND_InitialOnly);
 }
-
-#undef LOCTEXT_NAMESPACE

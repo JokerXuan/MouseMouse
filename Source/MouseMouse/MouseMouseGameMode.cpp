@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MouseMouseGameMode.h"
+#include "Player/MouseAppearance.h"
 #include "Algo/AnyOf.h"
 #include "Core/MouseBlowerUpgradeStation.h"
 #include "Core/MouseMouseGameState.h"
@@ -61,6 +62,7 @@ void LogTeamSnapshot(const TCHAR* Label, const UMouseTeamSaveGame& Save)
 AMouseMouseGameMode::AMouseMouseGameMode()
 {
 	GameStateClass = AMouseMouseGameState::StaticClass();
+	PlayerStateClass = AMouseCrewPlayerState::StaticClass();
 }
 
 void AMouseMouseGameMode::InitGameState()

@@ -2,8 +2,50 @@
 
 #include "Tests/MouseRoundTestWorld.h"
 #include "Components/StaticMeshComponent.h"
+#include "Internationalization/StringTableCore.h"
+#include "Misc/Paths.h"
+#include "UI/MouseMapText.h"
 #include "World/MouseHingedDoor.h"
 #include "World/MouseHouseholdProp.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseHouseMapTextTest, "MouseMouse.A101.MapTranslations",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FMouseHouseMapTextTest::RunTest(const FString&)
+{
+	const FString Root = FPaths::ProjectContentDir() / TEXT("MouseGame/Localization/Map");
+	const FStringTableRef Chinese = FStringTable::NewStringTable();
+	const FStringTableRef English = FStringTable::NewStringTable();
+	if (!TestTrue(TEXT("Read Simplified Chinese"), Chinese->ImportStrings(Root / TEXT("zh-Hans.csv"))) ||
+		!TestTrue(TEXT("Read English"), English->ImportStrings(Root / TEXT("en.csv"))))
+	{
+		return false;
+	}
+
+	Chinese->EnumerateSourceStrings([&](const FString& Key, const FString& Value)
+	{
+		FString Translation;
+		TestTrue(*Key, !Value.IsEmpty() && English->GetSourceString(Key, Translation) && !Translation.IsEmpty());
+		TArray<FString> SourceArgs, TranslatedArgs;
+		FText::GetFormatPatternParameters(FTextFormat::FromString(Value), SourceArgs);
+		FText::GetFormatPatternParameters(FTextFormat::FromString(Translation), TranslatedArgs);
+		SourceArgs.Sort();
+		TranslatedArgs.Sort();
+		TestTrue(*FString::Printf(TEXT("Format arguments for %s"), *Key), SourceArgs == TranslatedArgs);
+		return true;
+	});
+	English->EnumerateSourceStrings([&](const FString& Key, const FString&)
+	{
+		FString Source;
+		TestTrue(*Key, Chinese->GetSourceString(Key, Source));
+		return true;
+	});
+	const FString Room = MouseMapText::Get(TEXT("Living")).ToString();
+	FString ZhRoom, EnRoom;
+	TestTrue(TEXT("Configured living room label"), Chinese->GetSourceString(TEXT("Living"), ZhRoom) &&
+		English->GetSourceString(TEXT("Living"), EnRoom) && (Room == ZhRoom || Room == EnRoom));
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseHouseSwingTest, "MouseMouse.A101.DoorClearance",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -17,6 +59,17 @@ bool FMouseHouseSwingTest::RunTest(const FString&)
 	auto* Door = Fixture.World->SpawnActor<AMouseHingedDoor>();
 	if (!Player || !Rat || !Door) { return false; }
 
+	TInlineComponentArray<UMouseMapTextComponent*> Labels(Door);
+	TestEqual(TEXT("A label on each face"), Labels.Num(), 2);
+	auto CheckLabels = [&](const TCHAR* Key)
+	{
+		for (const auto* Label : Labels)
+		{
+			TestTrue(Key, Label->GetCaption().EqualTo(MouseMapText::Get(Key)));
+			TestFalse(TEXT("Labels never block player traces"), Label->IsCollisionEnabled());
+		}
+	};
+	CheckLabels(TEXT("Open"));
 	auto Blocks = [&]()
 	{
 		FHitResult Hit;
@@ -32,6 +85,7 @@ bool FMouseHouseSwingTest::RunTest(const FString&)
 	Door->Interact_Implementation(Player);
 	Door->Tick(.5f);
 	TestTrue(TEXT("Leaf parks to one side"), Door->IsOpen() && !Blocks() && !Door->IsActorTickEnabled());
+	CheckLabels(TEXT("Close"));
 	Player->SetActorLocation(FVector(64, 0, 98));
 	Door->Interact_Implementation(Player);
 	TestTrue(TEXT("Cannot close on player in threshold"), Door->IsOpen());
@@ -42,6 +96,7 @@ bool FMouseHouseSwingTest::RunTest(const FString&)
 	TestFalse(TEXT("Intruder during a long frame stops the closing leaf"), Blocks());
 	Rat->SetActorLocation(FVector(500, 500, 40));
 	Door->Tick(.5f);
+	CheckLabels(TEXT("Open"));
 	TestTrue(TEXT("Resumes when clear"), Blocks() && !Door->IsActorTickEnabled());
 	return true;
 }

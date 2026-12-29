@@ -4,6 +4,8 @@
 
 ## 当前基线
 
+- **P3-A8.3.1 玩家角色样板**（2026-12-29）D 版奶酪队员已通过 `BP_FirstPersonCharacter` 的 C++ 父类进入 A101。原双 Manny 姿势驱动和相机、HoldPoint 保留，外观使用 17 骨 SKEL_Crew、10 个 Socket、七段动画和 Leader Pose。AMouseCrewPlayerState 校验并复制部件 ID 和颜色，不写入团队存档。DA_Crew 有 28 个选项、6 套预设，可用 `CrewPreset 0` 至 `CrewPreset 5`，或放置 Mouse Crew Preview 检查。Win64 游戏与编辑器构建成功，专项 3/3、全量 61/61，12 项带警告与上轮相同，A101 Map Check 0 错误 0 警告。独立存档、程序输入的单人和双人 Listen Server PIE 实测移动、跳跃、枪、风机、书、两套换装、晚加入及三端俯瞄抓握。未做真人双机与弱网测试。停在角色样板审查阶段。见 [实施报告](P3A831_PlayerCharacter_ImplementationReport.md)、[Blender 源文件](../../ArtSource/Characters/Player/Crew.blend)、[联机实拍](P3A831/TeamTool.png) 和 [验证记录](P3A831/Verification.txt)。
+
 - 项目使用 UE5.6.1。常用本地构建目标为 `MouseMouseEditor Win64 Development`。
 - **P1 对局目标**已接入服务器捕获、鼠卡首次拾取、团队目标进度复制和自动胜利判定。`MouseMouse.P1` 覆盖现有规则。见 [P1 对局目标报告](P1_RoundObjective_ImplementationReport.md)。
 - **P1 界面**使用 `WBP_RoundHUD` 和 `WBP_RoundResult`。本地控制器创建 HUD，HUD 通过 GameState 快照和委托更新。单人、双人及后加入验证见 [P1 HUD 报告](P1_HUD_ImplementationReport.md)。
@@ -32,9 +34,13 @@
 
 - **P3-A7.1 连续空中交互**沿用 `Lvl_P3A7_LaunchPadPlaytest`，只更新两处提示文字。服务器用 `bImpactFlight` 维持到落地的飞行资格，`bImpactDamageConsumed` 限制本段只结算一次正伤害。非致死墙撞后仍能补风、被顶回，空中再次进板也不重复扣血。板按原物底面检查静态遮挡，并处理贴地箱的零深度接触。2026-12-22 游戏和编辑器 Win64 Development 构建成功，专项 9/9、全量 54/54，分别 1、12 项带警告，Map Check 0 错误、0 警告。程序输入驱动的双人 Listen Server PIE 通过双方抱鼠踩板、分工送泡泡补风、裸鼠撞墙后补风、撞墙后回球、晚加入、三鼠捕获压片及购买换局。回球场景在 PIE 开始时临时加墙，未存入地图。未做真人手操。见 [P3-A7.1 报告](P3A71_ContinuousFlightFix_Report.md) 与 [验证摘录](P3A71_Verification.txt)。
 
-- **A101 住宅**是第一张正式可玩灰盒，手动打开 `/Game/MouseGame/Maps/Lvl_A101_House`。保留原启动地图和全部测试关。八区净面积 134.55 ㎡，主循环为客厅、厨房、储物间、走廊、客厅，次循环经走廊、卧室回客厅。7 扇房门及冰箱门、洗衣机盖复用 `AMouseHingedDoor`，35 件杂物复用持有槽。地图局部动态导航，三处鼠窝及隐藏点、三种共 4 只鼠、目标 3 卡，许可和下一局补给沿用原团队规则。2026-12-22 正式 Win64 游戏与编辑器构建通过，Map Check 0 错误 0 警告，专项 2/2、全量 56/56 成功，12 项带警告。程序输入单人 PIE 连走两循环与支线，双人 Listen Server PIE 验证门、持物、晚加入、夹笼、包裹和回球、三鼠压片、购买换局及起飞。双人操作使用受控起点，未做真人完整两局。见 [A101 实施报告](A101_House_Graybox_ImplementationReport.md) 和 [实测摘录](A101_Verification.txt)。
+- **A101 住宅初版**是第一张正式可玩灰盒，手动打开 `/Game/MouseGame/Maps/Lvl_A101_House`。初版保留原启动地图和全部测试关。扩容前八区净面积 134.55 ㎡，主循环为客厅、厨房、储物间、走廊、客厅，次循环经走廊、卧室回客厅。7 扇房门及冰箱门、洗衣机盖复用 `AMouseHingedDoor`，35 件杂物复用持有槽。地图局部动态导航，三处鼠窝及隐藏点、三种共 4 只鼠、目标 3 卡，许可和下一局补给沿用原团队规则。2026-12-22 正式 Win64 游戏与编辑器构建通过，Map Check 0 错误 0 警告，专项 2/2、全量 56/56 成功，12 项带警告。程序输入单人 PIE 连走两循环与支线，双人 Listen Server PIE 验证门、持物、晚加入、夹笼、包裹和回球、三鼠压片、购买换局及起飞。双人操作使用受控起点，未做真人完整两局。见 [A101 实施报告](A101_House_Graybox_ImplementationReport.md) 和 [实测摘录](A101_Verification.txt)。
 
-- **P3-A8.2.1 客厅视觉样板**于 2026-12-28 保存到 `/Game/MouseGame/Maps/Lvl_A101_House`。只更新 7 × 6 m 客厅，其他七区保留灰盒，待用户审图后再决定是否推广。[Blender 源文件](../../ArtSource/A101/A101_Lounge.blend) 含 20 个原创网格，UE 资产在 `/Game/MouseGame/Environment/A101/`。可见家具和阻挡体分开，茶几底净高从 44 调为 79.5 cm，桌腿参与导航，原五件 AMouseHouseholdProp 换模并调整质量与简单碰撞。无正式源码或蓝图逻辑改动。已重建导航，Win64 游戏和编辑器构建成功，Map Check 0 错误 0 警告，专项 2/2、全量 56/56 成功，12 项带警告与灰盒基线一致。程序输入单人和双人 Listen Server PIE 覆盖进门、鼠实际穿桌绕沙发、电视柜通路、杂物投放、夹笼部署、踩板起飞、泡泡推抱投与风力。交互分项使用受控起点，未做真人双人试玩。见 [报告和截图](P3A821_LivingRoom_ArtPass_Report.md)、[第一人称实拍](P3A821/07_FirstPerson.png) 与 [实测记录](P3A821/Verification.txt)。
+- **P3-A8.2.1 客厅视觉样板**于 2026-12-28 保存到 `/Game/MouseGame/Maps/Lvl_A101_House`。当时只更新 7 × 6 m 客厅，其他七区保留灰盒，待用户审图后再决定是否推广。[Blender 源文件](../../ArtSource/A101/A101_Lounge.blend) 含 20 个原创网格，UE 资产在 `/Game/MouseGame/Environment/A101/`。可见家具和阻挡体分开，茶几底净高从 44 调为 79.5 cm，桌腿参与导航，原五件 AMouseHouseholdProp 换模并调整质量与简单碰撞。无正式源码或蓝图逻辑改动。已重建导航，Win64 游戏和编辑器构建成功，Map Check 0 错误 0 警告，专项 2/2、全量 56/56 成功，12 项带警告与灰盒基线一致。程序输入单人和双人 Listen Server PIE 覆盖进门、鼠实际穿桌绕沙发、电视柜通路、杂物投放、夹笼部署、踩板起飞、泡泡推抱投与风力。交互分项使用受控起点，未做真人双人试玩。见 [报告和截图](P3A821_LivingRoom_ArtPass_Report.md)、[第一人称实拍](P3A821/07_FirstPerson.png) 与 [实测记录](P3A821/Verification.txt)。
+
+- **A101 当前尺寸与语言**（2026-12-28）已在 `Lvl_A101_House` 扩大八区，水平各轴 2 倍，墙高 4.8 m，净面积 538.20 ㎡，客厅 14 × 12 m。家具与简单碰撞按组调整，35 件杂物放大至 1.2 倍，玩家、鼠和工具规格及移动速度保持原值。其余七区保留灰盒美术。地图文字、门和商店等提示由 `Config/DefaultGame.ini` 的 `[MouseMouse.MapText]` 设置，默认 `Language=zh-Hans`，可用 `-MouseMapLanguage=en` 启动英文版。中英表在 `Content/MouseGame/Localization/Map/`。导航已重建，Win64 游戏及编辑器构建成功，Map Check 0 错误 0 警告，A101 3/3、全量 57/57 成功，12 项带警告与原基线一致。程序驱动 PIE 覆盖单人走图、鼠绕行、双人进门、双面门提示、五件杂物投放及工具部署。见 [扩容记录](P3A822_HouseScaleAndLanguage.md)、[第一人称](P3A822/FirstPerson.png) 和 [互动实拍](P3A822/Gameplay.png)。
+
+- **A101 支撑面与穿插检查**（2026-12-28）全屋已校正模型、简单碰撞、桌脚与墙饰接缝，茶几底部净高约 98.7 cm。Win64 双目标构建成功，Map Check 零错误零警告，A101 4/4、全量 58/58，其中 12 项带警告。之后调整模型或缩放时，先按实际底面和支撑面定位，墙饰与桌面避免同向共面，保持视觉表面和物理承重面一致。保存地图并重建导航后，运行 `Automation RunTests MouseMouse.A101.VerticalClearance`。新家具和替换件要更新 [接缝配对](../../Source/MouseMouse/Tests/MouseHouseGeometryTests.cpp)，不要靠整体上移掩盖局部冲突。另在 PIE 用低视角移动检查曲面、地毯和墙饰，核对物品落稳、鼠道及部署。见 [修复记录](P3A822_HouseScaleAndLanguage.md#全屋高度和重合面修复) 和 [35 件杂物对照](P3A822/PropHeight.csv)。
 
 ## 团队共享决定
 

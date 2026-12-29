@@ -6,7 +6,7 @@
 
 class USoundBase;
 class UStaticMeshComponent;
-class UTextRenderComponent;
+class UMouseMapTextComponent;
 
 /** Place the origin at the bottom hinge. Local +X runs along the closed leaf. */
 UCLASS()
@@ -16,6 +16,7 @@ class MOUSEMOUSE_API AMouseHingedDoor : public AActor, public IMouseInteractable
 
 public:
 	AMouseHingedDoor();
+	virtual void PostRegisterAllComponents() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -53,6 +54,7 @@ private:
 
 	UFUNCTION()
 	void OnRep_Open();
+	void RefreshDoorLabels();
 
 	UFUNCTION()
 	void OnRep_Angle();
@@ -64,7 +66,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> Handle;
 
 	UPROPERTY(VisibleAnywhere, Category="Door")
-	TArray<TObjectPtr<UTextRenderComponent>> Prompts;
+	TArray<TObjectPtr<UMouseMapTextComponent>> DoorLabels;
 
 	UPROPERTY(ReplicatedUsing=OnRep_Open)
 	bool bOpen = false;

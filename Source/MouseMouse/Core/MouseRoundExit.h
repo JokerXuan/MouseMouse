@@ -5,7 +5,7 @@
 #include "MouseRoundExit.generated.h"
 
 class UStaticMeshComponent;
-class UTextRenderComponent;
+class UMouseMapTextComponent;
 
 UENUM()
 enum class EMouseRoundExitStatus : uint8
@@ -42,7 +42,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> Panel;
 
 	UPROPERTY(VisibleAnywhere, Category = "Round")
-	TObjectPtr<UTextRenderComponent> Sign;
+	TObjectPtr<UMouseMapTextComponent> PanelLabel;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Status)
 	EMouseRoundExitStatus Status = EMouseRoundExitStatus::Ready;

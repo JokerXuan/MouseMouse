@@ -6,7 +6,7 @@
 #include "MouseBlowerUpgradeStation.generated.h"
 
 class UStaticMeshComponent;
-class UTextRenderComponent;
+class UMouseMapTextComponent;
 class ATargetPoint;
 class AMouseLaunchPad;
 
@@ -56,6 +56,7 @@ public:
 	EMouseBlowerPurchaseResult GetLastResult() const { return LastResult; }
 
 protected:
+	virtual void PostRegisterAllComponents() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
@@ -77,7 +78,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> Panel;
 
 	UPROPERTY(VisibleAnywhere, Category = "Blower|Upgrade")
-	TObjectPtr<UTextRenderComponent> Sign;
+	TObjectPtr<UMouseMapTextComponent> PanelLabel;
 
 	UPROPERTY(EditAnywhere, Category = "Blower|Upgrade", meta = (ClampMin = "1", EditCondition = "Upgrade == EMouseTeamUpgrade::BelchBlower"))
 	int32 UpgradePrice = 2;

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "MouseMouseCharacter.h"
+#include "Player/MouseAppearance.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -60,6 +61,9 @@ AMouseMouseCharacter::AMouseMouseCharacter()
 	// configure the character comps
 	GetMesh()->SetOwnerNoSee(true);
 	GetMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::WorldSpaceRepresentation;
+
+	Crew = CreateDefaultSubobject<UMouseCrewMesh>(TEXT("Crew"));
+	Crew->SetupAttachment(GetMesh());
 
 	GetCapsuleComponent()->SetCapsuleSize(34.0f, 96.0f);
 
@@ -177,6 +181,66 @@ void AMouseMouseCharacter::ForgetHeldPickup(const AMousePickupActor* Pickup)
 bool AMouseMouseCharacter::TryDropHeldActor()
 {
 	return ReleaseHeldPickup(Cast<AMousePickupActor>(HeldActor));
+}
+
+void AMouseMouseCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	RefreshAppearance();
+}
+
+void AMouseMouseCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	// Camera evaluation applies control rotation only for the active local view.
+	// Remote items inherit the same aim through the existing camera -> HoldPoint chain.
+	if (IsValid(HeldActor) && !IsLocallyControlled() && GetPlayerState<AMouseCrewPlayerState>())
+	{
+		const FRotator Aim = GetController() ? GetControlRotation() : GetBaseAimRotation();
+		FirstPersonCameraComponent->SetWorldRotation(Aim);
+	}
+}
+
+void AMouseMouseCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	RefreshAppearance();
+}
+
+void AMouseMouseCharacter::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	RefreshAppearance();
+}
+
+void AMouseMouseCharacter::RefreshAppearance()
+{
+	auto* State = GetPlayerState<AMouseCrewPlayerState>();
+	if (!State || !Crew->Wardrobe || (!HasActorBegunPlay() && !IsActorBeginningPlay()))
+	{
+		return;
+	}
+	if (HasAuthority() && State->Appearance.Parts.IsEmpty() && !Crew->Wardrobe->Presets.IsEmpty())
+	{
+		State->Appearance = Crew->Wardrobe->Presets[0];
+		State->ForceNetUpdate();
+	}
+	// Keep Manny's mesh-space network smoothing, CopyPose and head-driven camera.
+	// Hide only the source primitives, never their camera, item or crew children.
+	for (USkeletalMeshComponent* Driver : { GetMesh(), FirstPersonMesh })
+	{
+		Driver->SetHiddenInGame(true, false);
+		Driver->SetCastShadow(false);
+		Driver->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	}
+	const FVector Bind = GetBaseTranslationOffset();
+	Crew->SetRelativeLocation(GetBaseRotationOffset().UnrotateVector(FVector(-Bind.X, -Bind.Y, 0)));
+	Crew->Dress(State->Appearance);
+}
+
+void AMouseMouseCharacter::CrewPreset(int32 Index)
+{
+	Crew->PickPreset(Index);
 }
 
 void AMouseMouseCharacter::UnPossessed()

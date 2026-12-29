@@ -1,4 +1,5 @@
 #include "Items/RatBody/MouseCapturedRatActor.h"
+#include "UI/MouseMapText.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Items/Tools/MouseBubbleVisualComponent.h"
@@ -9,8 +10,6 @@
 #include "TimerManager.h"
 #include "UI/MouseWorldStatusComponent.h"
 #include "UObject/ConstructorHelpers.h"
-
-#define LOCTEXT_NAMESPACE "MouseCapturedRatActor"
 
 AMouseCapturedRatActor::AMouseCapturedRatActor()
 {
@@ -50,18 +49,18 @@ FText AMouseCapturedRatActor::GetDefeatLabel() const
 	switch (BodyData.DefeatMethod)
 	{
 	case ERatDefeatMethod::Fall:
-		Method = LOCTEXT("Fall", "Landing impact");
+		Method = MouseMapText::Get(TEXT("Fall"));
 		break;
 	case ERatDefeatMethod::WallImpact:
-		Method = LOCTEXT("Wall", "Wall impact");
+		Method = MouseMapText::Get(TEXT("Wall"));
 		break;
 	case ERatDefeatMethod::HighFall:
-		Method = LOCTEXT("HighFall", "High fall");
+		Method = MouseMapText::Get(TEXT("HighFall"));
 		break;
 	default:
 		return FText::GetEmpty();
 	}
-	return FText::Format(LOCTEXT("DefeatReward", "{0}  ×{1}"), Method, FText::AsNumber(BodyData.GetRewardMultiplier()));
+	return FText::Format(MouseMapText::Get(TEXT("DefeatReward")), Method, FText::AsNumber(BodyData.GetRewardMultiplier()));
 }
 
 void AMouseCapturedRatActor::ShowDefeatStatus(float Seconds)
@@ -194,5 +193,3 @@ void AMouseCapturedRatActor::OnRep_LifeState()
 {
 	BP_OnLifeStateChanged(LifeState);
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -1,4 +1,5 @@
 #include "Rat/MouseRatCharacter.h"
+#include "UI/MouseMapText.h"
 
 #include "Capture/RatCaptureAreaComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -14,8 +15,6 @@
 #include "Rat/MouseRatAIController.h"
 #include "TimerManager.h"
 #include "UI/MouseWorldStatusComponent.h"
-
-#define LOCTEXT_NAMESPACE "MouseRatBubble"
 
 void AMouseRatCharacter::BeginPlay()
 {
@@ -496,15 +495,13 @@ void AMouseRatCharacter::OnRep_Health(float PreviousHealth)
 
 void AMouseRatCharacter::ShowHealthBar(float Seconds)
 {
-	FText Label = FText::Format(LOCTEXT("Health", "{0} HP"), FText::AsNumber(FMath::CeilToInt(Health)));
+	FText Label = FText::Format(MouseMapText::Get(TEXT("Health")), FText::AsNumber(FMath::CeilToInt(Health)));
 	if (bBubbleWrapped && Health > 0.0f)
 	{
 		const FText Prompt = bBubbleCarried ?
-			(MeetsLiveCaptureHealthRequirement() ? LOCTEXT("CatchPrompt", "左键活捉") :
-			LOCTEXT("CatchHealthRequirement", "活捉需要 10 HP 或以下")) : LOCTEXT("PickUpBubble", "E 拾取泡泡");
-		Label = FText::Format(LOCTEXT("HealthWithCatchPrompt", "{0}\n{1}"), Label, Prompt);
+			(MeetsLiveCaptureHealthRequirement() ? MouseMapText::Get(TEXT("CatchPrompt")) :
+			MouseMapText::Get(TEXT("CatchHealthRequirement"))) : MouseMapText::Get(TEXT("PickUpBubble"));
+		Label = FText::Format(MouseMapText::Get(TEXT("HealthWithCatchPrompt")), Label, Prompt);
 	}
 	HealthBar->ShowStatus(Label, Health / FMath::Max(MaxHealth, 1.0f), Seconds);
 }
-
-#undef LOCTEXT_NAMESPACE

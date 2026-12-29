@@ -1,7 +1,7 @@
 #include "World/MouseHingedDoor.h"
 
 #include "Components/StaticMeshComponent.h"
-#include "Components/TextRenderComponent.h"
+#include "UI/MouseMapText.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -29,12 +29,9 @@ AMouseHingedDoor::AMouseHingedDoor()
 	Handle->SetCanEverAffectNavigation(false);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
-		auto* Prompt = CreateDefaultSubobject<UTextRenderComponent>(Side ? TEXT("Back") : TEXT("Front"));
+		auto* Prompt = CreateDefaultSubobject<UMouseMapTextComponent>(Side ? TEXT("BackPrompt") : TEXT("FrontPrompt"));
 		Prompt->SetupAttachment(Hinge);
-		Prompt->SetHorizontalAlignment(EHTA_Center);
-		Prompt->SetVerticalAlignment(EVRTA_TextCenter);
-		Prompt->SetTextRenderColor(FColor(255, 244, 184));
-		Prompts.Add(Prompt);
+		DoorLabels.Add(Prompt);
 	}
 }
 
@@ -54,13 +51,13 @@ void AMouseHingedDoor::OnConstruction(const FTransform& Transform)
 	Panel->SetCanEverAffectNavigation(!bDisplayOnly);
 	Handle->SetRelativeLocation(FVector(Width * .84, 0, Height * .48));
 	Handle->SetRelativeScale3D(FVector(.065, .16, FMath::Min(.22, Height * .003)));
-	for (int32 Index = 0; Index < Prompts.Num(); ++Index)
+	for (int32 Index = 0; Index < DoorLabels.Num(); ++Index)
 	{
-		UTextRenderComponent* Prompt = Prompts[Index];
+		UMouseMapTextComponent* Prompt = DoorLabels[Index];
 		const float Side = Index ? -1.f : 1.f;
 		Prompt->SetRelativeLocation(FVector(Width * .5, Side * 3.6, Height * .62));
 		Prompt->SetRelativeRotation(FRotator(0, Side * 90.f, 0));
-		Prompt->SetWorldSize(FMath::Min(13.f, Width * .145f));
+		Prompt->SetRelativeScale3D(FVector(Width * .52 / 512.));
 	}
 	bOpen = bInitiallyOpen;
 	ServerAngle = bOpen ? SwingDegrees : 0.f;
@@ -82,12 +79,23 @@ void AMouseHingedDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AMouseHingedDoor, ServerAngle);
 }
 
+void AMouseHingedDoor::PostRegisterAllComponents()
+{
+	Super::PostRegisterAllComponents();
+	RefreshDoorLabels();
+}
+
+void AMouseHingedDoor::RefreshDoorLabels()
+{
+	for (UMouseMapTextComponent* Prompt : DoorLabels)
+	{
+		Prompt->SetCaption(bOpen ? MouseMapText::Get(TEXT("Close")) : MouseMapText::Get(TEXT("Open")));
+	}
+}
+
 void AMouseHingedDoor::OnRep_Open()
 {
-	for (UTextRenderComponent* Prompt : Prompts)
-	{
-		Prompt->SetText(bOpen ? NSLOCTEXT("House", "Close", "E  CLOSE") : NSLOCTEXT("House", "Open", "E  OPEN"));
-	}
+	RefreshDoorLabels();
 	if (HasActorBegunPlay() && LatchSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, LatchSound, Handle->GetComponentLocation(), .45f);

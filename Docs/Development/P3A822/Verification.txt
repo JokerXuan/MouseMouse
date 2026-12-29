@@ -1,0 +1,108 @@
+[A822_CN2.log]
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: SPACE Label S A101_LivingLabel 02  ·  客厅 pos=V(X=9.00, Y=400.00, Z=408.00)
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: SPACE Label S A101_Replay 下一局 / 胜利后房主按 E 开始 / 未压片的本体将清空 pos=V(X=-592.46, Y=96.00, Z=155.00)
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: SPACE Label S A101_BlowerLicense 鼓风机吸入升级 / 售价 2 鼠片  余额 0 / 本局胜利后可购买 pos=V(X=-592.46, Y=284.00, Z=155.00)
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: SPACE Label S A101_PadLicense 弹射板许可 / 售价 3 鼠片  余额 0 / 本局胜利后可购买 pos=V(X=-592.46, Y=472.00, Z=155.00)
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav MainNest 1 V(X=1140.00, Y=642.00, Z=6.00) -> V(X=1322.00, Y=1938.00, Z=3.00) end=V(X=1322.00, Y=1938.00, Z=0.50) length=1435.8
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav KitchenNest 1 V(X=1140.00, Y=642.00, Z=6.00) -> V(X=100.00, Y=1880.00, Z=3.00) end=V(X=100.00, Y=1880.00, Z=0.50) length=1659.7
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav BedHide 1 V(X=1140.00, Y=642.00, Z=6.00) -> V(X=2166.00, Y=176.00, Z=3.00) end=V(X=2166.00, Y=176.00, Z=0.50) length=1177.6
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav MouseTunnel 1 V(X=830.00, Y=1690.00, Z=5.00) -> V(X=1180.00, Y=1690.00, Z=5.00) end=V(X=1180.00, Y=1690.00, Z=0.50) length=350.0
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav Balcony 1 V(X=772.00, Y=1250.00, Z=5.00) -> V(X=724.00, Y=2380.00, Z=6.00) end=V(X=724.00, Y=2380.00, Z=0.50) length=1131.0
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav Bath 1 V(X=2144.00, Y=1068.00, Z=5.00) -> V(X=2196.00, Y=1478.00, Z=6.00) end=V(X=2196.00, Y=1478.00, Z=0.50) length=413.3
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav Hall 1 V(X=-250.00, Y=364.00, Z=5.00) -> V(X=1330.00, Y=1640.00, Z=5.00) end=V(X=1330.00, Y=1640.00, Z=0.50) length=2120.6
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav Bed 1 V(X=-250.00, Y=364.00, Z=5.00) -> V(X=1938.00, Y=372.00, Z=5.00) end=V(X=1938.00, Y=372.00, Z=0.50) length=2188.3
+[2026.12.28-09.29.17:126][ 90]LogMouseMouse: Display: A101 Nav TV 1 V(X=640.00, Y=330.00, Z=5.00) -> V(X=640.00, Y=-122.00, Z=5.00) end=V(X=640.00, Y=-122.00, Z=0.50) length=452.0
+[2026.12.28-09.29.20:887][303]LogCore: Display: Tracing Screenshot "A822_Entry" taken with size: 1600 x 902
+
+[A822_EN.log]
+[2026.12.28-09.29.51:437][ 90]LogMouseMouse: Display: SPACE Label S A101_LivingLabel 02  /  LOUNGE pos=V(X=9.00, Y=400.00, Z=408.00)
+[2026.12.28-09.29.51:437][ 90]LogMouseMouse: Display: SPACE Label S A101_Replay NEXT ROUND / Host presses E after victory / Unpressed bodies will be lost pos=V(X=-592.46, Y=96.00, Z=155.00)
+[2026.12.28-09.29.51:437][ 90]LogMouseMouse: Display: SPACE Label S A101_BlowerLicense BLOWER VACUUM UPGRADE / 2 chips · Balance 0 / Win the round to buy pos=V(X=-592.46, Y=284.00, Z=155.00)
+[2026.12.28-09.29.51:437][ 90]LogMouseMouse: Display: SPACE Label S A101_PadLicense LAUNCH PAD LICENSE / 3 chips · Balance 0 / Win the round to buy pos=V(X=-592.46, Y=472.00, Z=155.00)
+[2026.12.28-09.29.51:437][ 90]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.29.55:211][303]LogCore: Display: Tracing Screenshot "A822_EN_Entry" taken with size: 1600 x 902
+
+[A822_Straight.log]
+[2026.12.28-09.32.36:331][128]LogMouseMouse: Display: A101 Route 0 V(X=-164.07, Y=374.71, Z=98.15)
+[2026.12.28-09.32.42:299][487]LogMouseMouse: Display: A101 Route 8 V(X=801.82, Y=1071.07, Z=98.15)
+[2026.12.28-09.32.45:165][659]LogMouseMouse: Display: A101 Route 11 V(X=730.32, Y=2267.50, Z=98.15)
+[2026.12.28-09.32.49:299][907]LogMouseMouse: Display: A101 Route 16 V(X=1526.26, Y=1410.95, Z=98.15)
+[2026.12.28-09.32.53:465][157]LogMouseMouse: Display: A101 Route 21 V(X=1961.23, Y=1061.76, Z=98.15)
+[2026.12.28-09.32.54:765][235]LogMouseMouse: Display: A101 Route 23 V(X=2149.17, Y=1364.78, Z=98.15)
+[2026.12.28-09.32.57:632][407]LogMouseMouse: Display: A101 Route 27 V(X=1969.08, Y=464.54, Z=98.15)
+[2026.12.28-09.32.59:765][535]LogMouseMouse: Display: A101 Route 30 V(X=1270.30, Y=279.48, Z=98.15)
+[2026.12.28-09.32.59:798][536]LogMouseMouse: Display: SPACE PASS both circuits + 2 branches through W input  stage=1 W=31/0 elapsed=26.3
+
+[A822_Route.log]
+[2026.12.28-09.24.40:671][ 95]LogMouseMouse: Display: SPACE Capsule r=14.28 h=73.92
+[2026.12.28-09.24.42:338][195]LogMouseMouse: Display: SPACE Check reached 0 V(X=760.34, Y=295.07, Z=39.11)
+[2026.12.28-09.24.43:271][252]LogMouseMouse: Display: SPACE Check under table V(X=747.05, Y=466.71, Z=39.11)
+[2026.12.28-09.24.43:903][289]LogMouseMouse: Display: SPACE Check reached 1 V(X=746.09, Y=625.04, Z=39.11)
+[2026.12.28-09.24.45:372][377]LogMouseMouse: Display: SPACE Check reached 2 V(X=438.50, Y=630.25, Z=39.11)
+[2026.12.28-09.24.47:271][491]LogMouseMouse: Display: SPACE Check reached 3 V(X=422.19, Y=1045.91, Z=39.11)
+[2026.12.28-09.24.49:905][649]LogMouseMouse: Display: SPACE Check reached 4 V(X=1020.12, Y=1010.78, Z=39.11)
+[2026.12.28-09.24.51:571][749]LogMouseMouse: Display: SPACE Check reached 5 V(X=1020.25, Y=652.73, Z=39.11)
+[2026.12.28-09.24.53:205][847]LogMouseMouse: Display: SPACE Check reached 6 V(X=994.59, Y=296.06, Z=39.11)
+[2026.12.28-09.24.54:804][943]LogMouseMouse: Display: SPACE Check reached 7 V(X=653.49, Y=282.38, Z=39.11)
+[2026.12.28-09.24.56:572][ 49]LogMouseMouse: Display: SPACE Check reached 8 V(X=640.20, Y=-100.42, Z=39.11)
+[2026.12.28-09.24.58:337][155]LogMouseMouse: Display: SPACE Check reached 9 V(X=640.00, Y=269.68, Z=39.11)
+[2026.12.28-09.24.58:372][157]LogMouseMouse: Display: SPACE PASS AI through table, sofa circuit, TV hide and exit  stage=2 W=0/0 elapsed=19.9
+
+[A822_Duo2.log]
+[2026.12.28-09.28.15:804][ 95]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.28.15:804][ 95]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.28.15:804][ 95]LogMouseMouse: Display: A101 Verify players V(X=-212.00, Y=452.00, Z=98.15)/V(X=-354.00, Y=270.00, Z=98.20) doors=9 props=35 target=3
+[2026.12.28-09.28.19:840][338]LogMouseMouse: Display: SPACE Check Host at V(X=1062.55, Y=345.22, Z=98.15) auth=V(X=1062.55, Y=345.22, Z=98.15)
+[2026.12.28-09.28.25:640][686]LogMouseMouse: Display: SPACE Check Client at V(X=976.32, Y=385.52, Z=98.20) auth=V(X=966.90, Y=382.14, Z=98.15)
+[2026.12.28-09.28.25:672][687]LogMouseMouse: Display: SPACE PASS Listen server W entry both  stage=1 W=8/6 elapsed=12.2
+
+[A822_Input.log]
+[2026.12.28-09.31.24:103][ 82]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.31.24:104][ 82]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.31.25:144][144]LogMouseMouse: Display: SPACE Check Host Client Entry 0 E  打开
+[2026.12.28-09.31.26:146][204]LogMouseMouse: Display: SPACE Check Host Client Entry 1 E  关闭
+[2026.12.28-09.31.26:643][234]LogMouseMouse: Display: SPACE Check held both A101_Novel
+[2026.12.28-09.31.27:978][314]LogMouseMouse: Display: SPACE Check throw peak 1039.18 pad V(X=178.02, Y=962.00, Z=5.00)
+[2026.12.28-09.31.30:110][442]LogMouseMouse: Display: SPACE Check Ready both V(X=1130.00, Y=523.76, Z=7.00)
+[2026.12.28-09.31.30:502][466]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_FirstPersonCharacter_C_0 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=0.00, Y=687.71, Z=712.15)
+[2026.12.28-09.31.31:980][554]LogMouseMouse: Display: SPACE Check launch peak 368.88
+[2026.12.28-09.31.31:980][555]LogMouseMouse: Display: SPACE PASS entry labels, prop throw, team pad  stage=10 W=1/0 elapsed=10.2
+
+[A822_Props.log]
+[2026.12.28-09.33.17:807][ 85]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.33.17:807][ 85]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.33.19:608][193]LogMouseMouse: Display: SPACE Check Remote peak=1065.3 sim=1/1 free=1/1 V(X=1385.96, Y=616.98, Z=37.88)/V(X=1382.87, Y=620.27, Z=37.44) chips=0 cards=0
+[2026.12.28-09.33.21:444][303]LogMouseMouse: Display: SPACE Check Novel peak=1043.5 sim=1/1 free=1/1 V(X=1330.89, Y=661.75, Z=8.64)/V(X=1326.73, Y=665.44, Z=8.58) chips=0 cards=0
+[2026.12.28-09.33.23:279][413]LogMouseMouse: Display: SPACE Check Mug peak=1050.6 sim=1/1 free=1/1 V(X=1304.49, Y=624.35, Z=17.91)/V(X=1303.59, Y=626.13, Z=15.91) chips=0 cards=0
+[2026.12.28-09.33.25:111][523]LogMouseMouse: Display: SPACE Check Pillow peak=1043.4 sim=1/1 free=1/1 V(X=1317.84, Y=533.75, Z=47.63)/V(X=1317.34, Y=532.19, Z=45.49) chips=0 cards=0
+[2026.12.28-09.33.26:946][633]LogMouseMouse: Display: SPACE Check Keepsake peak=1050.5 sim=1/1 free=1/1 V(X=1226.67, Y=185.52, Z=21.88)/V(X=1226.32, Y=181.95, Z=24.36) chips=0 cards=0
+[2026.12.28-09.33.26:977][635]LogMouseMouse: Display: SPACE PASS 5x E LMB  stage=1 W=0/0 elapsed=11.5
+
+[A822_Release.log]
+[2026.12.28-09.34.20:837][ 87]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.34.20:837][ 87]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.34.22:641][195]LogMouseMouse: Display: SPACE Check Remote peak=488.7 sim=1/1 free=1/1 V(X=703.90, Y=359.29, Z=8.67)/V(X=703.57, Y=359.20, Z=8.93) chips=0 cards=0
+[2026.12.28-09.34.24:475][305]LogMouseMouse: Display: SPACE Check Novel peak=505.3 sim=1/1 free=1/1 V(X=802.14, Y=373.91, Z=5.15)/V(X=801.29, Y=373.78, Z=5.12) chips=0 cards=0
+[2026.12.28-09.34.26:308][415]LogMouseMouse: Display: SPACE Check Mug peak=456.3 sim=1/1 free=1/1 V(X=887.93, Y=357.04, Z=12.36)/V(X=888.40, Y=357.13, Z=12.29) chips=0 cards=0
+[2026.12.28-09.34.28:141][525]LogMouseMouse: Display: SPACE Check Pillow peak=472.5 sim=1/1 free=1/1 V(X=877.96, Y=645.77, Z=13.32)/V(X=876.99, Y=645.98, Z=13.32) chips=0 cards=0
+[2026.12.28-09.34.29:975][635]LogMouseMouse: Display: SPACE Check Keepsake peak=456.2 sim=1/1 free=1/1 V(X=1230.26, Y=929.78, Z=15.00)/V(X=1230.16, Y=928.82, Z=15.00) chips=0 cards=0
+[2026.12.28-09.34.30:008][637]LogMouseMouse: Display: SPACE PASS 5x E Q  stage=1 W=0/0 elapsed=11.5
+
+[A822_Kits.log]
+[2026.12.28-09.33.46:333][ 85]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.33.46:333][ 85]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.33.48:939][242]LogMouseMouse: Display: SPACE Check armed A101_Trap at V(X=1138.00, Y=576.75, Z=36.00) remote=V(X=1138.00, Y=577.00, Z=36.00)
+[2026.12.28-09.33.51:572][399]LogMouseMouse: Display: SPACE Check armed A101_Cage at V(X=958.78, Y=294.13, Z=44.00) remote=V(X=959.00, Y=294.00, Z=44.00)
+[2026.12.28-09.33.51:604][401]LogMouseMouse: Display: SPACE PASS armed A101 trap and cage in lounge both replicas  stage=1 W=0/0 elapsed=7.7
+
+[A822_Bubble.log]
+[2026.12.28-09.32.05:450][ 90]LogMouseMouse: Display: SPACE Check labels=37 old=0
+[2026.12.28-09.32.07:479][212]LogMouseMouse: Verbose: Launch pad BP_LaunchPad_C_0 fired BP_A101_Normal_C_3 wrapped=0 deployer=BP_FirstPersonCharacter_C_0 velocity=V(X=0.00, Y=687.71, Z=712.15)
+[2026.12.28-09.32.08:485][272]LogMouseMouse: Display: SPACE Stage pad ready V(X=1130.00, Y=525.75, Z=7.00)
+[2026.12.28-09.32.09:717][347]LogMouseMouse: Display: SPACE Scale h player=192.0 rat=73.9 at V(X=994.00, Y=339.00, Z=98.15) V(X=950.00, Y=508.00, Z=39.11)
+[2026.12.28-09.32.16:278][678]LogMouseMouse: Display: SPACE PASS real deployed pad and shot  stage=12 W=0/0 elapsed=13.0
+
+[A822_FinalCheck.log]
+[2026.12.28-09.36.19:585][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.075毫秒。
+[2026.12.28-09.36.20:597][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.358毫秒。

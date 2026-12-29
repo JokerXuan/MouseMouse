@@ -229,6 +229,7 @@ Backup/*
 !Build/Linux/Application.png
 !Documentation/**/*.png
 !/Docs/Development/P3A821/*.png
+!/Docs/Development/P3A822/*.png
 !.github/doxygen/logo.png
 
 ## Audio (do not ignore FMOD assets)
@@ -325,3 +326,5 @@ RELEASE_MSG
 # Linux project files
 /Makefile
 /.ignore
+!/ArtSource/Characters/Player/Crew.blend
+!/Docs/Development/P3A831/*.png
