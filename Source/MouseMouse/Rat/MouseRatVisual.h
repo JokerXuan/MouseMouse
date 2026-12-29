@@ -73,6 +73,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category="Fit", meta=(ClampMin="0.1"))
 	float CapturedScale = .72f;
+
+	/** Incisor contact in reference mesh space (cm). Zero disables the tool pose. */
+	UPROPERTY(EditAnywhere, Category="Fit")
+	FVector TrapBite = FVector::ZeroVector;
 };
 
 /** Only transitions are replicated. Animation never writes movement, AI or collision. */
@@ -86,6 +90,8 @@ public:
 	const FMouseRatAttention& GetAttention() const { return Attention; }
 	APawn* GetLookTarget() const { return LookTarget.Get(); }
 	void RememberSurface(const FHitResult& Hit);
+	void OnToolDeposited();
+	virtual void FinalizeBoneTransform() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 	virtual void TickComponent(float Delta, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
 
@@ -107,6 +113,13 @@ private:
 	void Sample(const AMouseRatCharacter& Rat);
 	void UpdateAttention(float Delta);
 	void UpdateLids(double Clock);
+	void UpdateToolGrip(const AMouseRatCharacter& Rat);
+
+	FVector BiteInJaw = FVector::ZeroVector;
+	TOptional<FTransform> OriginalCarryPoint;
+	double DepositUntil = 0;
+	double CelebrateUntil = 0;
+	bool bWasCarrying = false;
 
 	// Only the selected pawn and onset change on the wire. Never send bone transforms.
 	UPROPERTY(Transient, Replicated)

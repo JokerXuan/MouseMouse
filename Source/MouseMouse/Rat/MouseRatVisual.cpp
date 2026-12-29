@@ -3,7 +3,10 @@
 #include "Animation/AnimationPoseData.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimSequence.h"
+#include "Capture/MouseDeployableCaptureTool.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
@@ -69,8 +72,71 @@ void UMouseRatVisual::ApplyProfile()
 		Parent->SetVisibility(false, false);
 	}
 	SetSkeletalMesh(Profile->Mesh);
+	BiteInJaw = FVector::ZeroVector;
+	if (Rat && !Profile->TrapBite.IsZero())
+	{
+		const int32 Jaw = GetBoneIndex(TEXT("jaw"));
+		const auto& InverseBind = Profile->Mesh->GetRefBasesInvMatrix();
+		if (InverseBind.IsValidIndex(Jaw))
+		{
+			BiteInJaw = FMatrix(InverseBind[Jaw]).TransformPosition(Profile->TrapBite);
+		}
+	}
 	SetAnimInstanceClass(Profile->AnimClass);
 	SetComponentTickEnabled(true);
+}
+
+void UMouseRatVisual::OnToolDeposited()
+{
+	// Only the normal escape endpoint signals this. Wind, capture and tool loss never do.
+	if (Profile && Profile->Motions.Contains(TEXT("HideTrap")))
+	{
+		DepositUntil = GetWorld()->GetTimeSeconds() + .40;
+	}
+}
+
+void UMouseRatVisual::FinalizeBoneTransform()
+{
+	Super::FinalizeBoneTransform();
+	if (!BiteInJaw.IsZero())
+	{
+		if (const auto* Rat = Cast<AMouseRatCharacter>(GetOwner()))
+		{
+			UpdateToolGrip(*Rat);
+		}
+	}
+}
+
+void UMouseRatVisual::UpdateToolGrip(const AMouseRatCharacter& Rat)
+{
+	auto* Point = Rat.GetCarryPoint();
+	const auto* Tool = Rat.GetCarriedTool();
+	if (!Point) return;
+	if (!IsValid(Tool) || Tool->GetHolder() != &Rat)
+	{
+		if (OriginalCarryPoint)
+		{
+			Point->SetRelativeTransform(*OriginalCarryPoint);
+			OriginalCarryPoint.Reset();
+		}
+		return;
+	}
+	const auto* Root = Cast<UStaticMeshComponent>(Tool->GetRootComponent());
+	if (!Root || !Root->GetStaticMesh()) return;
+	if (!OriginalCarryPoint) OriginalCarryPoint = Point->GetRelativeTransform();
+
+	// The existing trap is a large centred box. Grip the near bottom corner and
+	// angle the far edge down, leaving space for the nose and clearance below.
+	const FVector Bite = GetSocketTransform(TEXT("jaw")).TransformPosition(BiteInJaw);
+	const FBox ToolBounds = Root->GetStaticMesh()->GetBoundingBox();
+	const FVector Scale = Root->GetComponentScale();
+	const FVector Corner = FVector(ToolBounds.Min.X, ToolBounds.Max.Y, ToolBounds.Min.Z) * Scale;
+	const double Diagonal = (ToolBounds.GetSize() * Scale).Size2D();
+	const double Clearance = Bite.Z - Rat.GetActorLocation().Z + Rat.GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const double Down = FMath::Asin(FMath::Clamp((Clearance-4.) / FMath::Max(Diagonal,1.), 0., .18));
+	const FQuat Aim = FRotator(0, GetComponentRotation().Yaw + 90., 0).Quaternion();
+	const FQuat Orientation = Aim * FQuat(FVector::RightVector, Down) * FRotator(0,45,0).Quaternion();
+	Point->SetWorldLocationAndRotation(Bite - Orientation.RotateVector(Corner), Orientation);
 }
 
 void UMouseRatVisual::TickComponent(float Delta, ELevelTick TickType, FActorComponentTickFunction* Tick)
@@ -79,6 +145,13 @@ void UMouseRatVisual::TickComponent(float Delta, ELevelTick TickType, FActorComp
 	if (Profile && Rat && Rat->HasAuthority() && Rat->HasActorBegunPlay())
 	{
 		Sample(*Rat);
+	}
+	if (Rat && !BiteInJaw.IsZero())
+	{
+		// Offscreen releases still need the last evaluated jaw on the server.
+		VisibilityBasedAnimTickOption = IsValid(Rat->GetCarriedTool()) || OriginalCarryPoint
+			? EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones
+			: EVisibilityBasedAnimTickOption::AlwaysTickPose;
 	}
 	if (Profile && Rat && GetNetMode() != NM_DedicatedServer)
 	{
@@ -114,6 +187,11 @@ void UMouseRatVisual::Sample(const AMouseRatCharacter& Rat)
 	const bool bAlarm = AI && !bNotice && AI->GetFoodBehaviorState() == ERatFoodBehaviorState::Fleeing;
 	const bool bAir = Rat.GetCharacterMovement()->IsFalling() || Rat.IsInImpactFlight();
 	const bool bHasFood = Rat.GetCarriedFood() != nullptr;
+	const bool bThief = Profile->Motions.Contains(TEXT("CarryTrap"));
+	const bool bCarrying = bThief && IsValid(Rat.GetCarriedTool());
+	if (bCarrying && !bWasCarrying) CelebrateUntil = Now + .33;
+	bWasCarrying = bCarrying;
+	if (Rat.IsExternalMovementActive() || bAir || bAlarm || bCarrying || Now < HitUntil) DepositUntil = 0;
 	if (bSampled && Rat.GetHealth() < PreviousHealth) HitUntil = Now + .4;
 	if (bAirborne && !bAir && !Rat.IsBubbleWrapped()) LandUntil = Now + .31;
 	if (bHasFood && !bFood) ChewUntil = Now + 1.05;
@@ -133,11 +211,21 @@ void UMouseRatVisual::Sample(const AMouseRatCharacter& Rat)
 	else if (bAir) Next = TEXT("Jump");
 	else if (Now < LandUntil) Next = TEXT("Land");
 	else if (Rat.IsExternalMovementActive() && Speed > 6.) Next = TEXT("Wind");
+	else if (bCarrying)
+	{
+		if (AI && AI->IsEvadingWithTool()) Next = TEXT("EscapeWithTrap");
+		else Next = Now < CelebrateUntil ? TEXT("Celebrate") : TEXT("CarryTrap");
+	}
+	else if (bThief && Rat.IsDismantlingTool()) Next = TEXT("StealTrap");
+	else if (bThief && AI && AI->GetFoodBehaviorState() == ERatFoodBehaviorState::ApproachingTool) Next = TEXT("ApproachTrap");
+	else if (Now < DepositUntil) Next = TEXT("HideTrap");
 	else if (bNotice) Next = TEXT("Notice");
+	else if (bThief && bAlarm && Now < AlarmUntil - .11) Next = TEXT("Suspicious");
 	else if (bAlarm && Now < AlarmUntil) Next = TEXT("Flee");
 	else if (Now < TurnUntil && Speed < 160.) Next = TEXT("Turn");
 	else if (bAlarm && Speed > 6.) Next = TEXT("Sprint");
 	else if (bHasFood && Now < ChewUntil) Next = TEXT("Eat");
+	else if (bThief && Speed > 6. && !bHasFood) Next = TEXT("Sneak");
 	else if (Speed > 6.) Next = Speed < 95. ? TEXT("Walk") : TEXT("Run");
 	else if (bAlarm || (Motion == TEXT("Idle") && Now-StartedAt > 2.4)
 		|| (Motion == TEXT("LookAround") && Now-StartedAt < 1.72)) Next = TEXT("LookAround");
@@ -153,6 +241,7 @@ void UMouseRatVisual::Sample(const AMouseRatCharacter& Rat)
 	{
 		Motion = Next;
 		StartedAt = Now;
+		if (bThief) GetOwner()->ForceNetUpdate();
 	}
 }
 
@@ -298,8 +387,13 @@ struct FRatPose final : FAnimInstanceProxy
 		const double Length = Clip->GetPlayLength();
 		// Taking food does not stop path following. Keep the paws striding under the chewing pose.
 		const double Speed = Visual->GetOwner()->GetVelocity().Size2D();
-		const FName Gait = Key == TEXT("Eat") && Speed > 6.
-			? FName(Speed < 95. ? TEXT("Walk") : TEXT("Run")) : Key;
+		FName Gait = Key;
+		if (Speed > 6.)
+		{
+			if (Key == TEXT("Celebrate")) Gait = TEXT("CarryTrap");
+			else if (Key == TEXT("Suspicious")) Gait = TEXT("Flee");
+			else if (Key == TEXT("Eat") || Key == TEXT("HideTrap")) Gait = Speed < 95. ? TEXT("Walk") : TEXT("Run");
+		}
 		Travel = Gait != Key ? Profile.Motions.FindRef(Gait).Get() : nullptr;
 		const float Stride = Profile.StrideCm.FindRef(Gait);
 		Step = Stride > 0 ? Profile.StepLength : 1.f;
@@ -320,7 +414,8 @@ struct FRatPose final : FAnimInstanceProxy
 			const auto* State = Visual->GetWorld()->GetGameState();
 			Time = State ? FMath::Max(0., State->GetServerWorldTimeSeconds()-Visual->StartedAt) : Time + Delta;
 		}
-		const bool bOnce = Key == TEXT("Land") || Key == TEXT("Hit") || Key == TEXT("Jump");
+		const bool bOnce = Key == TEXT("Land") || Key == TEXT("Hit") || Key == TEXT("Jump") ||
+			Key == TEXT("StealTrap") || Key == TEXT("HideTrap") || Key == TEXT("Celebrate") || Key == TEXT("Suspicious");
 		Time = bOnce ? FMath::Min(Time, Length) : FMath::Fmod(Time, Length);
 	}
 

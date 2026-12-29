@@ -18,10 +18,14 @@
 #include "MouseMouseCharacter.h"
 #include "MouseMouseGameMode.h"
 #include "NavigationSystem.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Rat/MouseRatAIController.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Rat/MouseRatNest.h"
+#include "Rat/MouseRatVisual.h"
+#include "Animation/AnimSequence.h"
+#include "Engine/SkeletalMesh.h"
 #include "Rat/RatDefinition.h"
 #include "Processing/MouseRatPressActor.h"
 #include "Tests/AutomationCommon.h"
@@ -404,6 +408,95 @@ struct FFixture : MouseRatAITests::FFixture
 };
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FThiefGripTest, "MouseMouse.P3A842.RealTheftGripAndInterrupts",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FThiefGripTest::RunTest(const FString& Parameters)
+{
+	using namespace MouseThiefTests;
+	const FString Slot = TEXT("Grip_") + FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	TGuardValue<FString> SaveSlot(AMouseMouseGameMode::AutomationTeamSaveSlot, Slot);
+	auto* Normal = LoadObject<URatDefinition>(nullptr, TEXT("/Game/MouseGame/Data/Rats/DA_Rat_Normal.DA_Rat_Normal"));
+	if (!Normal || !Normal->VisualProfile || !Normal->VisualProfile->Mesh) return false;
+
+	for (FName Variant : {FName(TEXT("Visual")), FName(TEXT("Slim")), FName(TEXT("Wide"))})
+	{
+		FFixture F;
+		if (!F.Initialize(*this) || !F.BuildNavigation(*this, 1100.f)) return false;
+		F.World->SetGameMode(FURL());
+		if (!F.BeginPlay(*this)) return false;
+		auto* Rat = F.Thief(FVector(0, 370, 39));
+		auto* Trap = F.Tool(FVector(0, 0, 65));
+		auto* Nest = F.Spawn<AMouseRatNest>(FVector(0, 900, 0));
+		if (!Rat || !Trap || !Nest) return false;
+		Rat->SetHomeNest(Nest);
+		auto* V = Rat->FindComponentByClass<UMouseRatVisual>();
+		const FString Asset = TEXT("DA_Thief_") + Variant.ToString();
+		auto* Fit = LoadObject<UMouseRatVisualProfile>(nullptr, *(TEXT("/Game/MouseGame/Characters/Rats/Thief/Data/") + Asset + TEXT(".") + Asset));
+		if (!V || !Fit || !Fit->Mesh || !Fit->AnimClass) return false;
+		if (Variant == TEXT("Visual")) TestTrue(TEXT("Actual BP uses new species profile"), V->Profile == Fit);
+		else V->Configure(Fit);
+		const auto* Skeleton = Normal->VisualProfile->Mesh->GetSkeleton();
+		TestTrue(TEXT("Original skeleton, distinct mesh"), Fit->Mesh->GetSkeleton() == Skeleton &&
+			Fit->Mesh != Normal->VisualProfile->Mesh && Fit->Mesh->GetRefSkeleton().GetNum() == 35);
+		TestTrue(TEXT("No gameplay collision"), !V->CanEverAffectNavigation() && V->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
+		TestEqual(TEXT("One section material"), Fit->Mesh->GetMaterials().Num(), 1);
+		for (const TCHAR* Key : {TEXT("Sneak"), TEXT("ApproachTrap"), TEXT("StealTrap"), TEXT("Celebrate"),
+			TEXT("CarryTrap"), TEXT("EscapeWithTrap"), TEXT("HideTrap"), TEXT("Suspicious")})
+		{
+			const auto* Clip = Fit->Motions.FindRef(Key).Get();
+			TestTrue(Key, Clip && Clip->GetSkeleton() == Skeleton && Clip->GetPlayLength() > 0 && !Clip->HasRootMotion());
+		}
+		const FVector Scale = Trap->GetActorScale3D();
+		const FTransform Original = Rat->GetCarryPoint()->GetRelativeTransform();
+		// Only seed an armed target. AI must plan a path, operate, claim it and leave.
+		F.Arm(*Trap);
+		if (!TestTrue(TEXT("Real approach"), F.Until(3.f, [&]{ return V->Motion == TEXT("ApproachTrap"); }))) return false;
+		if (!TestTrue(TEXT("Real dismantle"), F.Until(4.f, [&]{ return V->Motion == TEXT("StealTrap"); }))) return false;
+		TestTrue(TEXT("No speculative theft"), Rat->IsDismantlingTool() && !Trap->GetHolder() && Trap->IsArmed());
+		if (!TestTrue(TEXT("Celebrate only after claim"), F.Until(2.f, [&]{ return V->Motion == TEXT("Celebrate"); }))) return false;
+		TestTrue(TEXT("Same actor"), Rat->GetCarriedTool() == Trap && Trap->GetHolder() == Rat && Trap->GetOwner() == Rat);
+		if (!TestTrue(TEXT("Carrying gait"), F.Until(2.5f, [&]
+			{ return V->Motion == TEXT("CarryTrap") && Rat->GetVelocity().Size2D() > 50.; }))) return false;
+		const auto* Mesh = CastChecked<UStaticMeshComponent>(Trap->GetRootComponent());
+		if (!TestTrue(TEXT("Existing trap mesh"), Mesh->GetStaticMesh() != nullptr)) return false;
+		const FBox Box = Mesh->GetStaticMesh()->GetBoundingBox();
+		const FVector Corner(Box.Min.X, Box.Max.Y, Box.Min.Z);
+		const int32 Jaw = V->GetBoneIndex(TEXT("jaw"));
+		if (!TestTrue(TEXT("Valid jaw bind"), !Fit->TrapBite.IsZero() && Fit->Mesh->GetRefBasesInvMatrix().IsValidIndex(Jaw))) return false;
+		const FVector Local = FMatrix(Fit->Mesh->GetRefBasesInvMatrix()[Jaw]).TransformPosition(Fit->TrapBite);
+		double Gap = 0., MinZ = BIG_NUMBER;
+		F.Tick(.35f, [&]
+		{
+			const FVector Bite = V->GetSocketTransform(TEXT("jaw")).TransformPosition(Local);
+			Gap = FMath::Max(Gap, FVector::Distance(Bite, Trap->GetActorTransform().TransformPosition(Corner)));
+			MinZ = FMath::Min(MinZ, Box.TransformBy(Trap->GetActorTransform()).Min.Z);
+		});
+		AddInfo(FString::Printf(TEXT("%s contact gap %.3f cm, min Z %.2f"), *Asset, Gap, MinZ));
+		TestTrue(TEXT("Grip retains scale and ground clearance"), Gap < .25 && MinZ > 0 && Scale.Equals(Trap->GetActorScale3D(), .001));
+		if (Variant == TEXT("Visual"))
+		{
+			TestTrue(TEXT("Normal deposit"), F.Until(6.f, [&]{ return V->Motion == TEXT("HideTrap"); }));
+		}
+		else if (Variant == TEXT("Slim"))
+		{
+			TestTrue(TEXT("Wrap carrier"), Rat->TryWrapInBubble());
+			F.Tick(.1f);
+			TestTrue(TEXT("No stash on interruption"), V->Motion == TEXT("Float"));
+		}
+		else
+		{
+			TestTrue(TEXT("Launch carrier"), Rat->ApplyExternalLaunch(FVector(0, 430, 560), nullptr));
+			F.Tick(.1f);
+			TestTrue(TEXT("No stash on launch"), V->Motion == TEXT("Launch"));
+		}
+		TestTrue(TEXT("Released original and restored food anchor"), !Rat->GetCarriedTool() && !Trap->GetHolder() &&
+			!Trap->GetAttachParentActor() && !Trap->GetOwner() && Trap->GetToolState() == ECaptureToolState::Inactive &&
+			Original.Equals(Rat->GetCarryPoint()->GetRelativeTransform(), .001));
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMouseThiefAIWindTest, "MouseMouse.P3A2.NavigationDismantleWindAndRecovery",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
@@ -484,6 +577,12 @@ bool FMouseThiefContentionTest::RunTest(const FString& Parameters)
 	AMouseRatCharacter* B = F.Thief(FVector(0, -340, 39));
 	AMouseDeployableCaptureTool* Trap = F.Tool(FVector(0, 0, 65));
 	if (!A || !B || !Trap) { return false; }
+	// Between rounds an idle wander request can cross the newly rearmed trigger
+	// after the test teleports both contestants back. Keep real theft pathfinding.
+	for (auto* Contestant : {A, B})
+	{
+		FindFProperty<FFloatProperty>(Contestant->GetClass(), TEXT("WanderRadius"))->SetPropertyValue_InContainer(Contestant, 0.f);
+	}
 	F.Arm(*Trap);
 	if (!TestTrue(TEXT("Both thieves can work on opposite sides"), F.Until(4.0f, [&]
 		{ return A->IsDismantlingTool() && B->IsDismantlingTool(); }))) { return false; }

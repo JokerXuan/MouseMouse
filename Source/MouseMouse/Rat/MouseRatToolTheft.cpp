@@ -9,6 +9,7 @@
 #include "Navigation/PathFollowingComponent.h"
 #include "Rat/MouseRatCharacter.h"
 #include "Rat/MouseRatNest.h"
+#include "Rat/MouseRatVisual.h"
 #include "Rat/RatDefinition.h"
 
 namespace
@@ -223,6 +224,10 @@ void AMouseRatAIController::UpdateEscapeWithTool(AMouseRatCharacter& Rat, bool b
 	if (Now >= ToolCarryEndTime || (bReachedGoal && !bThreatened))
 	{
 		Rat.DropCarriedTool();
+		if (!Rat.GetCarriedTool())
+		{
+			Rat.RatVisual->OnToolDeposited();
+		}
 		StartWandering();
 		return;
 	}

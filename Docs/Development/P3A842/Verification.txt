@@ -1,0 +1,215 @@
+P3-A8.4.2 偷夹鼠 · 发条包
+基线 main d702333，UE 5.6.1。以下为实测日志摘录，按测试项目整理，未按时间排序，未保留逐帧重复样本。
+A101 是同进程 Listen Server 的程序驱动 PIE，非真人双机。ThBMovie 对应 Stash。Join 在晚加入窗口临时减速。
+t 为游戏秒，s 为探针阶段，ai 为行为枚举值。pose / peer 为主机与首个客户端的动作名。n 为通过检查的客户端数 / 已见客户端数。
+每个客户端核对 Profile、Motion、动画实例。搬运时另核对 Holder、父 Actor、Held 和与持有点的距离。jaw 是颚骨原点，非牙齿接触点。
+Route 的 center.X/Y 是测段中心，Z 存沿 X 的测段长度。width / height 分别为胶囊半径和半高。nav 为完整路径长度，单位 cm。
+记录覆盖范围、输入与初始条件、手动复测方法见上一级 P3A842_ThiefRat_ImplementationReport.md。
+
+[ReviewEd842 / ReviewGame842 / Review842]
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouseEditor Win64 Development -Project=D:/Code_UE/MouseMouse/MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 15.14 seconds
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" MouseMouse Win64 Development -Project=D:/Code_UE/MouseMouse/MouseMouse.uproject -WaitMutex -NoHotReloadFromIDE
+Result: Succeeded
+Total execution time: 14.68 seconds
+[2026.12.29-16.49.30:383][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-16.49.30:383][  0]LogAutomationTest: Error: Condition failed
+[2026.12.29-16.49.40:289][364]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.49.45:745][450]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.49.45:745][450]LogAutomationController: DA_Thief_Visual contact gap 0.000 cm, min Z 6.04
+[2026.12.29-16.49.45:745][450]LogAutomationController: DA_Thief_Slim contact gap 0.000 cm, min Z 6.04
+[2026.12.29-16.49.45:745][450]LogAutomationController: DA_Thief_Wide contact gap 0.000 cm, min Z 6.04
+[2026.12.29-16.49.46:555][458]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 69 tests performed.
+{
+  "succeeded": 56,
+  "succeededWithWarnings": 13,
+  "failed": 0,
+  "notRun": 0
+}
+DA_Thief_Visual contact gap 0.000 cm, min Z 6.04
+LogCrowdFollowing: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+DA_Thief_Slim contact gap 0.000 cm, min Z 6.04
+LogCrowdFollowing: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+DA_Thief_Wide contact gap 0.000 cm, min Z 6.04
+LogCrowdFollowing: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+[ThiefLoops842 / -TestLoops=8]
+[2026.12.29-16.51.32:472][307]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.32:611][309]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.32:709][313]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.32:842][315]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.32:915][317]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.33:045][319]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.33:132][322]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.33:265][324]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.33:349][327]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.33:473][329]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.33:562][332]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.33:689][334]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.33:778][337]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.33:902][339]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+[2026.12.29-16.51.33:989][342]LogAutomationController: Display: Test Completed. Result={成功} Name={DismantleInterruptionsAndContention} Path={MouseMouse.P3A2.DismantleInterruptionsAndContention}
+[2026.12.29-16.51.34:112][344]LogAutomationController: Display: Test Completed. Result={成功} Name={RealTheftGripAndInterrupts} Path={MouseMouse.P3A842.RealTheftGripAndInterrupts}
+
+[AuditThief]
+[2026.12.29-16.52.06:928][  0]LogPython: RAT842 Thief Rat.Thief (bEnabled=True,SearchRadius=1050.000000,SearchInterval=1.250000,DismantleSeconds=0.750000,PlayerInterruptRadius=260.000000,Cooldown=6.000000,MaxCarrySeconds=12.000000) DA_Thief_Visual SK_Rat_Thief SKEL_Rat 23
+[2026.12.29-16.52.06:928][  0]LogPython: RAT842 Bite <Struct 'Vector' (0x0000018D95F6ED48) {x: 0.000000, y: 30.980000, z: 22.680000}> Material <Object '/Game/MouseGame/Characters/Rats/Normal/Materials/MI_MilkDrop.MI_MilkDrop' (0x0000018D95FE2000) Class 'MaterialInstanceConstant'>
+[2026.12.29-16.52.06:979][  0]LogPython: RAT842 Normal Rat.Normal (bEnabled=False,SearchRadius=1050.000000,SearchInterval=1.250000,DismantleSeconds=0.750000,PlayerInterruptRadius=260.000000,Cooldown=6.000000,MaxCarrySeconds=12.000000) DA_Rat_Normal_Visual SK_Rat_Normal SKEL_Rat 15
+[2026.12.29-16.52.07:731][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.139毫秒。
+[2026.12.29-16.52.07:732][  0]LogPython: RAT842 Lvl_P3A3_ThiefRat P3A3_Thief BP_P3A3_Thief_C <Object '/Game/MouseGame/Data/Rats/DA_Rat_Thief.DA_Rat_Thief' (0x0000018D93FEFEA0) Class 'RatDefinition'> [] <Object '/Game/MouseGame/Characters/Rats/Thief/Meshes/SK_Rat_Thief.SK_Rat_Thief' (0x0000018D95F5D200) Class 'SkeletalMesh'>
+[2026.12.29-16.52.07:940][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.092毫秒。
+[2026.12.29-16.52.07:940][  0]LogPython: RAT842 Lvl_A101_House A101_Thief BP_Rat_Thief_C <Object '/Game/MouseGame/Data/Rats/DA_Rat_Thief.DA_Rat_Thief' (0x0000018D93FEFEA0) Class 'RatDefinition'> [] <Object '/Game/MouseGame/Characters/Rats/Thief/Meshes/SK_Rat_Thief.SK_Rat_Thief' (0x0000018D95F5D200) Class 'SkeletalMesh'>
+
+[Blender 5.3.1]
+Tuft {'blades': 3656, 'bones': 35, 'objects': 63, 'vertices': 33510, 'triangles': 48508, 'weighted': 3, 'uv': 103336, 'clips': {'Idle': 72, 'Walk': 22, 'Run': 12, 'Sprint': 9, 'Flee': 9, 'Turn': 10, 'Eat': 32, 'LookAround': 52, 'Jump': 16, 'Land': 10, 'Hit': 12, 'Launch': 20, 'Float': 48, 'Wind': 16, 'Rest': 66, 'Sneak': 18, 'ApproachTrap': 15, 'StealTrap': 23, 'CarryTrap': 14, 'EscapeWithTrap': 11, 'HideTrap': 12, 'Celebrate': 10, 'Suspicious': 10}}
+SIZE Standard xyz span [55.71019605 93.06660336 52.80914643] torso width 25.63354918649774
+FIT Standard 519 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 3.1339 45.3144 68.4176
+SIZE Slim xyz span [55.71019605 93.06660336 52.35914567] torso width 21.788517641296508
+FIT Slim 519 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 2.6839 45.49 67.9676
+SIZE Wide xyz span [55.71019605 93.06660336 51.48914668] torso width 30.760260246217012
+FIT Wide 519 min Z mesh / paw / tail, Float radius, LookAround height -0.0 -0.0 1.8139 45.8399 67.0976
+CONTACT Sneak Standard stance error cm 1e-05 pack contact frames 18 18
+CONTACT Sneak Slim stance error cm 1e-05 pack contact frames 18 18
+CONTACT Sneak Wide stance error cm 1e-05 pack contact frames 18 18
+CONTACT ApproachTrap Standard stance error cm 1e-05 pack contact frames 15 15
+CONTACT ApproachTrap Slim stance error cm 1e-05 pack contact frames 15 15
+CONTACT ApproachTrap Wide stance error cm 1e-05 pack contact frames 15 15
+CONTACT CarryTrap Standard stance error cm 1e-05 pack contact frames 14 14
+CONTACT CarryTrap Slim stance error cm 1e-05 pack contact frames 14 14
+CONTACT CarryTrap Wide stance error cm 1e-05 pack contact frames 14 14
+CONTACT EscapeWithTrap Standard stance error cm 1e-05 pack contact frames 11 11
+CONTACT EscapeWithTrap Slim stance error cm 1e-05 pack contact frames 11 11
+CONTACT EscapeWithTrap Wide stance error cm 1e-05 pack contact frames 11 11
+Capture: 168 0 6044
+Encoded 181 4678102
+Decoded 181 1280 720
+
+
+[ThBWild]
+[2026.12.29-16.40.47:571][ 78]LogMouseMouse: Display: THIEF t=2.943 s=30 ai=4 pos=V(X=1327.79, Y=1870.04, Z=39.11) speed=0.0 yaw=94.9 pose=Idle peer=Idle n=1/1 holder=None tool=V(X=108.00, Y=108.00, Z=34.01) state=0 jaw=V(X=1325.81, Y=1890.90, Z=27.36) scale=0.340
+[2026.12.29-16.40.48:459][ 96]LogMouseMouse: Display: THIEF t=3.676 s=30 ai=4 pos=V(X=1344.13, Y=1754.44, Z=39.11) speed=250.0 yaw=-82.0 pose=Sneak peer=Sneak n=1/1 holder=None tool=V(X=108.00, Y=108.00, Z=34.01) state=0 jaw=V(X=1348.54, Y=1733.87, Z=25.27) scale=0.340
+[2026.12.29-16.40.46:688][ 49]LogMouseMouse: Display: THIEF t=2.024 s=30 ai=2 pos=V(X=1346.49, Y=1650.69, Z=39.11) speed=250.0 yaw=94.9 pose=Eat peer=Eat n=1/1 holder=None tool=V(X=108.00, Y=108.00, Z=34.01) state=0 jaw=V(X=1344.73, Y=1671.84, Z=24.22) scale=0.340
+[2026.12.29-16.40.50:700][220]LogMouseMouse: Display: RAT842 case=Wild seen=Eat Run Idle Turn Sneak  paired=Eat Run Idle Turn Sneak  pairedCarry=0 late=0 release=0
+[2026.12.29-16.40.50:700][220]LogMouseMouse: Display: SPACE PASS Wild  stage=30 W=0/0 elapsed=6.1
+
+[ThBMovie]
+[2026.12.29-16.39.05:022][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时0.091毫秒。
+[2026.12.29-16.39.06:804][  0]MapCheck: 地图检测完成：0个错误、0个警告、完成用时2.866毫秒。
+[2026.12.29-16.39.09:356][ 79]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.39.10:045][115]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.39.11:060][173]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.39.11:060][173]LogMouseMouse: Display: RAT842 Route center=X=746.000 Y=498.000 Z=186.000 capsule=clear hit=None nav=292.7 width=14.3 height=37.0
+[2026.12.29-16.39.11:060][173]LogMouseMouse: Display: RAT842 Route center=X=720.000 Y=715.000 Z=240.000 capsule=clear hit=None nav=240.0 width=14.3 height=37.0
+[2026.12.29-16.39.11:060][173]LogMouseMouse: Display: RAT842 Route center=X=2166.000 Y=173.000 Z=312.000 capsule=clear hit=None nav=312.0 width=14.3 height=37.0
+[2026.12.29-16.39.13:976][334]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.39.17:943][557]LogMouseMouse: Display: RAT842 write 168
+[2026.12.29-16.39.11:460][197]LogMouseMouse: Display: THIEF t=4.631 s=5 ai=6 pos=V(X=1091.27, Y=782.01, Z=39.11) speed=250.0 yaw=-102.3 pose=ApproachTrap peer=ApproachTrap n=1/1 holder=None tool=V(X=1100.00, Y=323.75, Z=36.00) state=3 jaw=V(X=1086.70, Y=761.45, Z=26.28) scale=0.340
+[2026.12.29-16.39.13:033][281]LogMouseMouse: Display: THIEF t=6.195 s=5 ai=7 pos=V(X=1012.53, Y=421.32, Z=39.11) speed=0.0 yaw=-48.1 pose=StealTrap peer=StealTrap n=1/1 holder=None tool=V(X=1100.00, Y=323.75, Z=36.00) state=3 jaw=V(X=1026.86, Y=405.87, Z=25.95) scale=0.340
+[2026.12.29-16.39.14:033][336]LogMouseMouse: Display: THIEF t=7.192 s=6 ai=8 pos=V(X=1012.82, Y=423.04, Z=39.11) speed=0.0 yaw=-29.9 pose=Celebrate peer=Celebrate n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1085.60, Y=381.15, Z=47.82) state=1 jaw=V(X=1031.01, Y=412.55, Z=26.85) scale=0.340
+[2026.12.29-16.39.15:183][399]LogMouseMouse: Display: THIEF t=8.344 s=6 ai=8 pos=V(X=1018.12, Y=454.64, Z=39.11) speed=250.0 yaw=67.5 pose=CarryTrap peer=CarryTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1050.22, Y=532.36, Z=48.84) state=1 jaw=V(X=1025.84, Y=473.82, Z=27.53) scale=0.340
+[2026.12.29-16.39.17:026][503]LogMouseMouse: Display: THIEF t=10.195 s=9 ai=4 pos=V(X=1093.23, Y=902.63, Z=39.11) speed=0.0 yaw=80.5 pose=HideTrap peer=HideTrap n=1/1 holder=None tool=V(X=1108.66, Y=993.99, Z=47.79) state=0 jaw=V(X=1096.81, Y=923.20, Z=27.25) scale=0.340
+[2026.12.29-16.39.17:943][557]LogMouseMouse: Display: RAT842 case=Stash seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Turn Idle  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Turn Idle  pairedCarry=84 late=0 release=1
+[2026.12.29-16.39.19:051][557]LogMouseMouse: Display: SPACE PASS Stash  stage=9 W=0/0 elapsed=12.2
+
+[ThBBlock]
+[2026.12.29-16.42.47:902][ 68]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.42.48:656][ 97]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.42.49:681][146]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.42.52:296][245]LogMouseMouse: Display: THIEF t=6.688 s=5 ai=7 pos=V(X=1188.33, Y=422.87, Z=39.11) speed=0.0 yaw=-131.7 pose=StealTrap peer=StealTrap n=1/1 holder=None tool=V(X=1100.00, Y=323.75, Z=36.00) state=3 jaw=V(X=1174.42, Y=406.99, Z=25.51) scale=0.340
+[2026.12.29-16.42.52:777][259]LogMouseMouse: Display: THIEF t=7.173 s=12 ai=3 pos=V(X=1188.87, Y=422.69, Z=39.11) speed=34.1 yaw=-122.7 pose=Suspicious peer=Suspicious n=1/1 holder=None tool=V(X=1100.00, Y=323.75, Z=36.00) state=3 jaw=V(X=1178.52, Y=404.18, Z=24.29) scale=0.340
+[2026.12.29-16.42.53:253][275]LogMouseMouse: Display: THIEF t=7.651 s=12 ai=3 pos=V(X=1292.92, Y=387.67, Z=39.11) speed=250.0 yaw=-18.6 pose=Sprint peer=Sprint n=1/1 holder=None tool=V(X=1100.00, Y=323.75, Z=36.00) state=3 jaw=V(X=1312.09, Y=379.65, Z=28.99) scale=0.340
+[2026.12.29-16.42.53:895][313]LogMouseMouse: Display: RAT842 case=Block seen=Jump Land ApproachTrap StealTrap Suspicious Sprint  paired=Jump Land ApproachTrap StealTrap Suspicious Sprint  pairedCarry=0 late=0 release=0
+[2026.12.29-16.42.53:895][314]LogMouseMouse: Display: SPACE PASS Block  stage=12 W=0/0 elapsed=8.5
+
+[ThCPursuit]
+[2026.12.29-16.44.16:893][ 61]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.44.17:532][ 80]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.44.18:579][117]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.44.22:072][208]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.44.23:555][234]LogMouseMouse: Display: THIEF t=9.086 s=6 ai=8 pos=V(X=1021.73, Y=479.06, Z=39.11) speed=250.0 yaw=80.4 pose=CarryTrap peer=CarryTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1035.76, Y=561.94, Z=48.42) state=1 jaw=V(X=1025.39, Y=499.61, Z=27.68) scale=0.340
+[2026.12.29-16.44.23:678][236]LogMouseMouse: Display: THIEF t=9.206 s=14 ai=8 pos=V(X=1026.72, Y=508.64, Z=39.11) speed=250.0 yaw=80.4 pose=EscapeWithTrap peer=EscapeWithTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1040.73, Y=591.55, Z=48.63) state=1 jaw=V(X=1030.21, Y=529.05, Z=27.40) scale=0.340
+[2026.12.29-16.44.25:060][262]LogMouseMouse: Display: RAT842 case=Pursuit seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap  pairedCarry=43 late=0 release=0
+[2026.12.29-16.44.25:060][262]LogMouseMouse: Display: SPACE PASS Pursuit  stage=14 W=0/0 elapsed=10.9
+
+[ThBWind]
+[2026.12.29-16.38.39:651][ 60]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.38.40:393][ 86]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.38.41:451][131]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.38.44:223][221]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.38.45:071][246]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.29-16.38.45:781][256]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.29-16.38.45:037][245]LogMouseMouse: Display: THIEF t=7.940 s=7 ai=8 pos=V(X=1012.53, Y=421.98, Z=39.11) speed=0.0 yaw=-23.4 pose=EscapeWithTrap peer=EscapeWithTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1089.71, Y=388.69, Z=48.54) state=1 jaw=V(X=1031.77, Y=413.90, Z=27.80) scale=0.340
+[2026.12.29-16.38.45:355][252]LogMouseMouse: Display: THIEF t=8.234 s=9 ai=0 pos=V(X=1027.68, Y=442.30, Z=39.11) speed=358.1 yaw=-23.4 pose=Wind peer=Wind n=1/1 holder=None tool=V(X=1089.71, Y=388.69, Z=47.63) state=0 jaw=V(X=1046.65, Y=434.16, Z=28.29) scale=0.340
+[2026.12.29-16.38.46:227][263]LogMouseMouse: Display: RAT842 case=Fan seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap Wind Idle  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap Wind Idle  pairedCarry=19 late=0 release=1
+[2026.12.29-16.38.46:227][263]LogMouseMouse: Display: SPACE PASS Fan  stage=9 W=0/0 elapsed=9.3
+
+[ThCBubble]
+[2026.12.29-16.44.48:753][ 66]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.44.49:450][ 86]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.44.50:479][124]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.44.53:451][205]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.44.54:311][218]LogMouseMouse: Display: A101 Input Client LeftMouseButton 1
+[2026.12.29-16.44.55:021][228]LogMouseMouse: Display: A101 Input Client LeftMouseButton 0
+[2026.12.29-16.44.54:311][218]LogMouseMouse: Display: THIEF t=7.980 s=7 ai=8 pos=V(X=1013.77, Y=428.24, Z=39.11) speed=0.0 yaw=-16.2 pose=EscapeWithTrap peer=EscapeWithTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1094.48, Y=404.78, Z=48.55) state=1 jaw=V(X=1033.86, Y=422.60, Z=27.81) scale=0.340
+[2026.12.29-16.44.54:552][223]LogMouseMouse: Display: THIEF t=8.235 s=9 ai=0 pos=V(X=1015.47, Y=430.31, Z=39.50) speed=19.3 yaw=3.3 pose=Float peer=Float n=1/1 holder=None tool=V(X=1094.48, Y=404.78, Z=45.45) state=0 jaw=V(X=1035.82, Y=431.57, Z=34.95) scale=0.340
+[2026.12.29-16.44.55:456][237]LogMouseMouse: Display: RAT842 case=Bubble seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap Float  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap EscapeWithTrap Float  pairedCarry=15 late=0 release=1
+[2026.12.29-16.44.55:456][238]LogMouseMouse: Display: SPACE PASS Bubble  stage=9 W=0/0 elapsed=9.4
+
+[ThBBoard]
+[2026.12.29-16.38.04:383][ 72]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.38.05:130][107]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.38.05:710][137]LogMouseMouse: Display: RAT842 pad=X=1100.012 Y=738.771 Z=7.000 vel=X=0.463 Y=687.712 Z=712.146
+[2026.12.29-16.38.06:231][162]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.38.06:952][198]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.38.08:004][254]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.38.10:953][375]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.38.12:200][408]LogMouseMouse: Display: THIEF t=10.382 s=6 ai=8 pos=V(X=1186.04, Y=443.10, Z=39.11) speed=250.0 yaw=137.5 pose=CarryTrap peer=CarryTrap n=1/1 holder=BP_Rat_Thief_C_1 tool=V(X=1124.12, Y=499.95, Z=48.44) state=1 jaw=V(X=1170.80, Y=457.36, Z=27.70) scale=0.340
+[2026.12.29-16.38.13:397][462]LogMouseMouse: Display: THIEF t=11.582 s=9 ai=0 pos=V(X=1145.17, Y=759.07, Z=204.68) speed=553.3 yaw=99.8 pose=Launch peer=Launch n=1/1 holder=None tool=V(X=1127.20, Y=786.44, Z=56.72) state=0 jaw=V(X=1142.71, Y=779.15, Z=197.19) scale=0.340
+[2026.12.29-16.38.14:716][526]LogMouseMouse: Display: THIEF t=12.893 s=9 ai=0 pos=V(X=1125.00, Y=853.33, Z=39.11) speed=0.0 yaw=99.8 pose=Hit peer=Hit n=1/1 holder=None tool=V(X=1036.44, Y=1009.43, Z=34.03) state=0 jaw=V(X=1122.12, Y=873.78, Z=29.79) scale=0.340
+[2026.12.29-16.38.15:577][572]LogMouseMouse: Display: THIEF t=13.757 s=9 ai=4 pos=V(X=1113.32, Y=859.41, Z=39.11) speed=214.9 yaw=152.5 pose=Sneak peer=Sneak n=1/1 holder=None tool=V(X=1036.40, Y=1009.73, Z=34.01) state=0 jaw=V(X=1095.31, Y=870.31, Z=26.07) scale=0.340
+[2026.12.29-16.38.15:577][572]LogMouseMouse: Display: RAT842 case=Board seen=Jump Land Sneak ApproachTrap StealTrap Celebrate CarryTrap Launch Hit Idle Turn  paired=Jump Land Sneak ApproachTrap StealTrap Celebrate CarryTrap Launch Hit Idle Turn  pairedCarry=42 late=0 release=1
+[2026.12.29-16.38.15:577][572]LogMouseMouse: Display: SPACE PASS Board  stage=9 W=0/0 elapsed=13.9
+
+[ThBCatch]
+[2026.12.29-16.41.14:421][ 61]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.41.15:149][ 83]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.41.16:193][128]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.41.19:401][221]LogMouseMouse: Display: RAT842 body=DA_Thief_Visual pose=Rest client=1
+[2026.12.29-16.41.19:401][221]LogMouseMouse: Display: RAT842 case=Catch seen=Jump  paired=Jump  pairedCarry=0 late=0 release=0
+[2026.12.29-16.41.19:401][221]LogMouseMouse: Display: SPACE PASS Catch  stage=20 W=0/0 elapsed=7.7
+
+[ThBSlim]
+[2026.12.29-16.39.43:079][ 55]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.39.43:767][ 65]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.39.44:868][ 83]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_0 variant=DA_Thief_Slim scale=X=1.000 Y=1.000 Z=1.000 threat=800.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.39.44:868][ 83]LogMouseMouse: Display: RAT842 Route center=X=746.000 Y=498.000 Z=186.000 capsule=clear hit=None nav=292.7 width=14.3 height=37.0
+[2026.12.29-16.39.44:868][ 83]LogMouseMouse: Display: RAT842 Route center=X=720.000 Y=715.000 Z=240.000 capsule=clear hit=None nav=240.0 width=14.3 height=37.0
+[2026.12.29-16.39.44:868][ 83]LogMouseMouse: Display: RAT842 Route center=X=2166.000 Y=173.000 Z=312.000 capsule=clear hit=None nav=312.0 width=14.3 height=37.0
+[2026.12.29-16.39.47:777][119]LogMouseMouse: Rat 'BP_Rat_Thief_C_0' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.39.49:147][129]LogMouseMouse: Display: THIEF t=8.674 s=6 ai=8 pos=V(X=1027.49, Y=511.29, Z=39.11) speed=250.0 yaw=80.5 pose=CarryTrap peer=CarryTrap n=1/1 holder=BP_Rat_Thief_C_0 tool=V(X=1041.32, Y=594.23, Z=48.41) state=1 jaw=V(X=1030.67, Y=531.77, Z=27.21) scale=0.340
+[2026.12.29-16.39.51:269][155]LogMouseMouse: Display: THIEF t=10.346 s=9 ai=4 pos=V(X=1093.47, Y=904.14, Z=39.11) speed=0.0 yaw=80.5 pose=HideTrap peer=HideTrap n=1/1 holder=None tool=V(X=1110.50, Y=1005.75, Z=46.96) state=0 jaw=V(X=1096.93, Y=924.85, Z=26.72) scale=0.340
+[2026.12.29-16.39.51:846][162]LogMouseMouse: Display: RAT842 case=Slim seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle Sneak Turn  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle Sneak Turn  pairedCarry=32 late=0 release=1
+[2026.12.29-16.39.51:846][162]LogMouseMouse: Display: SPACE PASS Slim  stage=9 W=0/0 elapsed=11.6
+
+[ThBBroad]
+[2026.12.29-16.40.14:108][ 63]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.40.14:819][ 86]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.40.15:870][134]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_0 variant=DA_Thief_Wide scale=X=1.000 Y=1.000 Z=1.000 threat=800.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.40.15:870][134]LogMouseMouse: Display: RAT842 Route center=X=746.000 Y=498.000 Z=186.000 capsule=clear hit=None nav=292.7 width=14.3 height=37.0
+[2026.12.29-16.40.15:870][134]LogMouseMouse: Display: RAT842 Route center=X=720.000 Y=715.000 Z=240.000 capsule=clear hit=None nav=240.0 width=14.3 height=37.0
+[2026.12.29-16.40.15:870][134]LogMouseMouse: Display: RAT842 Route center=X=2166.000 Y=173.000 Z=312.000 capsule=clear hit=None nav=312.0 width=14.3 height=37.0
+[2026.12.29-16.40.19:045][214]LogMouseMouse: Rat 'BP_Rat_Thief_C_0' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.40.20:371][237]LogMouseMouse: Display: THIEF t=8.677 s=6 ai=8 pos=V(X=1015.20, Y=439.64, Z=39.11) speed=250.0 yaw=60.4 pose=CarryTrap peer=CarryTrap n=1/1 holder=BP_Rat_Thief_C_0 tool=V(X=1056.55, Y=512.46, Z=47.71) state=1 jaw=V(X=1025.57, Y=457.72, Z=26.20) scale=0.340
+[2026.12.29-16.40.22:339][300]LogMouseMouse: Display: THIEF t=10.666 s=6 ai=4 pos=V(X=1092.90, Y=900.88, Z=39.11) speed=0.0 yaw=80.4 pose=HideTrap peer=HideTrap n=1/1 holder=None tool=V(X=1106.84, Y=983.45, Z=46.62) state=0 jaw=V(X=1096.43, Y=921.51, Z=26.04) scale=0.340
+[2026.12.29-16.40.23:359][319]LogMouseMouse: Display: RAT842 case=Wide seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle  pairedCarry=58 late=0 release=1
+[2026.12.29-16.40.23:359][320]LogMouseMouse: Display: SPACE PASS Wide  stage=9 W=0/0 elapsed=11.9
+
+[ThBJoin]
+[2026.12.29-16.42.12:212][ 58]LogMouseMouse: Display: A101 Input Host LeftMouseButton 1
+[2026.12.29-16.42.12:951][ 82]LogMouseMouse: Display: A101 Input Host LeftMouseButton 0
+[2026.12.29-16.42.13:992][128]LogMouseMouse: Display: RAT842 thief=BP_Rat_Thief_C_1 variant=DA_Thief_Visual scale=X=1.000 Y=1.000 Z=1.000 threat=295.0 target=X=1100.000 Y=943.000 Z=0.000
+[2026.12.29-16.42.16:706][213]LogMouseMouse: Rat 'BP_Rat_Thief_C_1' stole trap 'BP_RatLethalTrap_C_1'.
+[2026.12.29-16.42.21:562][270]LogMouseMouse: Display: THIEF t=8.456 s=6 ai=8 pos=V(X=1027.08, Y=508.75, Z=39.11) speed=250.0 yaw=80.5 pose=CarryTrap peer=CarryTrap n=2/2 holder=BP_Rat_Thief_C_1 tool=V(X=1041.06, Y=591.64, Z=48.45) state=1 jaw=V(X=1030.75, Y=529.30, Z=27.71) scale=0.340
+[2026.12.29-16.42.23:462][291]LogMouseMouse: Display: THIEF t=10.270 s=9 ai=4 pos=V(X=1095.10, Y=913.84, Z=39.11) speed=0.0 yaw=80.5 pose=HideTrap peer=HideTrap n=2/2 holder=None tool=V(X=1108.94, Y=996.78, Z=47.70) state=0 jaw=V(X=1098.56, Y=934.55, Z=27.15) scale=0.340
+[2026.12.29-16.42.24:043][298]LogMouseMouse: Display: RAT842 case=Join seen=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle Sneak Turn  paired=Jump Land ApproachTrap StealTrap Celebrate CarryTrap HideTrap Idle Sneak Turn  pairedCarry=54 late=1 release=1
+[2026.12.29-16.42.24:043][299]LogMouseMouse: Display: SPACE PASS Join  stage=9 W=0/0 elapsed=14.4

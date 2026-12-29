@@ -40,6 +40,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rat|AI")
 	ERatFoodBehaviorState GetFoodBehaviorState() const { return FoodBehaviorState; }
 
+	bool IsEvadingWithTool() const { return FoodBehaviorState == ERatFoodBehaviorState::EscapingWithTool && CurrentThreat != nullptr; }
+
 	/** One brief appraisal on entering Fleeing, never restarted by a target change. */
 	bool IsNoticingPlayer() const { return NoticeUpdatesLeft > 0 && GetVisibleThreat() != nullptr; }
 

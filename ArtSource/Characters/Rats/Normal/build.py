@@ -6,8 +6,10 @@ from pathlib import Path
 from math import asin, acos, exp, pi, cos, sin, sqrt, copysign, radians
 from mathutils import Matrix, Vector as V, Euler
 
-here = Path(__file__).resolve().parent
-out = here.parents[3] / 'Saved/Temp/Rat841/fbx'
+# Optional species art supplied by the sibling build script. Never write to another source folder.
+species = globals().get('species')
+here = species.directory if species else Path(__file__).resolve().parent
+out = here.parents[3] / 'Saved/Temp' / (species.job if species else 'Rat841') / 'fbx'
 out.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -112,6 +114,7 @@ pal = {'Cloud':'928482','Cream':'EFD2B8','Petal':'FA9681','Rose':'F0967E','Nose'
        'Iris':'70382A','Lid':'523024','Limbus':'391E1C','Rim':'BC806B','White':'EAC6B6','Pupil':'190F14',
        'Cornea':'301F17','Reflection':'5E5564','Honey':'99502A',
        'Milk':'FFFAEB','Smile':'975D47','Mouth':'732F2F','Tongue':'FA8C80','Whisker':'F9E7D2'}
+if species: pal.update(species.palette)
 def linear(c):
     return tuple(((int(c[i:i+2],16)/255+.055)/1.055)**2.4 for i in [0,2,4])
 mats={}
@@ -172,7 +175,7 @@ for name,h in pal.items():
         link(nap.outputs[0] if name=='Cloud' else noise.outputs['Fac'],bump.inputs['Height'])
         link(bump.outputs[0],n.inputs['Normal'])
     mats[name]=mat
-skin=bpy.data.materials.new('MilkDrop')
+skin=bpy.data.materials.new(species.material if species else 'MilkDrop')
 data=bpy.data.armatures.new('SKEL_Mouse')
 rig=bpy.data.objects.new('Armature',data)
 scene.collection.objects.link(rig)
@@ -577,7 +580,7 @@ def groom():
             areas.append(a)
         pigments=mesh.color_attributes['Pigment'].data
         texture=mesh.uv_layers['Detail'].data
-        for attempt in range(count):
+        for attempt in range(round(count * species.density) if species else count):
             f=tri[bisect(areas,rnd()*a)]
             vs=[mesh.vertices[i] for i in f.vertices]
             k=sqrt(rnd());h=rnd()
@@ -591,7 +594,7 @@ def groom():
                 if y>16 and ((abs(x)<7.3 and 22.5<z<29.1) or gauss(abs(x)-8.12,z-30.4,3.7,3.9)>.31):
                     continue
                 cheek=gauss(abs(x)-16.65,z-25.6,5.7,4.6)*clamp((y-4)/7)
-                if attempt>=9850 and rnd()>cheek:continue
+                if attempt>=(9850*species.density if species else 9850) and rnd()>cheek:continue
                 flow=V((x*.105,1.15,(z-28)*.085-.13))
                 # Fan outward in uneven locks, then tuck the tips under the cheek.
                 flow.y-=1.86*cheek
@@ -668,6 +671,8 @@ def groom():
     parts.append(obj)
     stats['blades']=len(faces)
 
+if species:
+    species.sculpt(parts, head, body, loft, puff, path, relief)
 groom()
 
 # Keep all edit objects. Join only copies into a single draw section for the game.
@@ -684,7 +689,7 @@ for obj in parts:
 bpy.context.view_layer.objects.active=copies[0]
 bpy.ops.object.join()
 game=copies[0]
-game.name='SK_Rat_Normal'
+game.name=species.mesh if species else 'SK_Rat_Normal'
 assert set(game.data.shape_keys.key_blocks.keys())=={'Basis','LidHalf','LidShut'}
 stats.update(bones=len(data.bones),objects=len(parts),vertices=len(game.data.vertices),triangles=len(game.data.loop_triangles),
              weighted=max(len(v.groups) for v in game.data.vertices),uv=len(game.data.uv_layers[0].data))
@@ -760,6 +765,7 @@ def animate(clip,u):
     if clip=='Rest':
         blink=.075;pitch=8;fold=23;bob=-2+.19*wave
     speeds={'Walk':(22.,.59,2.6),'Run':(44.,.39,4.4),'Sprint':(60.,.28,6.1),'Flee':(65.,.265,6.7)}
+    if species: speeds.update(species.strides)
     fast=clip in ('Flee','Sprint')
     if clip in speeds:
         bob=(1.48 if fast else .71)*cos(2*w+.25)
@@ -767,6 +773,8 @@ def animate(clip,u):
         pitch=(3.5 if fast else 1.6)*sin(w*2)
         fold=26 if fast else 6
         if clip=='Flee':gasp=.87;stretch=1.18;pitch-=7;fold+=9
+    if species and clip in species.actions:
+        bob,tilt,pitch,yaw,roll,fold,glance,twitch,blink,gasp,tailSwing=species.pose(clip,u)
     M={}
     def setbone(name,angles=(0,0,0),scale=(1,1,1),pos=None):
         b=data.bones[name]
@@ -810,6 +818,8 @@ def animate(clip,u):
                 swing=(phase-stance)/(1-stance)
                 target.y+=.5*stride*stance*cos(pi*swing)
                 target.z+=step*sin(pi*swing)**1.5
+        elif species and clip in species.reach and fore:
+            target+=vec(species.reach[clip](i,u))
         elif clip=='Turn':
             target.z+=3*max(0,wave*i*(1 if fore else -1))
             target.x+=2*wave
@@ -876,6 +886,7 @@ def animate(clip,u):
 stats['clips']={}
 clips=dict(Idle=72,Walk=22,Run=12,Sprint=9,Flee=9,Turn=10,Eat=32,LookAround=52,Jump=16,
            Land=10,Hit=12,Launch=20,Float=48,Wind=16,Rest=66)
+if species: clips.update(species.actions)
 rig.animation_data_create()
 for clip,frames in clips.items():
     action=bpy.data.actions.new(clip)
@@ -888,7 +899,8 @@ for clip,frames in clips.items():
             for attr in ['location','rotation_quaternion','scale']:
                 b.keyframe_insert(attr,frame=k+1)
     scene.frame_set(1)
-    fbx('AS_Rat_'+clip,True)
+    if not species or clip in species.actions:
+        fbx((species.prefix if species else 'AS_Rat_')+clip,True)
     stats['clips'][clip]=frames
 rig.animation_data.action=bpy.data.actions['Idle']
 scene.frame_end=clips['Idle']
@@ -905,6 +917,6 @@ for area in bpy.context.screen.areas:
         space.region_3d.view_location=(0,3,25)
         space.region_3d.view_rotation=Euler((1.36,0,.45)).to_quaternion()
         space.clip_end=5000
-bpy.ops.wm.save_as_mainfile(filepath=str(here/'Rat_Normal.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(here/(species.project if species else 'Rat_Normal.blend')),compress=True)
 (out/'stats.json').write_text(json.dumps(stats,indent=2))
 print('Tuft',stats)

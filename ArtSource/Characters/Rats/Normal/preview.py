@@ -2,9 +2,9 @@
 from pathlib import Path
 import bpy, sys, json
 from mathutils import Vector as V
-here=Path(__file__).resolve().parent
-out=here.parents[3]/'Saved/Temp/Rat841'
-bpy.ops.wm.open_mainfile(filepath=str(here/'Rat_Normal.blend'))
+here=globals().get('directory',Path(__file__).resolve().parent)
+out=here.parents[3]/'Saved/Temp'/globals().get('job','Rat841')
+bpy.ops.wm.open_mainfile(filepath=str(here/globals().get('project','Rat_Normal.blend')))
 s=bpy.context.scene
 rig=bpy.data.objects['Armature']
 parts=[o for o in s.objects if o.type=='MESH']
@@ -87,7 +87,7 @@ if '--fit' in sys.argv:
               for vi in poly.vertices}
         cups.append((obj.name.lower(),[obj.data.vertices[vi].co.copy() for vi in pink]))
     worst={}
-    for name,size,width,drop,step in [('Standard',1,1,0,1),('Wide',1,1.25,1.8,.86),('Small',.86,.94,0,.93)]:
+    for name,size,width,drop,step in globals().get('fits',[('Standard',1,1,0,1),('Wide',1,1.25,1.8,.86),('Small',.86,.94,0,.93)]):
         lowest=tail_min=paw_min=100.
         shell=top=0
         count=0
@@ -102,7 +102,7 @@ if '--fit' in sys.argv:
                     m.translation.z-=0 if k.startswith('paw_') else drop/2 if k.startswith('lower_') else drop
                     if k.startswith(('upper_','lower_','paw_')):
                         m.translation.x*=1+(width-1)*.65
-                    if k.startswith('paw_') and a.name in ['Walk','Run','Sprint','Flee']:
+                    if k.startswith('paw_') and a.name in ['Walk','Run','Sprint','Flee',*globals().get('strides',{})]:
                         m.translation.y=base.translation.y+(m.translation.y-base.translation.y)*step
                     if k.startswith(('pelvis','spine_')):
                         m=m@Matrix.Diagonal((width,1,1,1))
@@ -156,7 +156,7 @@ if '--contacts' in sys.argv:
 if '--motion' in sys.argv:
     s.cycles.samples=5
     n=0
-    for clip,step in [('LookAround',4),('Walk',2),('Run',1),('Sprint',1),('Launch',2),('Hit',1),('Land',1),('Eat',2)]:
+    for clip,step in globals().get('takes',[('LookAround',4),('Walk',2),('Run',1),('Sprint',1),('Launch',2),('Hit',1),('Land',1),('Eat',2)]):
         for i in range(1,int(bpy.data.actions[clip].frame_range[1]),step):
             pose(clip,i)
             render('Take%03d'%n,(132,-110,59),(0,11,34),114,456)
@@ -181,6 +181,8 @@ if '--sit' in sys.argv:
     render('Profile',(180,16,39),(0,16,33),108)
     sys.exit(0)
 pose()
+if 'project' in globals():
+    render('Quarter',(130,-120,59),(0,10,24),100,1064)
 render('Front',(0,-160,36),(0,0,27.6),86)
 render('Side',(180,16,31),(0,16,26),108)
 render('Rear',(-34,180,56),(0,14,27.5),95)
